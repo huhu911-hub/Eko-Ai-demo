@@ -1479,23 +1479,24 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       addMany('sustain', item, [['對方具體要求', c.reqs, `[data-sureq^="${sc}:"]`]], '報告「可行性評估」那頁無法對照這項要求需要哪些資源');
     }
     for (const [fn, l] of BI.RESOURCES) { const x = (su.items || {})[fn]; if (x && x.on && !['F7b', 'F7c'].includes(fn)) addMany('sustain', `現有資源「${l}」`, [['狀態', x.status]], '報告「可行性評估」那頁的「要補哪些資料」無法判斷這項資源目前的狀態'); }
-    for (const [k, l] of BI.PROFILE) if (blank((su.profile || {})[k])) add('sustain', `營運條件「${l}」`, '報告「可行性評估」那頁無法確認這項條件是否成立，會列在「外部要求分析」那頁的「下一步要補的資料」', null, `sustain.profile.${k}`);
+    const anyCh = Object.values(su.challenges || {}).some((c) => c && c.on);   // 11/30：營運條件只有勾了外部要求才會出現在畫面上，沒出現就不列（免得「回去補填」找不到欄位）
+    if (anyCh) for (const [k, l] of BI.PROFILE) if (blank((su.profile || {})[k])) add('sustain', `營運條件「${l}」`, '報告「可行性評估」那頁無法確認這項條件是否成立，會列在「外部要求分析」那頁的「下一步要補的資料」', null, `sustain.profile.${k}`);
     // 公司自己的需求與營運問題
     const SCOPE = '報告的適用範圍會顯示「未知」，也無法判斷是否和其他項目重複', HZ = '報告無法顯示這一項要在什麼時候前完成，「行動優先順序」也沒辦法依時間把它排到前面'; // 11/24 Maggie 核可文字
-    const need = (n, item, kindKey, kindEffect) => {
-      addMany('needs', item, [['類型', n[kindKey]]], kindEffect);
-      addMany('needs', item, [['簡短說明', n.text]], '報告寫不出這件事是什麼');
-      addMany('needs', item, [['資訊來源', n.source]], '報告會把這件事判為「暫不成立」（沒有來源）');
-      addMany('needs', item, [['廠區或據點', n.site], ['製程或用途', n.process], ['規模', n.scale]], SCOPE);
-      addMany('needs', item, [['期限', n.horizon]], HZ);
-      if (!blank(n.fns)) addMany('needs', item, [['能不能提供文件證明適用', n.fdoc]], '「可行性評估」那頁的「碳／能源做法的四層檢查」中，企業適用性可能會顯示「未知」');
+    const need = (n, item, kindKey, kindEffect, b) => {   // b：欄位位置，「回去補填」時用來標出沒填的欄位（11/30）
+      addMany('needs', item, [['類型', n[kindKey], `${b}.${kindKey}`]], kindEffect);
+      addMany('needs', item, [['簡短說明', n.text, `${b}.text`]], '報告寫不出這件事是什麼');
+      addMany('needs', item, [['資訊來源', n.source, `${b}.source`]], '報告會把這件事判為「暫不成立」（沒有來源）');
+      addMany('needs', item, [['廠區或據點', n.site, `${b}.site`], ['製程或用途', n.process, `${b}.process`], ['規模', n.scale, `${b}.scale`]], SCOPE);
+      addMany('needs', item, [['期限', n.horizon, `${b}.horizon`]], HZ);
+      if (!blank(n.fns)) addMany('needs', item, [['能不能提供文件證明適用', n.fdoc, `${b}.fdoc`]], '「可行性評估」那頁的「碳／能源做法的四層檢查」中，企業適用性可能會顯示「未知」');
     };
-    Object.entries(m.needs || {}).forEach(([i, n]) => { if (n && n.on) need(n, `公司自己想做的事第 ${+i + 1} 項`, 'kind', '報告無法判斷這件事影響商模的哪些部分，「外部要求分析」與「策略方向」兩頁會少掉這一項'); });
-    Object.entries(m.ops || {}).forEach(([i, n]) => { if (n && n.on) { need(n, `營運上遇到的問題第 ${+i + 1} 項`, 'rclass', '報告無法判斷這個問題影響商模的哪些部分，「外部要求分析」與「策略方向」兩頁會少掉這一項'); addMany('needs', `營運上遇到的問題第 ${+i + 1} 項`, [['是否已確認確實有缺口', n.shortfall]], '「行動優先順序」那頁的「要先查清楚」會多一項'); } });
+    Object.entries(m.needs || {}).forEach(([i, n]) => { if (n && n.on) need(n, `公司自己想做的事第 ${+i + 1} 項`, 'kind', '報告無法判斷這件事影響商模的哪些部分，「外部要求分析」與「策略方向」兩頁會少掉這一項', `m1.needs.${i}`); });
+    Object.entries(m.ops || {}).forEach(([i, n]) => { if (n && n.on) { need(n, `營運上遇到的問題第 ${+i + 1} 項`, 'rclass', '報告無法判斷這個問題影響商模的哪些部分，「外部要求分析」與「策略方向」兩頁會少掉這一項', `m1.ops.${i}`); addMany('needs', `營運上遇到的問題第 ${+i + 1} 項`, [['是否已確認確實有缺口', n.shortfall, `m1.ops.${i}.shortfall`]], '「行動優先順序」那頁的「要先查清楚」會多一項'); } });
     for (const [sc, l] of BI.CHALLENGES) {
-      const c = ch[sc]; if (!c || !c.on) continue; const s = (m.scope || {})[sc] || {}, item = `外部要求「${l}」的範圍`;
-      addMany('needs', item, [['廠區或據點', s.site], ['製程或用途', s.process], ['規模', s.scale]], SCOPE);
-      addMany('needs', item, [['期限', s.horizon]], HZ);
+      const c = ch[sc]; if (!c || !c.on) continue; const s = (m.scope || {})[sc] || {}, item = `外部要求「${l}」的範圍`, b = `m1.scope.${sc}`;
+      addMany('needs', item, [['廠區或據點', s.site, `${b}.site`], ['製程或用途', s.process, `${b}.process`], ['規模', s.scale, `${b}.scale`]], SCOPE);
+      addMany('needs', item, [['期限', s.horizon, `${b}.horizon`]], HZ);
     }
     // 能力、資源與活動（沒填也不影響報告的題目不列）
     // 能力、資源與預算：11/26 起是報告裡的選填補充，不列進「沒填」提醒（可行性評估那頁有「補充能力與預算」按鈕，說明補了會多什麼）
@@ -1525,7 +1526,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     if (!S.gapMark || S.gapMark !== S.view) return;
     const lines = pageGaps(S.view).join('｜'); if (!lines) { S.gapMark = null; return; }
     if (!document.getElementById('gapmk-css')) { const st = document.createElement('style'); st.id = 'gapmk-css';
-      st.textContent = '.gapmk{outline:2px solid #f0a020;outline-offset:6px;border-radius:8px;background:rgba(240,160,32,.08)}.field.gapmk>label:first-child::after,.field.gapmk>.lbl::after,.gapmk-t::after{content:"　← 還沒填";color:#f0a020;font-weight:600;font-size:13px}';
+      st.textContent = '.gapmk{outline:2px solid #f0a020;outline-offset:6px;border-radius:8px;background:rgba(240,160,32,.08)}.field.gapmk>label:first-child::after,.field.gapmk>.lbl::after,.field.gapmk>span:first-child::after,.gapmk-t::after{content:"　← 還沒填";color:#f0a020;font-weight:600;font-size:13px}';
       document.head.appendChild(st);
       const off = (e) => { const f = e.target && e.target.closest && e.target.closest('.gapmk'); if (f) { f.classList.remove('gapmk'); const t = f.previousElementSibling; if (t) t.classList.remove('gapmk-t'); } };
       document.addEventListener('input', off, true); document.addEventListener('change', off, true); }
@@ -1985,7 +1986,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const fin = [['gm', '毛利率', '113 年度財報'], ['om', '營業利益率', '111–113 年平均'], ['rd', '研發率', '113 年度財報']];
     const finBars = !p ? '<p class="note">公開資料查無。</p>' : fin.map(([k, l, yr]) => { const v = p[k], pr = p[k + 'Peer']; const mx = Math.max(Math.abs(v || 0), Math.abs(pr ? pr[2] : 0), 1) * 1.15; return `<div style="margin:8px 0"><div class="note">${l}（${yr}）</div>${dbar('貴公司', v, mx, 'var(--accent)', v == null ? '查無' : dfmt(v, 2) + '%')}${dbar('同業中位', pr ? pr[2] : null, mx, 'var(--faint)', pr ? dfmt(pr[2], 2) + '%' : '—')}</div>`; }).join('');
     return `${!p ? '<div class="warnbox">這家公司不在 1,211 家上市櫃公司的公開資料內，以下只呈現您的問卷自評；財務與碳排欄位需要您另外提供。</div>' : ''}
-      ${p ? `<div class="dc"><h3>同業位置</h3><p class="dh">每個灰點是一家同產業上市櫃公司（不具名）；虛線是同業中位數，左邊淡紅＝低於中位、右邊淡綠＝高於中位；粗線與大圓點是貴公司</p>
+      ${p ? `<div class="dc"><h3>貴公司在同業位置</h3><p class="dh">每個灰點是一家同產業上市櫃公司（不具名）；虛線是同業中位數，左邊淡紅＝低於中位、右邊淡綠＝高於中位；粗線與大圓點是貴公司</p>
         ${dashStrip(x, 'gm', '毛利率', '113 年度財報')}${dashStrip(x, 'om', '營業利益率', '111–113 年平均')}${dashStrip(x, 'rd', '研發率', '113 年度財報')}
         <p class="note">刻度兩端取同業第 2 與第 98 百分位，極端值畫在兩端。</p></div>` : ''}
       <div class="g2"><div class="dc"><h3>三構面配比</h3><p class="dh">公開資料（財報、專利等）與您的問卷自評並列</p>
@@ -2517,7 +2518,15 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     .rsum{display:grid;gap:10px;margin:12px 0}.rsum .ri{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.rsum .ri h4{margin:0 0 4px;font-size:15px}.rsum .ri p{margin:0 0 6px}
     .rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 14px}.rcards .rc{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.rcards .rc h4{margin:0 0 6px;font-size:14px;color:var(--muted)}
     .rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.rcols.r2x2{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}@media (max-width:700px){.rcols.r2x2{grid-template-columns:1fr}}.rtag{display:inline-block;font-size:12px;border-radius:4px;padding:0 6px;margin-right:6px;border:1px solid var(--line);color:var(--muted)}.rtag.must{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-    .rlist{margin:6px 0;padding-left:20px}.rlist li{margin:5px 0}</style>`;
+    .rlist{margin:6px 0;padding-left:20px}.rlist li{margin:5px 0}
+    .gbar{position:relative;height:22px;background:var(--line);border-radius:6px;margin:10px 0 26px}.gbar .gcur{position:absolute;left:0;top:0;bottom:0;background:#2e9e6a;border-radius:6px 0 0 6px}.gbar .ggap{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#f0a020 0 6px,rgba(240,160,32,.45) 6px 12px)}.gbar .greq{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--ink)}.gbar .greq em{position:absolute;top:100%;transform:translateX(-50%);margin-top:4px;font-style:normal;font-size:12px;white-space:nowrap;color:var(--muted)}
+    .gleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:6px 0}.gleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}.gleg i.gcur{background:#2e9e6a}.gleg i.ggap{background:#f0a020}
+    .gstack{display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:12px}.gstack span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden;padding:0 4px}
+    .gs-ok{background:#2e9e6a}.gs-no{background:#d9534f}.gs-unk{background:#7d8798}.gpill{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font-size:12px;white-space:nowrap}
+    .rrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 12px;align-items:center;margin:10px 0}.rname{font-size:14px}.rbar{display:flex;height:20px;border-radius:5px;overflow:hidden;font-size:12px}.rbar span{display:flex;align-items:center;justify-content:center;color:#fff}.rdet{grid-column:1 / -1}
+    .rs-existing{background:#2e9e6a}.rs-planned{background:#f0a020}.rs-idea{background:#4a7fd4}.rs-none{background:#7d8798}
+    .aflow{display:grid;grid-template-columns:minmax(0,2fr) 24px minmax(0,3fr);gap:8px;align-items:stretch}.af-pain{border:1px solid var(--line);border-left:4px solid #7d8798;border-radius:6px;padding:8px 10px;font-size:13px}.af-pain.k-req{border-left-color:#d9534f}.af-pain.k-ops{border-left-color:#f0a020}.af-pain.k-bmi{border-left-color:#2e9e6a}.af-k{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.af-arrow{display:flex;align-items:center;justify-content:center;color:var(--muted)}.af-act{border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}.af-n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-size:12px;margin-right:6px}
+    @media (max-width:700px){.rrow{grid-template-columns:1fr}.aflow{grid-template-columns:1fr}.af-arrow{transform:rotate(90deg);height:16px}}</style>`;
   const rHead = (k, x) => { const t = x ? rSrc(k, x) : (RFROM[k] ? `依據您填的：${RFROM[k]}` : ''); return `<div class="rhead"><h3>${RPG.find((p) => p[0] === k)[1]}</h3>${t ? `<p class="dh" style="margin:0">${t}</p>` : ''}</div>`; };
   const rLead = (t) => `<p class="rlead">${t}</p>`;
   // 11/26 Maggie：「之後報告可以標清楚哪些是有根據的（37 題、公開財報）這非常需要」→ 每頁結論下面寫這頁用了哪些資料（只寫真實的資料來源，不寫規則的評語）
@@ -2741,11 +2750,22 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const needTxt = (id) => { const n = NB[id]; return n && n.text ? `「${esc(rTrim(n.text))}」` : `「${esc(m1SrcName(n && ((n.sources || [])[0] || {}).data))}」`; };
     const FNN = (f) => esc((window.M1 && window.M1.FN && window.M1.FN[f]) || f);
     if (typeof M === 'object') Object.keys(M).forEach((k) => { if (typeof M[k] === 'string') M[k] = dashM1Fix(M[k]); });
-    return { v, res, M, m, b, bOK, top, cand, bc, dirLabel, NB, needTxt, FNN, L: dashLvl(x) };
+    return { v, res, M, m, b, bOK, top, cand, bc, dirLabel, NB, needTxt, FNN, L: dashLvl(x), x };
   }
   // 「現在先做什麼」拆成「建議去做的事」與「要先查清楚的事」（Howard 11/22 差異 1）；先後照策略前瞻原本的排序
   function rptActions(d) {
-    const out = { todo: [], check: [] }; if (!d.m) return out;
+    const out = { todo: [], check: [], meta: [] }; if (!d.m) return out;
+    // 11/30 Howard 9-3：「處理前，先確認公司現有的資源夠不夠」每家都一樣 → 改成這項要求需要哪些做法、貴公司勾的資源目前是什麼狀態（企業自述）
+    const itA = (d.v && d.v.intake) || S.intake, itemsA = ((itA || {}).sustain || {}).items || {};
+    const RSL = { existing: '已在運作', planned: '規劃中', idea: '構想中或不確定', none: '還沒有' };
+    const rsOf = (f) => { const z = itemsA[f]; return z && z.on ? (z.status || 'idea') : 'none'; };
+    const resTxt = (id) => { const fs = [...new Set((d.m.layer2.functions || []).filter((f) => f.need_id === id).map((f) => f.fn))]; if (!fs.length) return '處理前，先確認公司現有的資源夠不夠。';
+      const g = {}; fs.forEach((f) => { const k = rsOf(f); (g[k] = g[k] || []).push(`「${d.FNN(f)}」`); });
+      return `可以回應的做法有 ${fs.length} 項，依您在「永續與能源相關條件」勾選的資源：${['existing', 'planned', 'idea', 'none'].filter((k) => g[k]).map((k) => `${RSL[k]} ${g[k].join('')}`).join('；')}。${g.none ? '處理前，先確認「還沒有」的這幾項要怎麼取得。' : ''}`; };
+    // 11/30 Howard 9-3：「往『強化…』這個方向規劃」只說方向 → 補上商模評估指定要調整的組件與您的自評分數
+    const xA = d.x, focusTxt = (c) => { const ch = (c && c.changes) || []; if (!ch.length || !xA || !xA.nm) return '';
+      const parts = [...new Set(ch.map((e) => String(e).replace(/\d+$/, '')))].map((k) => xA.self && xA.self[k] != null ? `「${esc(xA.nm(k))}」（您自評 ${xA.self[k].toFixed(1)} 分）` : `「${esc(xA.nm(k))}」`);
+      return `，調整的重點是${parts.join('、')}`; };
     const A = d.m.advice, H = d.m.hard_requirements || [], fnsOf = {};
     (d.m.layer2.functions || []).filter((f) => /UNVALIDATED|CONCEPTUAL/.test(f.status)).forEach((f) => { (fnsOf[f.need_id] = fnsOf[f.need_id] || []).push(f.fn); });
     const ver = {};   // 同一組做法的驗證合併成一句
@@ -2757,7 +2777,9 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         const dl = (h && h.deadline) || n.horizon;
         const pwHit = pw && pw.state !== 'missing' && pw.rq && n.text && pw.rq.text && pw.rq.text.slice(0, 12) === String(n.text).slice(0, 12);
         if (pwHit) { pwUsed = true; pwNeed = id; }
-        out.todo.push(`處理${d.needTxt(id)}（${k ? '客戶或法規的硬性要求' : '重大的營運問題'}；期限${dl ? ' ' + esc(dl) : '：您沒有填寫'}）。${pwHit ? (pw.state === 'enough' ? '再生電力：已確認現有綠電足夠，先維持現有配置，不需新增碳資產。' : `再生電力：還差約 ${pwF(pw.gap)} 度，比較補足缺口的方案（見「可行性評估」）。`) : '處理前，先確認公司現有的資源夠不夠。'}`);
+        const tail = pwHit ? (pw.state === 'enough' ? '再生電力：已確認現有綠電足夠，先維持現有配置，不需新增碳資產。' : `再生電力：還差約 ${pwF(pw.gap)} 度，比較補足缺口的方案（見「可行性評估」）。`) : resTxt(id);
+        out.todo.push(`處理${d.needTxt(id)}（${k ? '客戶或法規的硬性要求' : '重大的營運問題'}；期限${dl ? ' ' + esc(dl) : '：您沒有填寫'}）。${tail}`);
+        out.meta.push({ kind: k ? 'req' : 'ops', pain: d.needTxt(id), due: dl || '', short: `處理這項${k ? '要求' : '問題'}。${tail}` });
       } else if ((k = t.match(/^L2-(N\d+)-/))) {
         const fs = [...new Set(fnsOf[k[1]] || [])], key = fs.join('|');
         (ver[key] = ver[key] || { fs, ids: [] }).ids.push(k[1]);
@@ -2767,16 +2789,19 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       else if (q.kind === 'bmi_direction') { const dc = d.res && d.res.decision, two = d.res && d.res.ranked ? d.res.ranked.slice(0, 2).map((id) => rQ(esc(d.dirLabel(d.cand(id))))) : [];
         const tk = ((d.res && d.res.ranked) || []).slice(0, 2).map((id) => (d.cand(id) || {}).kind), tm = tk.indexOf('maintain');
         out.todo.push(dc && dc.type === 'test' && two.length > 1 ? (tm >= 0 ? `其他部分維持現有做法，挑一個小範圍試做${two[1 - tm]}，比較結果後再決定要不要擴大（怎麼試見「策略方向」）。` : `小規模試辦${two[0]}和${two[1]}，比較結果後再決定擴大哪一個（怎麼試見「策略方向」）。`)
-          : dc && dc.type === 'conditional' && d.top ? `先確認${rQ(esc(d.dirLabel(d.top)))}還沒確認的條件，確認後再往這個方向規劃（商模評估的結果）。`
-          : d.top ? `往${rQ(esc(d.dirLabel(d.top)))}這個方向規劃（商模評估的結果）。`
+          : dc && dc.type === 'conditional' && d.top ? `先確認${rQ(esc(d.dirLabel(d.top)))}還沒確認的條件，確認後再往這個方向規劃${focusTxt(d.top)}（商模評估的結果）。`
+          : d.top ? `往${rQ(esc(d.dirLabel(d.top)))}這個方向規劃${focusTxt(d.top)}（商模評估的結果）。`
           : dc && dc.type === 'insufficient' ? '先選「最優先的創新成果」，才排得出方向（見「策略方向」）。'
           : dc && /沒有正式市場情境/.test(dc.text || '') ? '先補充市場變化的資料：至少一項的資訊來源要「可以提供文件」，影響範圍勾兩項以上，才能比較各個方向（見「策略方向」）。'
-          : '依目前的資料排不出方向，先補充資料（見「策略方向」）。'); }
-      else out.todo.push(esc(q.action.replace(/^納入比較（非強制）：/, '可以考慮：').replace(/^可考慮（非強制）：/, '可以考慮：')));
+          : '依目前的資料排不出方向，先補充資料（見「策略方向」）。');
+        const gA = (itA || {}).goals || {}, ipA = gA.ipPrimary ? (window.DATA.IP_DIMS[gA.ipPrimary] || gA.ipPrimary) : '';
+        out.meta.push({ kind: 'bmi', pain: ipA ? `最想達成的創新成果：「${esc(ipA)}」` : '商業模式的方向', due: '', short: out.todo[out.todo.length - 1] }); }
+      else { out.todo.push(esc(q.action.replace(/^納入比較（非強制）：/, '可以考慮：').replace(/^可考慮（非強制）：/, '可以考慮：'))); out.meta.push({ kind: 'opt', pain: '其他可以考慮的做法', due: '', short: out.todo[out.todo.length - 1] }); }
     });
     if (pwNeed) out.check = out.check.map((c) => (typeof c === 'string' ? c : Object.assign({}, c, { ids: c.ids.filter((i) => i !== pwNeed) }))).filter((c) => typeof c === 'string' || c.ids.length);
     if (pw && pw.state === 'missing') out.check.unshift(`查清楚現有綠電夠不夠客戶的再生電力要求：要查${pw.miss.map((k) => PW_DOCS[k].split('：')[0]).join('、')}。查到後在「可行性評估」按「補充用電資料」填進來。`);
-    else if (pw && !pwUsed) out.todo.unshift(pw.state === 'enough' ? `再生電力要求：現有綠電已足夠，先維持現有配置，不需新增碳資產。` : `補足再生電力缺口約 ${pwF(pw.gap)} 度${pw.date ? `（客戶期限 ${esc(pw.date)}）` : ''}：比較補足缺口的方案（見「可行性評估」）。`);
+    else if (pw && !pwUsed) { out.todo.unshift(pw.state === 'enough' ? `再生電力要求：現有綠電已足夠，先維持現有配置，不需新增碳資產。` : `補足再生電力缺口約 ${pwF(pw.gap)} 度${pw.date ? `（客戶期限 ${esc(pw.date)}）` : ''}：比較補足缺口的方案（見「可行性評估」）。`);
+      out.meta.unshift({ kind: 'req', pain: `客戶的再生電力要求（${pw.pct}%）`, due: pw.date || '', short: out.todo[0] }); }
     out.check = out.check.map((c) => typeof c === 'string' ? c : `確認${c.ids.length > 2 ? `這 ${c.ids.length} 項要求` : c.ids.map(d.needTxt).join('、')}，跟「${c.fs.map(d.FNN).join('」「')}」有沒有實際關係。`);
     return out;
   }
@@ -2826,10 +2851,53 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const goal = `<div class="dc"><h3>您想達成什麼</h3><table class="dtb"><tbody>${row('最想達成的創新成果', window.DATA.IP_DIMS[g.ipPrimary])}${row('其次', window.DATA.IP_DIMS[g.ipSecondary])}${row('希望在多久內達成', hz)}${row('具體目標', g.target)}${row('上一輪有沒有達到預期', lr && lr[1])}${row('競爭優勢來自', sca.join('、'))}${row('您注意到的市場變化', sig.join('、'))}</tbody></table></div>`;
     return goal + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${(d.M.q1 + d.M.q2).replace(/<h4>[一二三四五六]、/g, '<h4>')}</div>`)) : m1Plain(m1En(d.M)));
   }
+  // 11/30 Howard 6：外部要求分析加圖，表示跟要求的差距。有數字的（再生電力）畫出差距；硬性要求目前只有「已符合／未符合／還不確定」，照實呈現
+  function rptGapChart(it, d) {
+    const pw = pwCalc(it), H = (d.m && d.m.hard_requirements) || [];
+    const hasPw = pw && pw.state !== 'missing' && pw.pct != null;
+    if (!hasPw && !H.length) return '';
+    let h = '<div class="dc"><h3>跟要求的差距</h3>';
+    if (hasPw) {
+      const cur = Math.max(0, Math.min(100, pw.share)), req = Math.max(0, Math.min(100, pw.pct)), gp = pw.pct - pw.share;
+      h += `<p class="dh">再生電力：客戶要求 ${pw.pct}%，您目前 ${pw.share.toFixed(0)}%${pw.state === 'gap' ? `，還差 ${gp.toFixed(0)} 個百分點（約 ${pwF(pw.gap)} 度）` : '，已達到要求'}</p>
+        <div class="gbar" role="img" aria-label="再生電力 目前 ${pw.share.toFixed(0)}%，要求 ${pw.pct}%"><span class="gcur" style="width:${cur}%"></span>${pw.state === 'gap' ? `<span class="ggap" style="left:${cur}%;width:${Math.max(0, req - cur)}%"></span>` : ''}<span class="greq" style="left:${req}%"><em>要求 ${pw.pct}%</em></span></div>
+        <div class="gleg"><span><i class="gcur"></i>目前 ${pw.share.toFixed(0)}%</span>${pw.state === 'gap' ? '<span><i class="ggap"></i>還差的部分</span>' : ''}<span>0%～100%＝要求範圍一年用電</span></div>`;
+    }
+    if (H.length) {
+      const ST = (s) => /^(COMPLIANT|MET)$/.test(s) ? ['ok', '已符合'] : /^(NON_COMPLIANT|NOT_MET)$/.test(s) ? ['no', '未符合'] : ['unk', '還不確定'];
+      const cnt = { ok: 0, no: 0, unk: 0 }; H.forEach((r) => { cnt[ST(r.status)[0]] += 1; });
+      h += `<h4 style="margin-top:14px">客戶或法規的硬性要求（${H.length} 項）</h4><div class="gstack" role="img" aria-label="已符合 ${cnt.ok} 項、未符合 ${cnt.no} 項、還不確定 ${cnt.unk} 項">${['ok', 'no', 'unk'].filter((k) => cnt[k]).map((k) => `<span class="gs-${k}" style="width:${(cnt[k] / H.length) * 100}%">${{ ok: '已符合', no: '未符合', unk: '還不確定' }[k]} ${cnt[k]}</span>`).join('')}</div>
+        <div class="table-wrap"><table class="dtb" style="margin-top:8px"><tbody>${H.map((r) => { const [k, l] = ST(r.status), n = d.NB[r.need_id] || {}, dl = r.deadline || n.horizon;
+          return `<tr><td>${esc(rTrim(r.text || n.text || '', 60))}</td><td style="width:96px"><span class="gpill gs-${k}">${l}</span></td><td style="width:150px" class="small">${dl ? '期限 ' + esc(dl) : '<span class="muted">沒有填期限</span>'}</td></tr>`; }).join('')}</tbody></table></div>
+        ${cnt.unk ? '<p class="small muted">「還不確定」：EKO 還沒有核對要求的文件，所以無法判斷是否已經符合。</p>' : ''}`;
+    }
+    return h + '</div>';
+  }
+  // 11/30 Howard 7：可行性評估加圖。每項需求一條：回應這項需求的做法，貴公司在「永續與能源相關條件」勾的資源各是什麼狀態（企業自述）
+  function rptResChart(d, it) {
+    const m = d.m; if (!m) return '';
+    const fl = m.layer2.functions || [], items = ((it || {}).sustain || {}).items || {};
+    const ids = [...new Set(fl.map((f) => f.need_id))]; if (!ids.length) return '';
+    const K = [['existing', '已在運作'], ['planned', '規劃中'], ['idea', '構想中或不確定'], ['none', '還沒有']];
+    const st = (fn) => { const z = items[fn]; return z && z.on ? (z.status || 'idea') : 'none'; };
+    const rows = ids.map((id) => { const fs = [...new Set(fl.filter((f) => f.need_id === id).map((f) => f.fn))], c = { existing: [], planned: [], idea: [], none: [] }; fs.forEach((f) => c[st(f)].push(d.FNN(f))); return { id, fs, c }; })
+      .sort((a, b) => b.c.existing.length / b.fs.length - a.c.existing.length / a.fs.length || b.c.planned.length / b.fs.length - a.c.planned.length / a.fs.length);
+    return `<div class="dc"><h3>每項需求的資源準備程度</h3><p class="dh">每一條是一項需求；顏色是回應這項需求的做法，貴公司目前的狀態（依您在「永續與能源相關條件」勾選的資源，企業自述、未經查證）。綠色越多，越接近能做。</p>
+      ${rows.map((r) => `<div class="rrow"><div class="rname">${d.needTxt(r.id)}</div><div class="rbar" role="img" aria-label="${K.filter(([k]) => r.c[k].length).map(([k, l]) => `${l} ${r.c[k].length} 項`).join('、')}">${K.filter(([k]) => r.c[k].length).map(([k]) => `<span class="rs-${k}" style="flex:${r.c[k].length}">${r.c[k].length}</span>`).join('')}</div><div class="rdet small muted">${K.filter(([k]) => r.c[k].length).map(([k, l]) => `${l}：${r.c[k].join('、')}`).join('；')}</div></div>`).join('')}
+      <div class="gleg">${K.map(([k, l]) => `<span><i class="rs-${k}"></i>${l}</span>`).join('')}</div></div>`;
+  }
+  // 11/30 Howard 8：行動優先順序加圖。左邊是前面找出的問題，右邊是對應的行動，由上到下＝先後。「做了之後競爭力提升多少」沒有計算依據，不畫
+  function rptActFlow(act) {
+    if (!act.todo.length) return '';
+    const KL = { req: ['客戶或法規的要求', 'k-req'], ops: ['營運問題', 'k-ops'], bmi: ['商業模式方向', 'k-bmi'], opt: ['其他', 'k-opt'] };
+    return `<div class="dc"><h3>問題與行動的對應</h3><p class="dh">左邊是前面各頁找出的問題，右邊是對應的行動；由上到下就是建議的先後順序</p>
+      <div class="aflow">${act.todo.map((t, i) => { const mt = act.meta[i] || { kind: 'opt', short: t }, [kl, kc] = KL[mt.kind] || KL.opt;
+        return `<div class="af-pain ${kc}"><span class="af-k">${kl}</span>${mt.pain || ''}</div><div class="af-arrow" aria-hidden="true">→</div><div class="af-act"><b class="af-n">${i + 1}</b>${mt.short || t}${mt.due ? `<div class="small muted" style="margin-top:4px">期限：${esc(mt.due)}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  }
   function rptR4(x, d) {
     const pw = pwCalc((d.v && d.v.intake) || S.intake), fixPw = (h) => !pw || pw.state === 'missing' ? h
       : h.replace(/<b>尚未盤點<\/b>：([^<]*再生電力[^<]*?)企業尚未完成能源與碳相關資源的盤點，無法判斷是否已經滿足。/, (m, t) => `<b>已試算</b>：${t}依您補充的用電資料，${esc(pwShort(pw))}（見「可行性評估」）。`);
-    return rptReqTable((d.v && d.v.intake) || S.intake) + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${d.M.q3.replace(/<h4>[一二三四五六]、/, '<h4>')}</div>`)) : '')
+    return rptGapChart((d.v && d.v.intake) || S.intake, d) + rptReqTable((d.v && d.v.intake) || S.intake) + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${d.M.q3.replace(/<h4>[一二三四五六]、/, '<h4>')}</div>`)) : '')
       + m1Plain(m1En(`<div class="dc"><h3>客戶、法規等外部要求</h3>${fixPw(dashBridgeBox('p4', true))}</div>`))
       + `<div class="rhead" style="margin-top:22px"><h3>貴公司的碳排與碳費</h3><p class="dh" style="margin:0">政府公開資料（證交所永續資料、環境部）</p></div>` + dashP4(x);
   }
@@ -2843,7 +2911,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       ${cs.length ? `<table class="dtb"><tbody>${cs.map((c) => `<tr><td style="width:260px">${esc((D.CONSTRUCTS[c.k] || {}).name || c.k)}</td><td>${esc(ST[c.status] || c.status)}</td></tr>`).join('')}</tbody></table>` : `<p>${top && top.kind === 'maintain' ? '維持現有商業模式，不需要新的能力。' : '這個方向沒有列出需要的能力。'}</p>`}
       <p>預算與時程：${esc({ 可行: '可行', 不可行: '目前做不到', 未知: '還沒確認' }[top && top.eval.feas ? top.eval.feas.rating : '未知'] || '還沒確認')}</p>${craBtn}</div>`;
     const pwb = rptPower((d.v && d.v.intake) || S.intake);
-    if (!d.bOK) return cap + pwb + `<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3>${dashBridgeBox('p3', true)}</div>`;
+    const rch = rptResChart(d, (d.v && d.v.intake) || S.intake);
+    if (!d.bOK) return cap + pwb + rch + `<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3>${dashBridgeBox('p3', true)}</div>`;
     const b = d.b, lb = top ? d.bc(top.id) : b.candidates[0], m = d.m;
     const fl = (m && m.layer2.functions) || [], hardFn = new Set(); fl.forEach((f) => { const n = d.NB[f.need_id]; if (n && ((m && m.hard_requirements) || []).some((h) => h.need_id === f.need_id)) hardFn.add(d.FNN(f.fn)); });
     const need = b.challenges.map((c) => `${rTag(c.hard && c.applies)}${esc(c.typeName)}${c.reqLabel ? `：${esc(c.reqLabel)}` : ''}${c.quote ? `<span class="small muted">（您寫的：「${esc(rTrim(c.quote, 40))}」）</span>` : ''}`)
@@ -2858,7 +2927,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const sol = [...grp].map(([gn, g]) => `<b>${esc(gn)}</b><ul class="rlist">${[...g].map(([f, w]) => `<li>${esc(f)}${w ? `：${esc(w)}` : ''}</li>`).join('')}</ul>`);
     const next = (b.next || []).map((n) => esc(n.text));
     const seg = (t, sub, body) => `<div><h4>${t}</h4><p class="small muted" style="margin:0 0 4px">${sub}</p>${body}</div>`;
-    return cap + pwb + m1Plain(m1En(`<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3><p class="dh">${rQ(esc(d.dirLabel(top)))}這個方向；「必須」＝客戶或法規的硬性要求，「可以考慮」＝不是必須投資</p>
+    return cap + pwb + rch + m1Plain(m1En(`<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3><p class="dh">${rQ(esc(d.dirLabel(top)))}這個方向；「必須」＝客戶或法規的硬性要求，「可以考慮」＝不是必須投資</p>
       <div class="rcols r2x2">${seg('需要什麼', '外部要求與公司需求點名的', rList(need, 6))}${seg('可以怎麼做', '能回應這些需求的做法', rList(how, 6))}
       ${seg('還缺什麼', '要新增，或還不確定有沒有的', rList(gap, 6))}${seg('可以用什麼方案', '取得或替代的方式', sol.length ? sol.join('') : '<p class="small muted">沒有項目。</p>')}</div>
       ${next.length ? `<details class="why"><summary>要補哪些資料，才能確認（${next.length} 項）</summary>${rList(next)}</details>` : ''}
@@ -2868,7 +2937,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   function rptR6(x, d) {
     if (typeof d.M !== 'object') return m1Plain(m1En(d.M));
     const act = rptActions(d);
-    return m1Plain(m1En(`<div class="dc"><div class="rcols"><div><h4>建議去做的事（${act.todo.length} 項）</h4><p class="small muted" style="margin:0 0 4px">依先後排列：有期限的硬性要求排最前面</p>${rList(act.todo, 5)}</div>
+    return rptActFlow(act) + m1Plain(m1En(`<div class="dc"><div class="rcols"><div><h4>建議去做的事（${act.todo.length} 項）</h4><p class="small muted" style="margin:0 0 4px">依先後排列：有期限的硬性要求排最前面</p>${rList(act.todo, 5)}</div>
         <div><h4>要先查清楚的事（${act.check.length} 項）</h4><p class="small muted" style="margin:0 0 4px">查清楚之前，不要急著投資</p>${rList(act.check, 5)}</div></div>
         ${d.M.unk ? `<details class="why"><summary>還不確定的事</summary>${d.M.unk}</details>` : ''}</div>
       <div class="dc">${d.M.q6.replace(/<h4>[一二三四五六]、/, '<h4>')}</div>`));
@@ -2944,7 +3013,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       <div class="card">${qs.map((q) => {
         const miss = S.showMissing && S.intake.answers[q.id] == null;
         const keys = Object.keys(q.opts).sort();
-        return `<div class="q${miss ? ' missing' : ''}" id="q-${q.id}"><div><span class="qnum">${I.qNo(q.id)}</span> <span class="qtitle">${esc(q.text)}</span></div>${q.fact && q.fact.before ? factBlock(q) : ''}
+        return `<div class="q${miss ? ' missing' : ''}" id="q-${q.id}"><div><span class="qnum">${I.qNo(q.id)}</span> <span class="qtitle">${esc(q.text)}</span></div>${q.fact && q.fact.before ? factBlock(q) + `<div class="qtitle" style="margin:2px 0 8px">請評估${esc(String(q.text).replace(/[：:]$/, ''))}</div>` : ''}
           <div class="choices">${keys.map((k) => `<label class="choice"><input type="radio" name="ans.${q.id}" value="${k}"${String(S.intake.answers[q.id]) === k ? ' checked' : ''}><span><span class="lvl">${k}</span>${esc(q.opts[k])}</span></label>`).join('')}</div>${q.fact && q.fact.before ? '' : factBlock(q)}</div>`;
       }).join('')}</div>
       ${S.showMissing && !done(sec) ? '<div class="notice warn">這一段還有題目未回答（標示為黃色）。</div>' : ''}
@@ -3090,7 +3159,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       return `<div class="signal"><label class="head"><input type="checkbox" data-m1on="ops.${i}"${n.on ? ' checked' : ''}><span>第 ${i + 1} 項：營運上遇到的問題${i ? '（選填）' : ''}</span></label>
         ${n.on ? `<div class="body">
           <div class="field"><span class="qtitle small">問題屬於哪一類？</span>${radios(base + '.rclass', MX.RCLASS.map((r) => [r[0], r[1]]), n.rclass)}</div>
-          ${txq('簡短說明', base + '.text', n.text, '例如：去年停電三次，每次停線半天', ({ GEN: ['綠電比例不足', '自發電量不夠用'], EFF: ['空壓機或空調耗電高', '設備老舊、效率差'], STOR: ['去年停電造成停線', '沒有備援電力'], DIST: ['變電設備容量不足', '廠內配電老舊'], GRID: ['太陽光電無法併網', '綠電轉供申請卡關'] })[n.rclass] || [])}
+          ${txq('簡短說明', base + '.text', n.text, '例如：去年停電三次，每次停線半天', ({ GEN: ['綠電取得不易', '綠電比例不足', '自發電量不夠用'], EFF: ['空壓機或空調耗電高', '設備老舊、效率差'], STOR: ['去年停電造成停線', '沒有備援電力'], DIST: ['變電設備容量不足', '廠內配電老舊'], GRID: ['太陽光電無法併網', '綠電轉供申請卡關'] })[n.rclass] || [])}
           ${scopeFields(base, n)}
           <div class="field"><span class="qtitle small">是否已確認確實有缺口（例如有停電損失紀錄、能源診斷報告）？</span>${ynu(base + '.shortfall', n.shortfall)}</div>
           ${srcField(base, n)}
@@ -3105,7 +3174,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     return `<main class="wrap form">${formHead(qStep(), '公司自己的需求與營運問題', '除了外部要求，EKO 也會一起看貴公司自己想做的事、營運上遇到的問題，整理成「行動優先順序」的順序。選填，約 3 分鐘。')}
       <div class="notice skipbar"><span>只回答您知道的部分。<b>沒填的項目一律視為「待確認」</b>；企業填寫的內容在 EKO 核對文件前，都標示為「企業自述」。</span><button type="button" class="btn small ghost" id="skip-needs">沒有這類情況，跳過此頁</button></div>
       <div class="card"><div class="qtitle">貴公司自己想做、但不是外部要求的事？</div><p class="small muted">例如降低成本、提高效率、調整商業模式。最多兩項。</p>${need(0)}${(m.needs || {})[0] && m.needs[0].on ? need(1) : ''}</div>
-      <div class="card"><div class="qtitle">營運上遇到的電力或能源問題？</div><p class="small muted">例如供電不穩、設備效率差、缺少備援電力。最多兩項。</p>${op(0)}${(m.ops || {})[0] && m.ops[0].on ? op(1) : ''}</div>
+      <div class="card"><div class="qtitle">營運上遇到的電力或能源問題？</div><p class="small muted">例如供電不穩、設備效率差、缺少備援電力、綠電取得不易。最多兩項。</p>${op(0)}${(m.ops || {})[0] && m.ops[0].on ? op(1) : ''}</div>
       ${scs.length ? `<div class="card"><div class="qtitle">上一頁勾選的外部要求，適用範圍是？</div><p class="small muted">用來判斷要求落在哪裡、有沒有跟其他需求重複。不知道可以留白。</p>${scs.map(scopeBox).join('')}</div>` : ''}
       ${latest() ? '' : '<div id="gen-msg"></div>'}
       ${gapNotice('needs')}
