@@ -2050,7 +2050,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const vis = `<div class="g2"><div class="dc"><h3>商模十組件強度</h3><p class="dh">1–5 分；實線＝公開資料，虛線＝您的問卷自評；缺值的軸線斷開，缺值不以 0 或 1 代替</p>${dashRadar(x)}
           <div class="lg">${x.pubComp ? '<span><i style="background:var(--accent)"></i>公開資料</span>' : ''}<span><i style="background:var(--mid)"></i>問卷自評</span></div>
           ${x.pubComp && DASH_ORDER.some((c) => x.pubComp[c] == null) ? `<p class="note">標「公開資料無」的組件（${DASH_ORDER.filter((c) => x.pubComp[c] == null).map((c) => esc(x.nm(c))).join('、')}），財報與專利等公開資料判斷不出來，所以實線在那裡斷開；虛線是您的作答，有照常畫出。</p>` : ''}</div>
-        <div class="dc"><h3>三種競爭方式與十組件的關係</h3><p class="dh">每一種競爭方式由幾個組件組成（依 Howard 博士論文）</p>${rel}
+        <div class="dc"><h3>三種競爭方式與十組件的關係</h3><p class="dh">每一種競爭方式由幾個組件組成（依博士論文研究）</p>${rel}
           <p class="note">十組件是「怎麼做生意」的十個面向；三種競爭方式是把這十個面向分成三群。各構面分數＝所屬組件分數依論文因素負荷量加權平均，配比＝三個構面各占合計的比重。這是暫行計算方式，尚未完成驗證。</p></div></div>
       <div class="dc"><h3>自評落差</h3><p class="dh">您的自評 − 公開資料（1–5 分）；差距大的組件，是報告最值得再核對的地方</p>${dashGap(x)}</div>`;
     const txt = `<div class="dc"><h3>十組件逐項對照</h3><p class="dh">公開資料分數 vs 問卷自評；差距＝自評 − 公開資料</p><div style="overflow-x:auto"><table class="dtb"><thead><tr><th>組件</th><th>屬於</th><th>公開資料</th><th>自評</th><th>差距</th><th>公開資料依據</th></tr></thead><tbody>${rows}</tbody></table></div></div>
@@ -2691,7 +2691,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const res = v && v.assessment && v.assessment.main && v.assessment.main.result, dc = res && res.decision; if (!dc) return '還沒有結果';
     const nm = (t) => (DASH_TN[t] ? DASH_TN[t][0] : t), lab = (id) => { const c = (res.candidates || []).find((x) => x.id === id); return !c ? '' : c.kind === 'maintain' ? '維持現有商業模式' : c.kind === 'strengthen' ? `強化「${nm(c.theme)}」` : `條件式轉型：加入「${nm(c.theme)}」`; };
     const r = res.ranked || [];
-    return dc.type === 'insufficient' ? '排不出方向（沒有選最優先的創新成果）' : dc.type === 'test' ? (r.length > 1 ? `${lab(r[0])}和${lab(r[1])}分不出高下，建議先試辦` : '排不出方向') : dc.type === 'conditional' ? `優先探索${lab(r[0])}（還有條件沒確認）` : lab(r[0]);
+    return dc.type === 'insufficient' ? '排不出方向（沒有選最優先的創新成果）' : dc.type === 'test' ? (r.length > 1 ? `${lab(r[0])}和${lab(r[1])}分不出高下，可以先試辦` : '排不出方向') : dc.type === 'conditional' ? `優先探索${lab(r[0])}（還有條件沒確認）` : lab(r[0]);
   }
   // 12/01 Maggie：報告裡的「新產品銷售」等簡稱看起來像商模名稱或 EKO 的建議 → 一律改用填寫者在問卷看到的原句
   const ipFull = (k) => ((I.IP_GOALS || []).find((x) => x[0] === k) || [])[1] || (window.DATA.IP_DIMS || {})[k] || k;
@@ -2849,18 +2849,17 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     O.r1 = main ? `三種競爭方式中，「${DASH_TN[ord[0]][0]}」占的比重最高（${main[ord[0]].toFixed(1)}%，依${x.pubPct ? '公開資料' : '您的自評'}）。${hiLo}` : '37 題的回答不夠，算不出三種競爭方式的比重。';
     const dc = d.res && d.res.decision, two = d.res && d.res.ranked ? d.res.ranked.slice(0, 2).map((id) => esc(d.dirLabel(d.cand(id)))) : [];
     O.r2 = !dc ? '還沒有商模評估的結果。' : dc.type === 'insufficient' ? '您還沒有選「最優先的創新成果」，所以排不出方向。' + fillBtn('goals')
-      : dc.type === 'test' ? (two.length > 1 ? `${rQ(two[0])}和${rQ(two[1])}目前分不出高下，建議先小規模試辦，再決定。`
+      : dc.type === 'test' ? (two.length > 1 ? ''
         : /沒有正式市場情境/.test(dc.text || '') ? sigWhy((d.v && d.v.intake) || S.intake) + '，所以沒辦法比較各個方向，排不出方向。這不代表應該維持現況。' + fillBtn('goals')
         : '依您目前填的資料，判斷不出各個方向對「最想達成的創新成果」有多少幫助，所以排不出方向。')
-      : dc.type === 'conditional' ? `優先探索的方向是${rQ(esc(d.dirLabel(d.top)))}，但還有幾項條件沒確認，確認後才能定案。`
-      : `依 Howard 的商模評估，最適合的方向是${rQ(esc(d.dirLabel(d.top)))}。`;
+      : '';   // 12/01 Maggie：「在商模報告頁面不需要出現」→ 策略方向開頭不寫單一方向（排得出方向時不放這段結論；排不出方向時仍說明原因）
     const g = ((d.v && d.v.intake) || S.intake || {}).goals || {}, hz = (I.HORIZONS.find((h) => h[0] === g.horizon) || [])[1];
     O.r3 = (g.ipPrimary ? `您選的最優先創新成果是「${esc(ipFull(g.ipPrimary))}」${hz ? `，希望在 ${esc(hz)}達成` : ''}${g.target ? `（${esc(g.target)}）` : ''}。` : '您還沒有選最想達成的創新成果。') + (typeof d.M === 'object' ? d.M.s1 : '');
     const H = (d.m && d.m.hard_requirements) || [], hu = H.filter((h) => !/^(COMPLIANT|MET)$/.test(h.status)).length;
     O.r4 = (H.length ? `客戶或法規的硬性要求有 ${H.length} 項${hu ? `，其中 ${hu} 項還不確定貴公司是否做得到` : ''}。` : '沒有填寫客戶或法規的硬性要求。') + (typeof d.M === 'object' ? d.M.s3 : '');
     const tc = d.top && d.top.eval, cr = tc && tc.compat ? tc.compat.rating : null, fr = tc && tc.feas ? tc.feas.rating : null, lb = d.top ? d.bc(d.top.id) : null;
     const pw5 = pwCalc((d.v && d.v.intake) || S.intake);
-    O.r5 = (dc && dc.type === 'test' && two.length > 1 ? `${rQ(two[0])}和${rQ(two[1])}還分不出高下（建議先試辦）；以下先看排第一的方向。` : '') + (d.top ? `要走${rQ(esc(d.dirLabel(d.top)))}，需要的能力${{ 高: '目前都具備', 中: '大致具備，有些要靠外部取得', 低: '有缺口，而且還沒有取得的管道', 未知: '還不確定是否具備' }[cr] || '還不確定是否具備'}；預算與時程${{ 可行: '可行', 不可行: '目前做不到', 未知: '還沒確認' }[fr] || '還沒確認'}。${lb && lb.pending.length ? `碳相關的做法有 ${lb.pending.length} 項，還不確定公司是否已經有。` : ''}` : '還沒有商模評估的結果。') + (pw5 ? `再生電力要求：${pwShort(pw5)}。` : '');
+    O.r5 = (dc && dc.type === 'test' && two.length > 1 ? `${rQ(two[0])}和${rQ(two[1])}還分不出高下（可以先試辦）；以下先看排第一的方向。` : '') + (d.top ? `要走${rQ(esc(d.dirLabel(d.top)))}，需要的能力${{ 高: '目前都具備', 中: '大致具備，有些要靠外部取得', 低: '有缺口，而且還沒有取得的管道', 未知: '還不確定是否具備' }[cr] || '還不確定是否具備'}；預算與時程${{ 可行: '可行', 不可行: '目前做不到', 未知: '還沒確認' }[fr] || '還沒確認'}。${lb && lb.pending.length ? `碳相關的做法有 ${lb.pending.length} 項，還不確定公司是否已經有。` : ''}` : '還沒有商模評估的結果。') + (pw5 ? `再生電力要求：${pwShort(pw5)}。` : '');
     if (!d.top) O.r5 = `${rNoDir(d)}，所以還無法判斷做不做得到哪個方向。` + (pw5 ? `再生電力要求：${pwShort(pw5)}。` : '');
     const act = rptActions(d), R6 = (d.m && d.m.advice.Q6_reassessment) || [], dt = R6.filter((t) => /^\d{4}-\d{2}/.test(t.when || '')).sort((a, b) => (a.when < b.when ? -1 : 1))[0];
     O.r6 = `${act.todo.length ? `最先要做的是：${act.todo[0]}` : '目前沒有需要馬上做的事。'}${act.check.length ? `同時要先查清楚：${act.check[0]}` : ''}${dt ? `${esc(dt.when)} 要重新評估一次。` : ''}`;
@@ -3008,7 +3007,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   // 推論紀錄：舊版附錄 A 滿是規則代碼與英文，這裡改寫成白話（每一步用了哪些資料、哪些規則、還缺什麼）；規則名稱照原文，只拿掉代碼
   function rClean(t) {
     const D = window.DATA, NM = {}; Object.keys(DASH_TN).forEach((k) => { NM[k] = DASH_TN[k][0]; }); Object.keys(D.COMP_TO_ELEMENT || {}).forEach((c) => { const e = D.ELEMENTS[D.COMP_TO_ELEMENT[c]]; if (e) NM[c] = e.name; });
-    return String(t || '').replace(/(?<![A-Za-z])(NPDBM|CRBM|NMPBM|OFF|CAP|TEC|PRO|PAR|MAR|CHA|NCR|REV|COS)(?![A-Za-z])/g, (w) => NM[w] || w)
+    return String(t || '').replace(/，問法尚待 Howard 決定/g, '').replace(/以及 Howard 核准的年限 × 同業績效評等矩陣/g, '以及成立年限與同業績效的對照')   // 12/01：不寫內部狀態
+      .replace(/(?<![A-Za-z])(NPDBM|CRBM|NMPBM|OFF|CAP|TEC|PRO|PAR|MAR|CHA|NCR|REV|COS)(?![A-Za-z])/g, (w) => NM[w] || w)
       .replace(/、?OIA\d+/g, '').replace(/IP 維度/g, '創新成果').replace(/(?<![A-Za-z])IP(?![A-Za-z])/g, '創新成果').replace(/(?<![A-Za-z])SCA(?![A-Za-z])/g, '競爭優勢')
       .replace(/（(?:Modular|Architectural|resources employment)）/g, '').replace(/Strategic Foresight/g, '策略前瞻').replace(/Maggie ?/g, '').replace(/(?<![A-Za-z])S\d(?=（|\s)/g, '').replace(/Q(\d+)[–-]Q(\d+)/g, '第 $1–$2 題').replace(/(?<![A-Za-z])I?Q(\d+)(?!\d)/g, (w, n) => (w[0] === 'I' ? '創新目標' : `第 ${n} 題`))
       .replace(/[（(][^（）()]*(?:[A-Z]{2,}[-_][A-Z0-9_-]+|v\d+\.\d+|§|PR ?#)[^（）()]*[）)]/g, '').replace(/(?<![A-Za-z])[A-Z]{1,5}\d*(?:[-_][A-Z0-9]+)+(?![A-Za-z])/g, '')
@@ -3026,7 +3026,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   function rptR7(x, d) {
     const lim = d.bOK ? (d.b.limitations || []).map(([, t]) => t).filter((t) => !/代碼/.test(t)).map((t) => esc(rClean(t))) : [];
     return `<div class="dc"><h3>這份報告怎麼來的</h3><p>報告內容都是依照您在問卷填寫的答案整理出來的。財務、碳排、專利等數字來自政府公開資料。</p>
-        <p>建議方向、外部要求與碳相關的判斷，用的是 Howard Chou 的方法，請當成討論與決策的參考。</p></div>
+        <p>方向比較、外部要求與碳相關的判斷，用的是 EKO 的評估方法，請當成討論與決策的參考。</p></div>
       ${typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc"><h3>依據與規則</h3>${d.M.why3}${d.M.why5}${lim.length ? `<details class="why"><summary>碳相關判斷的限制</summary><div class="small muted">${lim.join('<br>')}</div></details>` : ''}</div>`)) : ''}
       ${d.v && d.v.report && d.v.report.audit ? `<div class="dc"><h3>推論紀錄</h3><p class="dh">每一步用了哪些資料、哪些規則，還缺什麼；同樣的答案一定產生同樣的結果</p>${m1Plain(m1En(rptAudit(d.v.report)))}</div>` : ''}`;
   }
@@ -3066,7 +3066,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       ${body}
       ${gapBox()}
       
-      <p class="note" style="margin-top:22px">益珂環能 EKO・商業模式三構面配比依 Howard Chou 博士論文架構延伸；三構面配比是暫行計算方式，不是同業百分位。同業比較只列名次與中位數，不列其他公司。</p></main>`;
+      <p class="note" style="margin-top:22px">益珂環能 EKO・商業模式三構面配比依博士論文研究架構延伸；三構面配比是暫行計算方式，不是同業百分位。同業比較只列名次與中位數，不列其他公司。</p></main>`;
   }
   function viewAssess() {
     const sec = I.SECTIONS[S.sec];
@@ -3269,7 +3269,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   function head(r, title, sub) {
     return `<div class="wrap report-head"><div class="eyebrow">${esc(sub)}</div><h2 class="page">${esc(r.company)}｜${esc(title)}</h2>
       <div class="meta"><span>產業 <b>${esc(r.industry)}</b></span><span>地區 <b>${esc(r.region)}</b></span><span>最優先的創新成果 <b>${esc(r.goal)}</b></span>${r.goal2 ? `<span>次要 <b>${esc(r.goal2)}</b></span>` : ''}<span>版本 <b>第 ${S.versions.length} 版</b></span>${window.EKO_BUILD ? `<span class="small muted">${esc(window.EKO_BUILD.version)}｜${esc(window.EKO_BUILD.commit)}｜${esc(window.EKO_BUILD.built)}</span>` : ''}</div>
-      <div class="notice">初步評估：問卷尚未完成正式量表驗證；分析以 Howard 博士論文架構延伸，不是論文本身的模型。所有建議都是探索性的，需要以實際資料驗證。${/虛構/.test(r.company) ? ' <b>這是虛構企業的報告。</b>' : ''}</div></div>`;
+      <div class="notice">初步評估：問卷尚未完成正式量表驗證；分析以博士論文研究架構延伸，不是論文本身的模型。所有建議都是探索性的，需要以實際資料驗證。${/虛構/.test(r.company) ? ' <b>這是虛構企業的報告。</b>' : ''}</div></div>`;
   }
   function decisionCard(a) {
     return `<div class="decision ${a.type}"><div class="kind">${esc(a.kind)}</div><h2>${esc(a.title)}</h2><p>${esc(a.text)}</p>
@@ -3464,7 +3464,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const lc = lead ? r.opp.candidates.find((c) => c.id === lead.id) : null;
     const why = !lc ? r.actions.text : sentences([
       `「${lead.label}」排在最前面。`,
-      lc.research ? `Howard 博士論文的研究支持這種競爭方式達成您最重視的「${r.goal}」。` : `博士論文的研究沒有直接支持這種競爭方式達成「${r.goal}」，排序主要來自它對市場變化的回應。`,
+      lc.research ? `博士論文的研究支持這種競爭方式達成您最重視的「${r.goal}」。` : `博士論文的研究沒有直接支持這種競爭方式達成「${r.goal}」，排序主要來自它對市場變化的回應。`,
       lc.responds.filter((x) => x.Q === '直接').length ? `它直接回應您提出的市場變化：${lc.responds.filter((x) => x.Q === '直接').map((x) => x.demand).join('、')}。` : lc.responds.filter((x) => x.Q === '部分').length ? `它部分回應您提出的市場變化：${lc.responds.filter((x) => x.Q === '部分').map((x) => x.demand).join('、')}。` : '',
       ranked.length > 1 ? `其他方向（${ranked.filter((c) => c.id !== lead.id).map((c) => c.label).join('、')}）也列入比較。` : '',
     ]);
