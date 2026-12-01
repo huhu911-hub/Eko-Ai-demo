@@ -2693,6 +2693,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const r = res.ranked || [];
     return dc.type === 'insufficient' ? '排不出方向（沒有選最優先的創新成果）' : dc.type === 'test' ? (r.length > 1 ? `${lab(r[0])}和${lab(r[1])}分不出高下，建議先試辦` : '排不出方向') : dc.type === 'conditional' ? `優先探索${lab(r[0])}（還有條件沒確認）` : lab(r[0]);
   }
+  // 12/01 Maggie：報告裡的「新產品銷售」等簡稱看起來像商模名稱或 EKO 的建議 → 一律改用填寫者在問卷看到的原句
+  const ipFull = (k) => ((I.IP_GOALS || []).find((x) => x[0] === k) || [])[1] || (window.DATA.IP_DIMS || {})[k] || k;
   function rptDiff() {
     const vs = S.versions || [], cur = vs[vs.length - 1], prev = vs[vs.length - 2];
     if (!prev || !prev.intake || !cur || !cur.intake) return '';
@@ -2702,7 +2704,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     PWL.forEach(([k, l]) => { const x = (a.power || {})[k], y = (b.power || {})[k]; if (!same(x, y)) ch.push(`${l}：${fmt(k, x)} → ${fmt(k, y)}`); });
     const sigOn = (it) => (I.SIGNAL_TYPES || []).filter(([k]) => ((it.signals || {})[k] || {}).on).map(([, l]) => l);
     const s1 = sigOn(a), s2 = sigOn(b); s2.filter((l) => !s1.includes(l)).forEach((l) => ch.push(`新增市場變化：${l}`)); s1.filter((l) => !s2.includes(l)).forEach((l) => ch.push(`拿掉市場變化：${l}`));
-    const g1 = a.goals || {}, g2 = b.goals || {}, IPN = (k) => (k ? window.DATA.IP_DIMS[k] || k : '沒有選');
+    const g1 = a.goals || {}, g2 = b.goals || {}, IPN = (k) => (k ? ipFull(k) : '沒有選');
     if (!same(g1.ipPrimary, g2.ipPrimary)) ch.push(`最想達成的創新成果：${IPN(g1.ipPrimary)} → ${IPN(g2.ipPrimary)}`);
     if (!same(g1.target, g2.target)) ch.push(`具體目標：${g1.target || '沒有填'} → ${g2.target || '沒有填'}`);
     const chOn = (it) => Object.keys(((it.sustain || {}).challenges) || {}).filter((k) => it.sustain.challenges[k].on);
@@ -2748,7 +2750,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const dc = d.res && d.res.decision; if (!dc || dc.type !== 'test' || !d.res.ranked || d.res.ranked.length < 2) return '';
     const it = (d.v && d.v.intake) || S.intake, g = it.goals || {}, two = d.res.ranked.slice(0, 2).map((id) => rQ(esc(d.dirLabel(d.cand(id)))));
     const R6 = (d.m && d.m.advice.Q6_reassessment) || [], dt = R6.filter((t) => /^\d{4}-\d{2}/.test(t.when || '')).sort((a, b) => (a.when < b.when ? -1 : 1))[0];
-    const goal = g.ipPrimary ? `「${esc(window.DATA.IP_DIMS[g.ipPrimary] || g.ipPrimary)}」` : '最想達成的創新成果';
+    const goal = g.ipPrimary ? `「${esc(ipFull(g.ipPrimary))}」` : '最想達成的創新成果';
     const ks = d.res.ranked.slice(0, 2).map((id) => (d.cand(id) || {}).kind), mi = ks.indexOf('maintain'), other = mi < 0 ? null : two[1 - mi];
     return `<div class="dc"><h3>先試辦：怎麼試</h3><table class="dtb"><tbody><tr><td style="width:160px">試什麼</td><td>${other ? `其他部分維持現有做法，只挑一個小範圍（例如一條產品線或一群客戶）試做${other}，不要一次全面投入。` : `${two[0]}和${two[1]}各挑一個小範圍（例如一條產品線或一群客戶）先做，不要一次全面投入。`}</td></tr>
       <tr><td>看什麼結果</td><td>${other ? `試做的部分跟維持現有做法比，哪一個對${goal}的幫助比較大` : `哪一個對${goal}的幫助比較大`}${g.target ? `，以您訂的目標「${esc(g.target)}」來衡量` : ''}。</td></tr>
@@ -2829,7 +2831,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
           : dc && dc.type === 'insufficient' ? '先選「最優先的創新成果」，才排得出方向（見「策略方向」）。'
           : dc && /沒有正式市場情境/.test(dc.text || '') ? '先補充市場變化的資料：至少一項的資訊來源要「可以提供文件」，影響範圍勾兩項以上，才能比較各個方向（見「策略方向」）。'
           : '依目前的資料排不出方向，先補充資料（見「策略方向」）。');
-        const gA = (itA || {}).goals || {}, ipA = gA.ipPrimary ? (window.DATA.IP_DIMS[gA.ipPrimary] || gA.ipPrimary) : '';
+        const gA = (itA || {}).goals || {}, ipA = gA.ipPrimary ? ipFull(gA.ipPrimary) : '';
         out.meta.push({ kind: 'bmi', pain: ipA ? `最想達成的創新成果：「${esc(ipA)}」` : '商業模式的方向', due: '', short: out.todo[out.todo.length - 1] }); }
       else { out.todo.push(esc(q.action.replace(/^納入比較（非強制）：/, '可以考慮：').replace(/^可考慮（非強制）：/, '可以考慮：'))); out.meta.push({ kind: 'opt', pain: '其他可以考慮的做法', due: '', short: out.todo[out.todo.length - 1] }); }
     });
@@ -2853,7 +2855,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       : dc.type === 'conditional' ? `優先探索的方向是${rQ(esc(d.dirLabel(d.top)))}，但還有幾項條件沒確認，確認後才能定案。`
       : `依 Howard 的商模評估，最適合的方向是${rQ(esc(d.dirLabel(d.top)))}。`;
     const g = ((d.v && d.v.intake) || S.intake || {}).goals || {}, hz = (I.HORIZONS.find((h) => h[0] === g.horizon) || [])[1];
-    O.r3 = (g.ipPrimary ? `您最想達成的是「${esc(window.DATA.IP_DIMS[g.ipPrimary] || g.ipPrimary)}」${hz ? `，希望在 ${esc(hz)}達成` : ''}${g.target ? `（${esc(g.target)}）` : ''}。` : '您還沒有選最想達成的創新成果。') + (typeof d.M === 'object' ? d.M.s1 : '');
+    O.r3 = (g.ipPrimary ? `您選的最優先創新成果是「${esc(ipFull(g.ipPrimary))}」${hz ? `，希望在 ${esc(hz)}達成` : ''}${g.target ? `（${esc(g.target)}）` : ''}。` : '您還沒有選最想達成的創新成果。') + (typeof d.M === 'object' ? d.M.s1 : '');
     const H = (d.m && d.m.hard_requirements) || [], hu = H.filter((h) => !/^(COMPLIANT|MET)$/.test(h.status)).length;
     O.r4 = (H.length ? `客戶或法規的硬性要求有 ${H.length} 項${hu ? `，其中 ${hu} 項還不確定貴公司是否做得到` : ''}。` : '沒有填寫客戶或法規的硬性要求。') + (typeof d.M === 'object' ? d.M.s3 : '');
     const tc = d.top && d.top.eval, cr = tc && tc.compat ? tc.compat.rating : null, fr = tc && tc.feas ? tc.feas.rating : null, lb = d.top ? d.bc(d.top.id) : null;
@@ -2883,14 +2885,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const lr = (I.LAST_ROUND || []).find((o) => o[0] === g.lastRound), sca = (I.SCA_SOURCES || []).filter((o) => (g.sca || []).includes(o[0])).map((o) => o[1]);
     const sig = (I.SIGNAL_TYPES || []).filter(([k]) => ((it.signals || {})[k] || {}).on).map(([, l]) => l);
     const row = (k, val) => `<tr><td style="width:180px">${k}</td><td>${val ? esc(val) : '<span class="miss">您沒有填寫</span>'}</td></tr>`;
-    const goal = `<div class="dc"><h3>您想達成什麼</h3><table class="dtb"><tbody>${row('最想達成的創新成果', window.DATA.IP_DIMS[g.ipPrimary])}${row('其次', window.DATA.IP_DIMS[g.ipSecondary])}${row('希望在多久內達成', hz)}${row('具體目標', g.target)}${row('上一輪有沒有達到預期', lr && lr[1])}${row('競爭優勢來自', sca.join('、'))}${row('您注意到的市場變化', sig.join('、'))}</tbody></table></div>`;
+    const goal = `<div class="dc"><h3>您想達成什麼</h3><table class="dtb"><tbody>${row('最優先的創新成果', g.ipPrimary && ipFull(g.ipPrimary))}${row('其次', g.ipSecondary && ipFull(g.ipSecondary))}${row('希望在多久內達成', hz)}${row('具體目標', g.target)}${row('上一輪有沒有達到預期', lr && lr[1])}${row('競爭優勢來自', sca.join('、'))}${row('您注意到的市場變化', sig.join('、'))}</tbody></table></div>`;
     return [rptR3Vis(it, d, hz), goal + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${(d.M.q1 + d.M.q2).replace(/<h4>[一二三四五六]、/g, '<h4>')}</div>`)) : m1Plain(m1En(d.M)))];
   }
   // 12/01 Howard：轉型動因也要先有圖。只畫您填的內容與 EKO 依這些內容做的判斷，不另外估數字
   function rptR3Vis(it, d, hz) {
     const g = it.goals || {}, m = d.m;
     const tile = (l, v) => `<div class="kpi"><div class="kl">${l}</div><div class="kv" style="font-size:17px;line-height:1.4">${v ? esc(v) : '<span class="miss">您沒有填寫</span>'}</div></div>`;
-    let h = `<div class="kpis kpis3">${tile('最想達成的創新成果', window.DATA.IP_DIMS[g.ipPrimary])}${tile('希望在多久內達成', hz)}${tile('具體目標', g.target)}</div>`;
+    let h = `<p class="dh" style="margin:0 0 6px">以下三格是您在問卷填的目標，不是 EKO 的建議；EKO 建議的方向見「策略方向」</p><div class="kpis kpis3">${tile('您選的最優先創新成果', g.ipPrimary && ipFull(g.ipPrimary))}${tile('您希望多久內達成', hz)}${tile('您填的具體目標', g.target)}</div>`;
     const needs = (m && m.layer1 && m.layer1.needs) || [];
     const SG = (I.SIGNAL_TYPES || []).filter(([k]) => ((it.signals || {})[k] || {}).on);
     if (!needs.length && !SG.length) return h;
