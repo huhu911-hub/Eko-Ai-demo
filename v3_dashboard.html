@@ -166,6 +166,8 @@ textarea { min-height: 64px; resize: vertical; }
 .q:first-of-type { border-top: 0; }
 .qnum { font-family: var(--mono); font-size: 12px; color: var(--faint); }
 .q.missing .qtitle { color: var(--mid); }
+.q.missing { outline: 2px solid #f0a020; outline-offset: 6px; border-radius: 8px; background: rgba(240,160,32,.08); }
+.q.missing > div:first-child .qtitle::after { content: "　← 還沒填"; color: #f0a020; font-weight: 600; font-size: 13px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chipbox { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; background: var(--bg-2); }
 .chipbox:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
@@ -1510,14 +1512,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   function gapBox() {
     const v = latest(), xs = gapItems((v && v.intake) || S.intake); if (!xs.length) return '';
     const btn = (x) => ` <button type="button" class="btn small ghost" data-go="${x.view}"${x.view === 'assess' ? ` data-sec="${x.sec}"` : ''}>去補填</button>`;
-    return `<details class="notice warn" id="gap-box" style="margin:0 0 14px"><summary><b>有 ${xs.length} 項沒有填寫，報告有些內容無法產生</b>（點開看是哪些）</summary>
+    return `<details class="notice warn" id="gap-box" style="margin:22px 0 14px"><summary><b>有 ${xs.length} 項沒有填寫，報告有些內容無法產生</b>（點開看是哪些）</summary>
       <ul class="plain small" style="margin:8px 0">${xs.map((x) => `<li style="margin:4px 0">${esc(gapLine(x))}${btn(x)}</li>`).join('')}</ul>
       <p class="small muted" style="margin:0">補填後，到問卷最後一頁按「重新產生商模診斷報告」，報告就會更新。</p></details>`;
   }
   const GAP_NEXT = { goals: () => go('sustain'), sustain: () => go('needs'), needs: () => generate(), cra: () => generate() };   // 11/26：問卷到「公司自己的需求」就產生報告；能力與預算改成報告裡的補充
   function gapStop(v) {
     if (!pageGaps(v).length) return false;
-    S.gapWarn = v; render();
+    S.gapWarn = v; S.gapMark = v; render();   // 12/01 Howard：出現提醒的同時，上面沒填的欄位就用橘色框標出（不用先按「回去補填」）
     const el = document.getElementById('gap-notice'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     return true;
   }
@@ -1546,12 +1548,13 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       const empty = sel.length ? sel.every((x) => !x.value) : rad.length ? !rad.some((x) => x.checked) : txt.length ? txt.every((x) => !x.value.trim()) : chk.length ? !chk.some((x) => x.checked) : false;
       if (empty) hit(f);
     });
-    if (first) setTimeout(() => first.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+    if (first && S.gapScroll) setTimeout(() => first.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);   // 只有按「回去補填」才捲到第一個；其他時候畫面不跳
+    S.gapScroll = false;
   }
   function gapNotice(v) {
     if (S.gapWarn !== v) return '';
     const gs = pageGaps(v); if (!gs.length) return '';
-    return `<div class="notice warn" id="gap-notice"><b>這一頁還有 ${gs.length} 項沒填，報告會少這些內容：</b><ul class="plain small" style="margin:6px 0">${gs.map((x) => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>
+    return `<div class="notice warn" id="gap-notice"><b>這一頁還有 ${gs.length} 項沒填，報告會少這些內容（上面沒填的地方已用橘色框標出）：</b><ul class="plain small" style="margin:6px 0">${gs.map((x) => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>
       <div class="navrow" style="margin-top:10px"><button type="button" class="btn small ghost" id="gap-back">回去補填</button><button type="button" class="btn small primary" id="gap-go">先跳過，繼續下一步</button></div></div>`;
   }
   const firstGapView = () => ['goals', 'sustain', 'needs'].find((v) => pageGaps(v).length) || 'needs';
@@ -1977,7 +1980,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   }
   function dashTypeOrder(pct) { return Object.keys(DASH_TN).sort((a, b) => ((pct && pct[b]) || 0) - ((pct && pct[a]) || 0)); }
   function dashMissN(comp, t) { const D = window.DATA; return D.BM_TYPES[t].elements.filter((e) => comp[D.ELEMENTS[e].comp] == null).length; }
-  function dashP1(x) {
+  function dashP1(x, part) {   // 12/01 Howard：每頁先圖、再結論、後文字 → part='vis' 只給圖，'txt' 只給診斷總評
     const p = x.pub, main = x.pubPct || x.selfPct, src = x.pubPct ? '公開資料' : '問卷自評', top = main ? dashTypeOrder(main)[0] : null;
     const kpi = (l, v, s) => `<div class="kpi"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
     const pk = (key) => (p && p[key] != null ? dfmt(p[key], 2) + '%' : '—');
@@ -1985,7 +1988,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const mixBars = (pct, mix, comp, who) => !pct ? `<p class="note">${who}：${mix ? '有構面全部缺值，無法算配比' : '—'}</p>` : dashTypeOrder(pct).map((t) => dbar(DASH_TN[t][0], pct[t], 100, DASH_TN[t][1], `${pct[t].toFixed(1)}%${comp && dashMissN(comp, t) ? `（缺 ${dashMissN(comp, t)} 項）` : ''}`)).join('');
     const fin = [['gm', '毛利率', '113 年度財報'], ['om', '營業利益率', '111–113 年平均'], ['rd', '研發率', '113 年度財報']];
     const finBars = !p ? '<p class="note">公開資料查無。</p>' : fin.map(([k, l, yr]) => { const v = p[k], pr = p[k + 'Peer']; const mx = Math.max(Math.abs(v || 0), Math.abs(pr ? pr[2] : 0), 1) * 1.15; return `<div style="margin:8px 0"><div class="note">${l}（${yr}）</div>${dbar('貴公司', v, mx, 'var(--accent)', v == null ? '查無' : dfmt(v, 2) + '%')}${dbar('同業中位', pr ? pr[2] : null, mx, 'var(--faint)', pr ? dfmt(pr[2], 2) + '%' : '—')}</div>`; }).join('');
-    return `${!p ? '<div class="warnbox">這家公司不在 1,211 家上市櫃公司的公開資料內，以下只呈現您的問卷自評；財務與碳排欄位需要您另外提供。</div>' : ''}
+    const vis = `${!p ? '<div class="warnbox">這家公司不在 1,211 家上市櫃公司的公開資料內，以下只呈現您的問卷自評；財務與碳排欄位需要您另外提供。</div>' : ''}
       ${p ? `<div class="dc"><h3>貴公司在同業位置</h3><p class="dh">每個灰點是一家同產業上市櫃公司（不具名）；虛線是同業中位數，左邊淡紅＝低於中位、右邊淡綠＝高於中位；粗線與大圓點是貴公司</p>
         ${dashStrip(x, 'gm', '毛利率', '113 年度財報')}${dashStrip(x, 'om', '營業利益率', '111–113 年平均')}${dashStrip(x, 'rd', '研發率', '113 年度財報')}
         <p class="note">刻度兩端取同業第 2 與第 98 百分位，極端值畫在兩端。</p></div>` : ''}
@@ -1995,13 +1998,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         <div class="dc"><h3>財務 vs 同業</h3><p class="dh">關鍵比率對照（同業中位數；不列其他公司）</p>${finBars}
           <div class="view">益珂觀點：獲利空間較大的公司，較有餘裕提前布局低碳競爭力；益珂協助規劃投資節奏，兼顧獲利與減碳。</div></div></div>
       <div class="kpis">${kpi('三構面配比最高', top ? `${main[top].toFixed(1)}%` : '—', top ? `${DASH_TN[top][0]}（${src}）` : '資料不足')}
-        ${kpi('毛利率', pk('gm'), ps('gm'))}${kpi('營業利益率（三年平均）', pk('om'), ps('om'))}${kpi('研發率', pk('rd'), ps('rd'))}</div>
-      <div class="dc"><h3>診斷總評</h3>
+        ${kpi('毛利率', pk('gm'), ps('gm'))}${kpi('營業利益率（三年平均）', pk('om'), ps('om'))}${kpi('研發率', pk('rd'), ps('rd'))}</div>`;
+    const txt = `<div class="dc"><h3>診斷總評</h3>
         ${p ? `<p>${dashPeer(x, 'gm', '毛利率', '%')}；${dashPeer(x, 'om', '營業利益率（111–113 年平均）', '%')}；${dashPeer(x, 'rd', '研發率', '%')}。同業＝論文十大產業中的「${esc(p.ind)}」上市櫃公司。</p>` : ''}
         ${main ? `<p>三構面配比（${src}）：${dashTypeOrder(main).map((t, i) => i === 0 ? `<b>${DASH_TN[t][0]} ${main[t].toFixed(1)}%</b>` : `${DASH_TN[t][0]} ${main[t].toFixed(1)}%`).join('、')}。三個構面不是互斥的，配比呈現的是資源投入的相對比重，不是把公司歸成某一類。</p>` : ''}
         ${x.pubPct && x.selfPct ? `<p>您的問卷自評配比：${dashTypeOrder(x.selfPct).map((t) => `${DASH_TN[t][0]} ${x.selfPct[t].toFixed(1)}%`).join('、')}。公開資料與自評的差異，見下方的十組件逐項對照。</p>` : ''}</div>`;
+    return part === 'vis' ? vis : part === 'txt' ? txt : vis + txt;
   }
-  function dashP2(x) {
+  function dashP2(x, part) {
     const D = window.DATA, p = x.pub, a = x.ans;
     const typeOf = (c) => DASH_TN[D.ELEMENTS[x.elOf[c]].type][0];
     const rows = DASH_ORDER.map((c) => { const pv = x.pubComp ? x.pubComp[c] : null, sv = x.self[c];
@@ -2043,13 +2047,13 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     }
     const ev = p ? [['研發費用率', p.rd != null ? dfmt(p.rd, 2) + '%' : '查無', '113 年度財報'], ['毛利率', p.gm != null ? dfmt(p.gm, 2) + '%' : '查無', '113 年度財報'], ['營業利益率', p.om != null ? dfmt(p.om, 2) + '%' : '查無', '公開資訊觀測站 111–113 年平均'],
       ['近三年發明專利', p.pat != null ? p.pat.toLocaleString('zh-TW') + ' 件' : '查無', '經濟部智慧財產局 2022–2024'], ['三構面配比', x.pubPct ? ['NPDBM', 'CRBM', 'NMPBM'].map((t) => x.pubPct[t].toFixed(1)).join(' / ') + '%' : '無法計算', '新產品／成本／新市場']] : [];
-    return `<div class="g2"><div class="dc"><h3>商模十組件強度</h3><p class="dh">1–5 分；實線＝公開資料，虛線＝您的問卷自評；缺值的軸線斷開，缺值不以 0 或 1 代替</p>${dashRadar(x)}
+    const vis = `<div class="g2"><div class="dc"><h3>商模十組件強度</h3><p class="dh">1–5 分；實線＝公開資料，虛線＝您的問卷自評；缺值的軸線斷開，缺值不以 0 或 1 代替</p>${dashRadar(x)}
           <div class="lg">${x.pubComp ? '<span><i style="background:var(--accent)"></i>公開資料</span>' : ''}<span><i style="background:var(--mid)"></i>問卷自評</span></div>
           ${x.pubComp && DASH_ORDER.some((c) => x.pubComp[c] == null) ? `<p class="note">標「公開資料無」的組件（${DASH_ORDER.filter((c) => x.pubComp[c] == null).map((c) => esc(x.nm(c))).join('、')}），財報與專利等公開資料判斷不出來，所以實線在那裡斷開；虛線是您的作答，有照常畫出。</p>` : ''}</div>
         <div class="dc"><h3>三種競爭方式與十組件的關係</h3><p class="dh">每一種競爭方式由幾個組件組成（依 Howard 博士論文）</p>${rel}
           <p class="note">十組件是「怎麼做生意」的十個面向；三種競爭方式是把這十個面向分成三群。各構面分數＝所屬組件分數依論文因素負荷量加權平均，配比＝三個構面各占合計的比重。這是暫行計算方式，尚未完成驗證。</p></div></div>
-      <div class="dc"><h3>自評落差</h3><p class="dh">您的自評 − 公開資料（1–5 分）；差距大的組件，是報告最值得再核對的地方</p>${dashGap(x)}</div>
-      <div class="dc"><h3>十組件逐項對照</h3><p class="dh">公開資料分數 vs 問卷自評；差距＝自評 − 公開資料</p><div style="overflow-x:auto"><table class="dtb"><thead><tr><th>組件</th><th>屬於</th><th>公開資料</th><th>自評</th><th>差距</th><th>公開資料依據</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="dc"><h3>自評落差</h3><p class="dh">您的自評 − 公開資料（1–5 分）；差距大的組件，是報告最值得再核對的地方</p>${dashGap(x)}</div>`;
+    const txt = `<div class="dc"><h3>十組件逐項對照</h3><p class="dh">公開資料分數 vs 問卷自評；差距＝自評 − 公開資料</p><div style="overflow-x:auto"><table class="dtb"><thead><tr><th>組件</th><th>屬於</th><th>公開資料</th><th>自評</th><th>差距</th><th>公開資料依據</th></tr></thead><tbody>${rows}</tbody></table></div></div>
       <div class="dc"><h3>集中度風險</h3><p class="dh">${custSrc}</p><p>看營收是否過度依賴少數客戶；越集中，失去一個大客戶的衝擊越大。</p>${cust}</div>
       <div class="g2"><div class="dc"><h3>地區別銷售</h3><p class="dh">財報附註・按地區別銷貨</p>${reg}</div>
         <div class="dc"><h3>創新類型</h3><p class="dh">依您的第 37 題作答</p>${q37 ? `<p><b>${esc(q37.opts[String(a.Q37)] || '')}</b></p>` : '<p class="note">第 37 題未作答。</p>'}
@@ -2057,6 +2061,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       ${p && dashData()._ind[p.ind] ? (() => { const I = dashData()._ind[p.ind]; return `<div class="dc"><h3>產業背景：${esc(p.ind)}</h3><p class="dh">產業層級通則（EKO 產業手冊），不是貴公司的實測</p>
         <div class="g3"><div><h4 style="font-size:14px;margin:4px 0">成本結構</h4><p class="note">${esc(I.cost)}</p></div><div><h4 style="font-size:14px;margin:4px 0">創新的型態</h4><p class="note">${esc(I.innov)}</p></div><div><h4 style="font-size:14px;margin:4px 0">市場與通路</h4><p class="note">${esc(I.chan)}</p></div></div></div>`; })() : ''}
       ${p ? `<div class="dc"><h3>判定證據</h3><p class="dh">關鍵指標佐證（公開資料）</p><table class="dtb"><tbody>${ev.map(([k, v, s]) => `<tr><td>${k}</td><td><b>${v}</b></td><td class="note">${s}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+    return part === 'vis' ? vis : part === 'txt' ? txt : vis + txt;
   }
   // 11/12 Maggie：P3「第一步做什麼／需要什麼資源／什麼時候不要做／法規與市場背景」三欄並排「大家覺得文字太多」→ 改成資料夾分頁，一次看一種商模，
   // 加位置刻度與該構面組件分數（公開資料 vs 問卷自評）幫助理解。建議文字照 Howard v2 三構面建議表原文，一字不改。
@@ -2079,14 +2084,16 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         <div class="g2 p3top"><div><h4 class="p3h">${sb ? '您的自評落在哪一段' : '在 1,211 家中的位置'}</h4>${pos}</div><div><h4 class="p3h">組成這個商模的組件（1–5 分）</h4><div class="lg" style="margin:0 0 6px"><span><i style="background:var(--accent)"></i>公開資料</span><span><i style="background:var(--mid)"></i>問卷自評</span></div>${bars}</div></div>
         <div class="g3 p3cards">${card('1', '第一步做什麼', '建議採取行動／判斷')}${card('2', '需要什麼資源', '行動需要的資源')}${card('3', '什麼時候不要做', '行動暫緩之觀察節點')}</div>
         <div class="p3law"><h4><span class="p3n">4</span>法規與市場背景</h4><p class="note" style="margin:0 0 4px">已公開的靜態資訊；適用性須由企業自行核對</p><p>${esc(r['法規與市場背景'])}</p></div></div>`; }).join('');   // 11/12 Maggie：「法規與市場應該不用收起來」
-    return `<div class="dc"><h3>② 三種商模各自的下一步</h3><p class="dh">點上方分頁切換；每一種依${sb ? '您的自評分數' : '它在 1,211 家中的級距'}，取三構面建議表對應的那一格</p><div class="p3tabs">${tabs}</div>${panes}</div>`;
+    return `<div class="dc"><h3>② 三種商模各自的下一步</h3><p class="dh"><b>三種商模都可以點下面的按鈕切換查看。</b>每一種依${sb ? '您的自評分數' : '它在 1,211 家中的級距'}，取三構面建議表對應的那一格</p><div class="p3tabs">${tabs}</div>${panes}</div>`;
   }
+  document.addEventListener('change', (e) => { const q = e.target && e.target.closest && e.target.closest('.q.missing'); if (q) q.classList.remove('missing'); }, true);   // 37 題：答了就拿掉橘色框
+  window.dashGoTab = (t) => { const b = document.querySelector(`.p3tab[data-t="${t}"]`); if (b) { window.dashTab(b); b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } };
   window.dashTab = (b) => { const w = b.closest('.dc'); w.querySelectorAll('.p3tab').forEach((e) => e.classList.toggle('on', e === b)); w.querySelectorAll('.p3pane').forEach((e) => { e.hidden = e.dataset.t !== b.dataset.t; }); };
-  function dashP3(x) {   // 三構面建議表 12 組（Howard 填寫表）：每個構面依配比在 1,211 家中的百分位取對應級距那一格
+  function dashP3(x, part) {   // 三構面建議表 12 組（Howard 填寫表）：每個構面依配比在 1,211 家中的百分位取對應級距那一格
     const A = dashData()._advice, cut = dashData()._cut, a = x.ans;
     const LV = ['明顯落後 0–25%', '略低於同業 25–50%', '略優於同業 50–75%', '明顯領先 75–100%'];
     // 11/24：沒有公開資料（中小企業）改用自評分數分段，不再對照 1,211 家上市櫃的分界（Maggie 11/23：「中小企業不能跟1211家比較」）
-    const LL = dashLvl(x); if (!LL) return '<div class="warnbox">十組件缺值太多，無法算出三構面配比與級距。</div>';
+    const LL = dashLvl(x); if (!LL) return part === 'txt' ? '' : '<div class="warnbox">十組件缺值太多，無法算出三構面配比與級距。</div>';
     const lvl = LL.lvl, src = LL.src, sb = LL.selfBand;
     const main = x.pubPct || x.selfPct, order = dashTypeOrder(main);
     const fms = [['Q34', '產品特性'], ['Q35', '產品市場'], ['Q36', '產品銷售']];   // 11/25 拿掉 F／M／S 字母（Maggie：報告不出現代碼）；名稱跟問卷第 34–36 題標籤一致
@@ -2094,14 +2101,15 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         ${[0, 1, 2, 3].map((k) => `<rect x="${150 + k * 170}" y="${y}" width="166" height="18" fill="${['var(--bad)', 'var(--mid)', 'var(--accent)', 'var(--good)'][k]}" opacity="${LV[k] === lvl[t][1] ? 0.9 : 0.15}"/>`).join('')}
         ${pr != null ? `<polygon points="${150 + pr * 6.8 - 7},${y - 6} ${150 + pr * 6.8 + 7},${y - 6} ${150 + pr * 6.8},${y + 4}" fill="var(--ink)"/>` : ''}
         <text x="${150 + 4 * 170 + 12}" y="${y + 14}" font-size="15" fill="var(--muted)">${pr != null ? '贏過 ' + pr.toFixed(0) + '% 的公司' : ''}</text>`; }).join('');
-    return `<div class="dc"><h3>① 你在哪裡</h3>${sb ? '<p class="dh">依您的問卷自評（1–5 分）分四段：未滿 2 分、2–3 分、3–4 分、4 分以上。這是您的自評，不是跟同業比。</p>' : `<p class="dh">各構面配比跟 1,211 家上市櫃公司比（${src}）；「贏過 X% 的公司」＝配比比 X% 的公司高；四段＝明顯落後／略低於同業／略優於同業／明顯領先</p>`}
+    const vis = `<div class="dc"><h3>① 你在哪裡</h3>${sb ? '<p class="dh">依您的問卷自評（1–5 分）分四段：未滿 2 分、2–3 分、3–4 分、4 分以上。這是您的自評，不是跟同業比。</p>' : `<p class="dh">各構面配比跟 1,211 家上市櫃公司比（${src}）；「贏過 X% 的公司」＝配比比 X% 的公司高；四段＝明顯落後／略低於同業／略優於同業／明顯領先</p>`}
         <svg viewBox="0 0 ${W} ${16 + order.length * 40}" style="width:100%;display:block" role="img" aria-label="三構面級距">${bar}</svg>
-        <div class="g3" style="margin-top:8px">${order.map((t) => `<div><h4 style="color:${DASH_TN[t][1]};font-size:14px;margin:8px 0 4px">${DASH_TN[t][0]}｜${esc(lvl[t][2])}</h4><p>${sb ? `您的自評：${lvl[t][3].toFixed(1)} 分（1–5 分）。這是您的自評，不是跟同業比。` : esc(A[t][lvl[t][1]]['這個位置代表什麼'])}</p></div>`).join('')}</div></div>
-      ${dashP3Tabs(x, A, lvl, order, sb)}
+        <div class="g3" style="margin-top:8px">${order.map((t) => `<div><h4 style="color:${DASH_TN[t][1]};font-size:14px;margin:8px 0 4px">${DASH_TN[t][0]}｜${esc(lvl[t][2])}</h4><p>${sb ? `您的自評：${lvl[t][3].toFixed(1)} 分（1–5 分）。這是您的自評，不是跟同業比。` : esc(A[t][lvl[t][1]]['這個位置代表什麼'])}</p><button type="button" class="btn small ghost" style="margin-top:2px" onclick="dashGoTab('${t}')">看「${DASH_TN[t][0]}」的下一步 ↓</button></div>`).join('')}</div></div>`;
+    const txt = `${dashP3Tabs(x, A, lvl, order, sb)}
       <div class="dc"><h3>新產品的實際成果</h3><p class="dh">第 34–36 題・1–5 分・依您的問卷作答</p>${fms.map(([q, l]) => dbar(l, a[q], 5, 'var(--accent)', a[q] == null ? '未答' : a[q] + ' 分')).join('')}
         <p class="note">與上方三構面配比互為對照：配比是資源投入的方向，這三項是新產品實際成果的自評。</p>
         <p class="note">論文（台灣樣本）：跟產品銷售有關的是「成本重組」；產品特性與產品市場則三種商模都有關。出處：Chou（2023）博士論文，假設 4 檢定結果。</p></div>
       <p class="note">建議內容：EKO 三構面建議表（3 構面 × 4 級距＝12 組）。${sb ? '級距＝您的自評分數，不是跟同業比。' : '級距＝配比在 1,211 家中的百分位，不等於經營績效或優劣判斷。'}</p>`;
+    return part === 'vis' ? vis : part === 'txt' ? txt : vis + txt;
   }
   const DASH_GLOSS = `<div class="dc"><h3>名詞解釋</h3><p class="dh">本頁出現的專有名詞</p><table class="dtb"><tbody>${[
     ['範疇一', '公司自己燒燃料直接排出的碳，例如鍋爐、公務車'], ['範疇二', '公司買電來用，發電時排出的碳'], ['範疇三', '公司以外、供應鏈上下游排出的碳，例如代工廠、運輸、客戶使用產品'],
@@ -2159,9 +2167,36 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       <div class="p3pane" data-t="" style="padding:10px 2px"><p class="note" style="margin:0">請點選上方一項。</p></div>
       ${O.map(([k, , h]) => `<div class="p3pane" data-t="${k}" hidden>${h}</div>`).join('')}</div>`;
   }
-  function dashP4(x) {
+  // 12/01 Howard：「這個產業特有的項目」整張表字太多 → 先選類型、適用哪些公司，再選一個項目，才顯示那一項的做法、能不能變成能源或資源、影響
+  function indItems(items) {
+    if (!items || !items.length) return '';
+    const ty = [...new Set(items.map((r) => r[1]))], ap = [...new Set(items.map((r) => r[2]))];
+    const cut = (t, n) => (String(t).length > n ? String(t).slice(0, n) + '…' : String(t));
+    const opt = (xs, all) => `<option value="">${all}</option>` + xs.map((v, i) => `<option value="${i}">${esc(cut(v, 36))}</option>`).join('');
+    const chips = items.map((r, i) => `<button type="button" class="chipbtn" data-ix="${i}" onclick="indPick(this)">${esc(r[0])}</button>`).join('');
+    const cards = items.map((r, i) => `<div class="indc" data-ix="${i}" data-ty="${ty.indexOf(r[1])}" data-ap="${ap.indexOf(r[2])}" data-apl="${esc(cut(r[2], 36))}" data-nm="${esc(r[0])}" hidden>
+      <h4 style="margin:0 0 4px">${esc(r[0])}</h4><p class="small muted" style="margin:0 0 8px">${esc(r[1])}｜適用：${esc(r[2])}</p>
+      <table class="dtb"><tbody><tr><td>可以怎麼做</td><td>${esc(r[3]) || '—'}</td></tr>${r[4] ? `<tr><td>能不能變成能源或資源</td><td>${esc(r[4])}</td></tr>` : ''}<tr><td>影響</td><td>${esc(r[5]) || '—'}</td></tr><tr><td>來源</td><td class="note">${esc(r[6]) || '—'}</td></tr></tbody></table></div>`).join('');
+    return `<div class="dc indit"><h3>這個產業特有的項目</h3><p class="dh">共 ${items.length} 項（特別耗電、製程排放、可以變成能源或資源…）。先選類型、適用哪些公司，再選一個項目，就會出現可以怎麼做、能不能變成能源或資源、影響</p>
+      <div class="indsel"><label>類型<select data-f="ty" onchange="indPick(this)">${opt(ty, '全部類型')}</select></label><label>適用哪些公司<select data-f="ap" onchange="indPick(this)">${opt(ap, '全部')}</select></label><label>項目<select data-f="ix" onchange="indPick(this)"><option value="">請選一項（符合的有 ${items.length} 項）</option>${items.map((r, i) => `<option value="${i}">${esc(cut(r[0], 36))}</option>`).join('')}</select></label></div>
+      <div class="indchips">${chips}</div>${cards}</div>`;
+  }
+  window.indPick = (el) => {
+    const w = el.closest('.indit'), sl = (f) => w.querySelector(`select[data-f="${f}"]`), C = [...w.querySelectorAll('.indc')];
+    if (el.tagName === 'BUTTON') sl('ix').value = el.dataset.ix;
+    const fill = (s, pairs, all) => { const v = s.value; s.innerHTML = `<option value="">${all}</option>` + pairs.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join(''); s.value = pairs.some(([k]) => k === v) ? v : ''; };
+    const ty = sl('ty').value, okT = (c) => !ty || c.dataset.ty === ty;
+    const aps = []; C.filter(okT).forEach((c) => { if (!aps.some(([k]) => k === c.dataset.ap)) aps.push([c.dataset.ap, c.dataset.apl]); });
+    fill(sl('ap'), aps.sort((a, b) => a[0] - b[0]), '全部');
+    const ap = sl('ap').value, ok = (c) => okT(c) && (!ap || c.dataset.ap === ap), M = C.filter(ok);
+    fill(sl('ix'), M.map((c) => [c.dataset.ix, c.dataset.nm.length > 36 ? c.dataset.nm.slice(0, 36) + '…' : c.dataset.nm]), `請選一項（符合的有 ${M.length} 項）`);
+    const ix = sl('ix').value;
+    C.forEach((c) => { c.hidden = c.dataset.ix !== ix; });
+    w.querySelector('.indchips').innerHTML = ix ? `<button type="button" class="chipbtn" data-ix="" onclick="indPick(this)">← 看其他項目</button>` : M.map((c) => `<button type="button" class="chipbtn" data-ix="${c.dataset.ix}" onclick="indPick(this)">${esc(c.dataset.nm)}</button>`).join('');
+  };
+  function dashP4(x, part) {
     const p = x.pub;
-    if (!p) return '<div class="warnbox">這家公司不在 1,211 家上市櫃公司的公開資料內，沒有碳排資料可以帶入。</div>';
+    if (!p) return part === 'txt' ? '' : '<div class="warnbox">這家公司不在 1,211 家上市櫃公司的公開資料內，沒有碳排資料可以帶入。</div>';
     const c = p.co2, own = c.s1 != null && c.s2 != null ? c.s1 + c.s2 : null, t = (v) => (v == null ? '未申報' : (v >= 10000 ? dwan(v) : dfmt(v, 1)) + ' 噸');
     const FEE = {
       pay: [`約 NT$ ${c.fee != null ? dwan(c.fee, false) : '—'} 元`, `依環境部 113 年度列管排放量逐廠計算：每一廠的年排放量扣 2.5 萬噸後，乘以每噸 300 元一般費率（費率查證日 ${DASH_FEE_DATE}）。`],
@@ -2182,7 +2217,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const tile = (l, v, s) => `<div class="kpi"><div class="kl">${l}</div><div class="kv" style="font-size:20px">${v}</div><div class="ks">${s}</div></div>`;
     const tot = (c.s1 || 0) + (c.s2 || 0) + (c.s3 || 0);
     const scope = [['範疇一', c.s1, 'var(--bad)'], ['範疇二', c.s2, 'var(--mid)'], ['範疇三', c.s3, 'var(--accent)']];
-    return `<div class="kpis">${tile('自身排放（範疇一＋二）', own == null ? '未申報' : dwan(own) + ' 噸', '證交所永續資料（114 報告年度）')}
+    const vis = `<div class="kpis">${tile('自身排放（範疇一＋二）', own == null ? '未申報' : dwan(own) + ' 噸', '證交所永續資料（114 報告年度）')}
         ${tile('台灣列管', c.regN ? `列管 ${c.regN} 廠` : '未列管', c.regN ? `${c.regN} 廠合計 ${dwan(c.regT)} 噸（環境部 113 年度）` : '不在環境部公告的列管名單內')}
         ${tile('碳費', FEE[0], '碳費收費辦法第 5 條・每廠扣 2.5 萬噸')}
         ${tile('排放數字經第三方驗證', c.ver === '是' ? '是' : c.ver === '否' ? '否' : '—', c.ver === '是' ? '已取得第三方驗證（依申報）' : c.ver === '否' ? '公司自行盤查，未經第三方查驗' + (c.verNote ? '：' + esc(c.verNote) : '') : '資料查無')}</div>
@@ -2194,8 +2229,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
           <p class="note">依據：氣候變遷因應法、碳費收費辦法第 5 條（收費排放量＝（年排放量 − 2.5 萬噸）× 排放量調整係數，逐一排放源計算）、碳費徵收費率（一般費率每噸 300 元）。</p></div></div>
       <div class="g2"><div class="dc"><h3>碳排強度</h3><p class="dh">範疇一＋二 ÷ 營收（同一申報範圍、同一年度）</p>
           ${dashCI(x, own)}</div>
-        <div class="dc"><h3>節能潛力</h3><p class="dh">自身排放的來源＋產業別的節能重點</p>${dashEnergy(x)}</div></div>
-      ${(() => { const I = dashData()._ind[p.ind], L = dashData()._law; if (!I) return '';
+        <div class="dc"><h3>節能潛力</h3><p class="dh">自身排放的來源＋產業別的節能重點</p>${dashEnergy(x)}</div></div>`;
+    const txt = `${(() => { const I = dashData()._ind[p.ind], L = dashData()._law; if (!I) return '';
         // 11/16 Maggie：「報告裡面的文字內容必須得表達清楚」→ 每段一個小標、每條重點（冒號前）加粗、出處〔〕改灰色小字
         const dashPress = (t) => t.split(/\n?(?=【[^】]*】)/).filter((x) => x.trim()).map((sec) => {
           const m = sec.match(/^【([^】]*)】\s*([\s\S]*)$/); const head = m ? m[1] : '', body = m ? m[2] : sec;
@@ -2207,12 +2242,12 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         const lk = (u) => /^https?:/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">原文</a>` : '';
         return `<div class="dc"><h3>${esc(p.ind)}產業的碳排與法規壓力</h3><p class="dh">產業層級（EKO 產業手冊；依官方法規與環境部資料）</p>${dashPress(I.press)}</div>
         <details class="dc"><summary><b>這個產業和其他產業一樣、不一樣的地方</b>（${I.same.length} 項）</summary><table class="dtb" style="margin-top:8px"><tbody>${I.same.map(([k, v]) => `<tr><td style="width:180px">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></details>
-        <details class="dc"><summary><b>這個產業特有的項目</b>（${I.items.length} 項：特別耗電、製程排放、可以變成能源或資源…）</summary><div style="overflow-x:auto"><table class="dtb" style="margin-top:8px"><thead><tr><th>項目</th><th>類型</th><th>適用哪些公司</th><th>可以怎麼做</th><th>能不能變成能源或資源</th><th>影響</th><th>來源</th></tr></thead>
-          <tbody>${I.items.map((r) => `<tr>${r.map((v, i) => `<td${i === 6 ? ' class="note"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>
+        ${indItems(I.items)}
         <details class="dc"><summary><b>適用的法規</b>（${I.law.length} 條；只列官方原文）</summary><div style="overflow-x:auto"><table class="dtb" style="margin-top:8px"><thead><tr><th>法規</th><th>條號／文號</th><th>重點</th><th>門檻或時程</th><th>公告日期</th><th></th></tr></thead>
           <tbody>${I.law.map((id) => { const d = L[id]; return `<tr><td>${esc(d['法規'])}</td><td>${esc(d['條號或文號'])}</td><td>${esc(d['重點（白話）'])}</td><td class="note">${esc(d['門檻或時程'])}</td><td class="note">${esc(d['修正或公告日期'])}</td><td>${lk(d['網址'])}</td></tr>`; }).join('')}</tbody></table></div></details>`; })()}
       <div class="dc"><h3>碳壓力來源：${seg}</h3><p class="dh">益珂依公開資料判定（台灣列管狀態、逐廠碳費、有無台灣工廠）</p>${dashSegTable(seg)}${DO.map((s) => `<p>・${s}</p>`).join('')}${dashStatus(x)}
         <p class="note">歐盟碳邊境調整機制（CBAM）目前涵蓋鋼鐵、鋁、水泥、肥料、電力、氫六類（Regulation (EU) 2023/956 附件一）；是否適用依出口產品而定。</p></div>${dashCarbonFocus(x, c, FEE)}${DASH_GLOSS}`;
+    return part === 'vis' ? vis : part === 'txt' ? txt : vis + txt;
   }
   // ---- 六張圖（Maggie 11/05：「碳費試算 碳排強度 自評落差 同業位置 集中度風險 節能潛力 都要在四頁的商模報告裡，要有視覺的圖表幫助了解」）
   function dashStrip(x, key, label, yr) {   // 同業位置：同產業有值公司的匿名分布點＋中位數＋貴公司
@@ -2526,7 +2561,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     .rrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 12px;align-items:center;margin:10px 0}.rname{font-size:14px}.rbar{display:flex;height:20px;border-radius:5px;overflow:hidden;font-size:12px}.rbar span{display:flex;align-items:center;justify-content:center;color:#fff}.rdet{grid-column:1 / -1}
     .rs-existing{background:#2e9e6a}.rs-planned{background:#f0a020}.rs-idea{background:#4a7fd4}.rs-none{background:#7d8798}
     .aflow{display:grid;grid-template-columns:minmax(0,2fr) 24px minmax(0,3fr);gap:8px;align-items:stretch}.af-pain{border:1px solid var(--line);border-left:4px solid #7d8798;border-radius:6px;padding:8px 10px;font-size:13px}.af-pain.k-req{border-left-color:#d9534f}.af-pain.k-ops{border-left-color:#f0a020}.af-pain.k-bmi{border-left-color:#2e9e6a}.af-k{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.af-arrow{display:flex;align-items:center;justify-content:center;color:var(--muted)}.af-act{border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}.af-n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-size:12px;margin-right:6px}
-    @media (max-width:700px){.rrow{grid-template-columns:1fr}.aflow{grid-template-columns:1fr}.af-arrow{transform:rotate(90deg);height:16px}}</style>`;
+    @media (max-width:700px){.rrow{grid-template-columns:1fr}.aflow{grid-template-columns:1fr}.af-arrow{transform:rotate(90deg);height:16px}}.dash .p3tabs{border-bottom:0;gap:8px}.dash .p3tab{border:1.5px solid var(--tc);border-radius:10px;margin-bottom:0;color:var(--ink);padding:8px 16px}.dash .p3tab b{color:var(--tc)}.dash .p3tab:not(.on)::after{content:'點選查看 ›';display:block;font-size:12px;color:var(--tc);margin-top:3px}.dash .p3tab.on{background:var(--accent-soft);border:2.5px solid var(--tc)}.dash .p3tab.on::after{content:'目前顯示';display:block;font-size:12px;color:var(--muted);margin-top:3px}.indsel{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}.indsel label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 200px;min-width:0}.indsel select{max-width:100%}.chipbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:4px 10px;margin:8px 6px 0 0;font:inherit;font-size:13px;cursor:pointer;text-align:left}.chipbtn:hover{border-color:var(--accent)}.indc{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px}.indc td:first-child{width:170px}@media (max-width:700px){.indc td:first-child{width:76px}}.sigm td:not(:first-child),.sigm th:not(:first-child){text-align:center}.sdot{color:var(--accent);font-size:16px}</style>`;
   const rHead = (k, x) => { const t = x ? rSrc(k, x) : (RFROM[k] ? `依據您填的：${RFROM[k]}` : ''); return `<div class="rhead"><h3>${RPG.find((p) => p[0] === k)[1]}</h3>${t ? `<p class="dh" style="margin:0">${t}</p>` : ''}</div>`; };
   const rLead = (t) => `<p class="rlead">${t}</p>`;
   // 11/26 Maggie：「之後報告可以標清楚哪些是有根據的（37 題、公開財報）這非常需要」→ 每頁結論下面寫這頁用了哪些資料（只寫真實的資料來源，不寫規則的評語）
@@ -2841,7 +2876,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     let q4 = typeof d.M === 'object' ? d.M.q4n.replace(/<h4>[一二三四五六]、/, '<h4>') : '';
     ((d.res && d.res.candidates) || []).filter((c) => c.kind !== 'maintain' && c.label).sort((a, b) => b.label.length - a.label.length).forEach((c) => { q4 = q4.split(esc(c.label)).join(esc(d.dirLabel(c))); });
     q4 = q4.replace(/「((?:強化|條件式轉型：加入)「[^「」]+」)」/g, (w, t) => rQ(t.replace(/「/g, '『').replace(/」/g, '』')));
-    return dashP3(x) + rptPilot(d) + first + (q4 ? m1Plain(m1En(`<div class="dc">${q4}</div>`)) : '');   // 11/26 Howard：每頁先放圖（三種商模的位置與下一步），再放文字
+    return [dashP3(x, 'vis'), dashP3(x, 'txt') + rptPilot(d) + first + (q4 ? m1Plain(m1En(`<div class="dc">${q4}</div>`)) : '')];   // 11/26 Howard：每頁先放圖（三種商模的位置與下一步），再放文字
   }
   function rptR3(x, d) {
     const it = (d.v && d.v.intake) || S.intake, g = it.goals || {}, hz = (I.HORIZONS.find((h) => h[0] === g.horizon) || [])[1];
@@ -2849,7 +2884,32 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const sig = (I.SIGNAL_TYPES || []).filter(([k]) => ((it.signals || {})[k] || {}).on).map(([, l]) => l);
     const row = (k, val) => `<tr><td style="width:180px">${k}</td><td>${val ? esc(val) : '<span class="miss">您沒有填寫</span>'}</td></tr>`;
     const goal = `<div class="dc"><h3>您想達成什麼</h3><table class="dtb"><tbody>${row('最想達成的創新成果', window.DATA.IP_DIMS[g.ipPrimary])}${row('其次', window.DATA.IP_DIMS[g.ipSecondary])}${row('希望在多久內達成', hz)}${row('具體目標', g.target)}${row('上一輪有沒有達到預期', lr && lr[1])}${row('競爭優勢來自', sca.join('、'))}${row('您注意到的市場變化', sig.join('、'))}</tbody></table></div>`;
-    return goal + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${(d.M.q1 + d.M.q2).replace(/<h4>[一二三四五六]、/g, '<h4>')}</div>`)) : m1Plain(m1En(d.M)));
+    return [rptR3Vis(it, d, hz), goal + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${(d.M.q1 + d.M.q2).replace(/<h4>[一二三四五六]、/g, '<h4>')}</div>`)) : m1Plain(m1En(d.M)))];
+  }
+  // 12/01 Howard：轉型動因也要先有圖。只畫您填的內容與 EKO 依這些內容做的判斷，不另外估數字
+  function rptR3Vis(it, d, hz) {
+    const g = it.goals || {}, m = d.m;
+    const tile = (l, v) => `<div class="kpi"><div class="kl">${l}</div><div class="kv" style="font-size:17px;line-height:1.4">${v ? esc(v) : '<span class="miss">您沒有填寫</span>'}</div></div>`;
+    let h = `<div class="kpis kpis3">${tile('最想達成的創新成果', window.DATA.IP_DIMS[g.ipPrimary])}${tile('希望在多久內達成', hz)}${tile('具體目標', g.target)}</div>`;
+    const needs = (m && m.layer1 && m.layer1.needs) || [];
+    const SG = (I.SIGNAL_TYPES || []).filter(([k]) => ((it.signals || {})[k] || {}).on);
+    if (!needs.length && !SG.length) return h;
+    h += '<div class="dc"><h3>轉型動因一覽</h3>';
+    if (needs.length) {
+      const GN = { 'External-Driven': '客戶或法規的外部要求', 'Strategy-Driven': '公司自己的需求', 'Operational-Driven': '營運問題' }, grp = new Map();
+      needs.forEach((n) => { const k = (n.source_types || [])[0] || ''; const c = grp.get(k) || { ok: 0, unk: 0 }; c[n.status === 'Need Identified' ? 'ok' : 'unk'] += 1; grp.set(k, c); });
+      const mx = Math.max(...[...grp.values()].map((c) => c.ok + c.unk));
+      h += `<p class="dh">變化從哪裡來：每一條是一種來源，綠色＝確定跟貴公司有關，灰色＝還不確定（通常是資料不夠，補上就能判斷）。依您填的內容判斷，EKO 還沒有看過相關文件。</p>
+        ${[...grp].map(([k, c]) => `<div class="rrow"><div class="rname">${esc(GN[k] || m1t(k))}（${c.ok + c.unk} 項）</div><div class="rbar" style="width:${((c.ok + c.unk) / mx) * 100}%" role="img" aria-label="確定有關 ${c.ok} 項、還不確定 ${c.unk} 項">${c.ok ? `<span class="gs-ok" style="flex:${c.ok}">${c.ok}</span>` : ''}${c.unk ? `<span class="gs-unk" style="flex:${c.unk}">${c.unk}</span>` : ''}</div></div>`).join('')}
+        <div class="gleg"><span><i class="gs-ok"></i>確定跟貴公司有關</span><span><i class="gs-unk"></i>還不確定</span></div>`;
+    }
+    if (SG.length) {
+      const CR = { A: ['高', 'gs-ok'], B: ['中', 'rs-planned'], C: ['低', 'gs-unk'] }, dot = (v) => (v ? '<span class="sdot">●</span>' : '<span class="muted">—</span>');
+      h += `<h4 style="margin-top:16px">您注意到的市場變化，影響到哪裡</h4><p class="dh">● ＝您勾選「這個變化影響到」的項目；可信度依您選的資訊來源（有文件＝高）</p>
+        <div class="table-wrap"><table class="dtb sigm"><thead><tr><th>市場變化</th><th>主要客戶</th><th>最優先的創新成果</th><th>競爭優勢來源</th><th>資訊可信度</th></tr></thead><tbody>${SG.map(([k, l]) => { const s = it.signals[k], src = (I.SIGNAL_SOURCES || []).find((x) => x[0] === s.source), cr = src && CR[src[2]];
+          return `<tr><td>${esc(l)}</td><td>${dot(s.key)}</td><td>${dot(s.ip)}</td><td>${dot(s.sca)}</td><td>${cr ? `<span class="gpill ${cr[1]}">${cr[0]}</span>` : '<span class="muted">沒填來源</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
+    }
+    return h + '</div>';
   }
   // 11/30 Howard 6：外部要求分析加圖，表示跟要求的差距。有數字的（再生電力）畫出差距；硬性要求目前只有「已符合／未符合／還不確定」，照實呈現
   function rptGapChart(it, d) {
@@ -2897,13 +2957,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   function rptR4(x, d) {
     const pw = pwCalc((d.v && d.v.intake) || S.intake), fixPw = (h) => !pw || pw.state === 'missing' ? h
       : h.replace(/<b>尚未盤點<\/b>：([^<]*再生電力[^<]*?)企業尚未完成能源與碳相關資源的盤點，無法判斷是否已經滿足。/, (m, t) => `<b>已試算</b>：${t}依您補充的用電資料，${esc(pwShort(pw))}（見「可行性評估」）。`);
-    return rptGapChart((d.v && d.v.intake) || S.intake, d) + rptReqTable((d.v && d.v.intake) || S.intake) + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${d.M.q3.replace(/<h4>[一二三四五六]、/, '<h4>')}</div>`)) : '')
-      + m1Plain(m1En(`<div class="dc"><h3>客戶、法規等外部要求</h3>${fixPw(dashBridgeBox('p4', true))}</div>`))
-      + `<div class="rhead" style="margin-top:22px"><h3>貴公司的碳排與碳費</h3><p class="dh" style="margin:0">政府公開資料（證交所永續資料、環境部）</p></div>` + dashP4(x);
+    // 12/01 Howard：跟要求的差距之後，接「貴公司的碳排與碳費」；先圖、再結論、後文字
+    return [rptGapChart((d.v && d.v.intake) || S.intake, d) + `<div class="rhead" style="margin-top:22px"><h3>貴公司的碳排與碳費</h3><p class="dh" style="margin:0">政府公開資料（證交所永續資料、環境部）</p></div>` + dashP4(x, 'vis'),
+      dashP4(x, 'txt') + rptReqTable((d.v && d.v.intake) || S.intake) + (typeof d.M === 'object' ? m1Plain(m1En(`<div class="dc">${d.M.q3.replace(/<h4>[一二三四五六]、/, '<h4>')}</div>`)) : '')
+      + m1Plain(m1En(`<div class="dc"><h3>客戶、法規等外部要求</h3>${fixPw(dashBridgeBox('p4', true))}</div>`))];
   }
   function rptR5(x, d) {
     const D = window.DATA, top = d.top, ST = { confirmed: '具備，有資料佐證', self: '自認具備，還沒有資料佐證', route: '目前不足，但有取得的管道', none: '目前不足，也沒有取得的管道', unknown: '不確定' };
-    if (!top) return `<div class="dc"><p>要先排出方向，才能評估需要的能力與預算。${fillBtn('goals')}</p></div>` + rptPower((d.v && d.v.intake) || S.intake);
+    if (!top) return ['', `<div class="dc"><p>要先排出方向，才能評估需要的能力與預算。${fillBtn('goals')}</p></div>` + rptPower((d.v && d.v.intake) || S.intake)];
     const cs = top.eval.compat && top.eval.compat.constructs || [];
     const it5 = (d.v && d.v.intake) || S.intake, craN = Object.values(it5.cra || {}).filter(Boolean).length + ['E', 'T', 'pilot'].filter((k) => (it5.feas || {})[k]).length;
     const craBtn = `<p class="small" style="margin:8px 0 0">${craN ? '要修改能力或預算的答案：' : '您還沒有填能力與預算（選填）。填了以後，這裡才能判斷需要的能力有沒有、預算與時程夠不夠：'} <button type="button" class="btn small primary" data-go="cra">補充能力與預算</button></p>`;
@@ -2912,7 +2973,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       <p>預算與時程：${esc({ 可行: '可行', 不可行: '目前做不到', 未知: '還沒確認' }[top && top.eval.feas ? top.eval.feas.rating : '未知'] || '還沒確認')}</p>${craBtn}</div>`;
     const pwb = rptPower((d.v && d.v.intake) || S.intake);
     const rch = rptResChart(d, (d.v && d.v.intake) || S.intake);
-    if (!d.bOK) return cap + pwb + rch + `<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3>${dashBridgeBox('p3', true)}</div>`;
+    if (!d.bOK) return [rch, cap + pwb + `<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3>${dashBridgeBox('p3', true)}</div>`];
     const b = d.b, lb = top ? d.bc(top.id) : b.candidates[0], m = d.m;
     const fl = (m && m.layer2.functions) || [], hardFn = new Set(); fl.forEach((f) => { const n = d.NB[f.need_id]; if (n && ((m && m.hard_requirements) || []).some((h) => h.need_id === f.need_id)) hardFn.add(d.FNN(f.fn)); });
     const need = b.challenges.map((c) => `${rTag(c.hard && c.applies)}${esc(c.typeName)}${c.reqLabel ? `：${esc(c.reqLabel)}` : ''}${c.quote ? `<span class="small muted">（您寫的：「${esc(rTrim(c.quote, 40))}」）</span>` : ''}`)
@@ -2927,20 +2988,20 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const sol = [...grp].map(([gn, g]) => `<b>${esc(gn)}</b><ul class="rlist">${[...g].map(([f, w]) => `<li>${esc(f)}${w ? `：${esc(w)}` : ''}</li>`).join('')}</ul>`);
     const next = (b.next || []).map((n) => esc(n.text));
     const seg = (t, sub, body) => `<div><h4>${t}</h4><p class="small muted" style="margin:0 0 4px">${sub}</p>${body}</div>`;
-    return cap + pwb + rch + m1Plain(m1En(`<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3><p class="dh">${rQ(esc(d.dirLabel(top)))}這個方向；「必須」＝客戶或法規的硬性要求，「可以考慮」＝不是必須投資</p>
+    return [rch, cap + pwb + m1Plain(m1En(`<div class="dc"><h3>碳相關的需求、做法、缺口與方案</h3><p class="dh">${rQ(esc(d.dirLabel(top)))}這個方向；「必須」＝客戶或法規的硬性要求，「可以考慮」＝不是必須投資</p>
       <div class="rcols r2x2">${seg('需要什麼', '外部要求與公司需求點名的', rList(need, 6))}${seg('可以怎麼做', '能回應這些需求的做法', rList(how, 6))}
       ${seg('還缺什麼', '要新增，或還不確定有沒有的', rList(gap, 6))}${seg('可以用什麼方案', '取得或替代的方式', sol.length ? sol.join('') : '<p class="small muted">沒有項目。</p>')}</div>
       ${next.length ? `<details class="why"><summary>要補哪些資料，才能確認（${next.length} 項）</summary>${rList(next)}</details>` : ''}
       <p class="small muted">這裡不會產生「需要碳權」或「應購買」的建議。</p></div>`))
-      + m1Plain(m1En(`<details class="dc"><summary><b>每個方向要不要新增碳相關資源</b></summary>${dashBridgeBox('p3', true)}${typeof d.M === 'object' ? `<h5 class="h5">碳／能源做法的四層檢查</h5>${d.M.fnT}` : ''}</details>`));
+      + m1Plain(m1En(`<details class="dc"><summary><b>每個方向要不要新增碳相關資源</b></summary>${dashBridgeBox('p3', true)}${typeof d.M === 'object' ? `<h5 class="h5">碳／能源做法的四層檢查</h5>${d.M.fnT}` : ''}</details>`))];
   }
   function rptR6(x, d) {
-    if (typeof d.M !== 'object') return m1Plain(m1En(d.M));
+    if (typeof d.M !== 'object') return ['', m1Plain(m1En(d.M))];
     const act = rptActions(d);
-    return rptActFlow(act) + m1Plain(m1En(`<div class="dc"><div class="rcols"><div><h4>建議去做的事（${act.todo.length} 項）</h4><p class="small muted" style="margin:0 0 4px">依先後排列：有期限的硬性要求排最前面</p>${rList(act.todo, 5)}</div>
+    return [rptActFlow(act), m1Plain(m1En(`<div class="dc"><div class="rcols"><div><h4>建議去做的事（${act.todo.length} 項）</h4><p class="small muted" style="margin:0 0 4px">依先後排列：有期限的硬性要求排最前面</p>${rList(act.todo, 5)}</div>
         <div><h4>要先查清楚的事（${act.check.length} 項）</h4><p class="small muted" style="margin:0 0 4px">查清楚之前，不要急著投資</p>${rList(act.check, 5)}</div></div>
         ${d.M.unk ? `<details class="why"><summary>還不確定的事</summary>${d.M.unk}</details>` : ''}</div>
-      <div class="dc">${d.M.q6.replace(/<h4>[一二三四五六]、/, '<h4>')}</div>`));
+      <div class="dc">${d.M.q6.replace(/<h4>[一二三四五六]、/, '<h4>')}</div>`))];
   }
   // 推論紀錄：舊版附錄 A 滿是規則代碼與英文，這裡改寫成白話（每一步用了哪些資料、哪些規則、還缺什麼）；規則名稱照原文，只拿掉代碼
   function rClean(t) {
@@ -2982,8 +3043,11 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   function dashRpt(x, page) {
     const d = rptData(x), S = rptLines(x, d);
     const lead = S[page] ? rLead(S[page]) : '';
-    const body = page === 'r1' ? rptDiff() + rptCards(x, d) + dashP1(x) + dashP2(x) + rptFacts() : page === 'r2' ? rptR2(x, d) : page === 'r3' ? rptR3(x, d) : page === 'r4' ? rptR4(x, d) : page === 'r5' ? rptR5(x, d) : page === 'r6' ? rptR6(x, d) : rptR7(x, d);
-    return RCSS + rHead(page, x) + (page === 'r7' ? '' : lead) + body;
+    // 12/01 Howard：每一頁先出現圖，再一段簡短結論，最後才是文字細節（「有幾項沒有填寫」移到頁面最下面，見 viewDash）
+    // 診斷總覽：同業位置到自評落差的圖放最上面，接著結論與「最急的事／要先查清楚的事／方向的第一步」
+    const [vis, rest] = page === 'r1' ? [dashP1(x, 'vis') + dashP2(x, 'vis'), rptCards(x, d) + dashP1(x, 'txt') + rptDiff() + dashP2(x, 'txt') + rptFacts()]
+      : page === 'r2' ? rptR2(x, d) : page === 'r3' ? rptR3(x, d) : page === 'r4' ? rptR4(x, d) : page === 'r5' ? rptR5(x, d) : page === 'r6' ? rptR6(x, d) : ['', rptR7(x, d)];
+    return RCSS + rHead(page, x) + vis + (page === 'r7' ? '' : lead) + rest;
   }
   function viewDash() {
     const nQ = window.ENGINE.QUESTIONS.length, done = window.ENGINE.QUESTIONS.filter((q) => S.intake.answers[q.id] != null).length;
@@ -2997,8 +3061,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       ${x.code === '9999' ? '<div class="warnbox" style="margin:10px 0">這是虛構的示範公司，不是真的上市櫃公司。財務、碳排、專利等數字都取自「次組件」產業 348 家的中位數，只用來展示報告長什麼樣子；同業名次與級距是拿這組數字跟真實公司比出來的。</div>' : ''}
       <nav class="dtabs" aria-label="報告目錄">${RPG.map(([k, zh]) => `<button type="button" data-dpage="${k}" class="${k === page ? 'on' : ''}">${zh}</button>`).join('')}</nav>
       <div class="ptools" style="margin-bottom:14px"><button class="btn small ghost" data-go="assess" data-sec="0">修改問卷答案</button><button class="btn small ghost" id="new">評估另一家公司</button></div>
-      ${gapBox()}
       ${body}
+      ${gapBox()}
       
       <p class="note" style="margin-top:22px">益珂環能 EKO・商業模式三構面配比依 Howard Chou 博士論文架構延伸；三構面配比是暫行計算方式，不是同業百分位。同業比較只列名次與中位數，不列其他公司。</p></main>`;
   }
@@ -3016,7 +3080,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         return `<div class="q${miss ? ' missing' : ''}" id="q-${q.id}"><div><span class="qnum">${I.qNo(q.id)}</span> <span class="qtitle">${esc(q.text)}</span></div>${q.fact && q.fact.before ? factBlock(q) + `<div class="qtitle" style="margin:2px 0 8px">請評估${esc(String(q.text).replace(/[：:]$/, ''))}</div>` : ''}
           <div class="choices">${keys.map((k) => `<label class="choice"><input type="radio" name="ans.${q.id}" value="${k}"${String(S.intake.answers[q.id]) === k ? ' checked' : ''}><span><span class="lvl">${k}</span>${esc(q.opts[k])}</span></label>`).join('')}</div>${q.fact && q.fact.before ? '' : factBlock(q)}</div>`;
       }).join('')}</div>
-      ${S.showMissing && !done(sec) ? '<div class="notice warn">這一段還有題目未回答（標示為黃色）。</div>' : ''}
+      ${S.showMissing && !done(sec) ? '<div class="notice warn">這一段還有題目未回答，已在上面用橘色框標出。</div>' : ''}
       <div class="navrow"><button class="btn ghost" id="prev-sec">上一步</button><button class="btn primary" id="next-sec">下一段</button></div>
       </div><aside id="live-panel">${liveHTML()}</aside></div>
     </main>`;
@@ -3173,7 +3237,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const scopeBox = ([sc, label]) => { const s = (m.scope || {})[sc] || {}; return `<div class="signal"><div class="head"><span><b>${esc(label)}</b>${ch[sc].text ? `<small class="muted" style="display:block;font-weight:400">${esc(ch[sc].text)}</small>` : ''}</span></div><div class="body">${scopeFields(`m1.scope.${sc}`, s)}</div></div>`; };
     return `<main class="wrap form">${formHead(qStep(), '公司自己的需求與營運問題', '除了外部要求，EKO 也會一起看貴公司自己想做的事、營運上遇到的問題，整理成「行動優先順序」的順序。選填，約 3 分鐘。')}
       <div class="notice skipbar"><span>只回答您知道的部分。<b>沒填的項目一律視為「待確認」</b>；企業填寫的內容在 EKO 核對文件前，都標示為「企業自述」。</span><button type="button" class="btn small ghost" id="skip-needs">沒有這類情況，跳過此頁</button></div>
-      <div class="card"><div class="qtitle">貴公司自己想做、但不是外部要求的事？</div><p class="small muted">例如降低成本、提高效率、調整商業模式。最多兩項。</p>${need(0)}${(m.needs || {})[0] && m.needs[0].on ? need(1) : ''}</div>
+      <div class="card"><div class="qtitle">除了客戶或法規的要求，貴公司自己還想推動哪些改變？</div><p class="small muted">例如降低成本、提高效率、調整商業模式。最多兩項。</p>${need(0)}${(m.needs || {})[0] && m.needs[0].on ? need(1) : ''}</div>
       <div class="card"><div class="qtitle">營運上遇到的電力或能源問題？</div><p class="small muted">例如供電不穩、設備效率差、缺少備援電力、綠電取得不易。最多兩項。</p>${op(0)}${(m.ops || {})[0] && m.ops[0].on ? op(1) : ''}</div>
       ${scs.length ? `<div class="card"><div class="qtitle">上一頁勾選的外部要求，適用範圍是？</div><p class="small muted">用來判斷要求落在哪裡、有沒有跟其他需求重複。不知道可以留白。</p>${scs.map(scopeBox).join('')}</div>` : ''}
       ${latest() ? '' : '<div id="gen-msg"></div>'}
@@ -4204,7 +4268,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       case 'prev-cra': return latest() ? go('dash', { page: 'r5' }) : go('needs');
       case 'generate': case 'generate2': return generate();
       case 'gap-go': { const v = S.gapWarn; S.gapWarn = null; return GAP_NEXT[v] ? GAP_NEXT[v]() : render(); }
-      case 'gap-back': { S.gapMark = S.gapWarn; S.gapWarn = null; render(); if (!document.querySelector('.gapmk')) window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); return; }
+      case 'gap-back': { S.gapMark = S.gapWarn; S.gapScroll = true; S.gapWarn = null; render(); if (!document.querySelector('.gapmk')) window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); return; }
       case 'fx-regen': return generate();
       case 'submit-sub': if (fbReady()) submitSubmission(); return;
       case 'download-sub': if (fbReady()) downloadSubmission(buildSubmission()).then((ok) => { const m = $('#submit-msg'); if (m) m.textContent = ok ? '已下載提交檔，請寄給提供連結的 EcoStrategy 人員。' : '無法下載。'; }); return;
