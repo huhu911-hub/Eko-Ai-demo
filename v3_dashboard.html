@@ -1493,7 +1493,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       addMany('needs', item, [['期限', n.horizon, `${b}.horizon`]], HZ);
       if (!blank(n.fns)) addMany('needs', item, [['能不能提供文件證明適用', n.fdoc, `${b}.fdoc`]], '「可行性評估」那頁的「碳／能源做法的四層檢查」中，企業適用性可能會顯示「未知」');
     };
-    Object.entries(m.needs || {}).forEach(([i, n]) => { if (n && n.on) need(n, `公司自己想做的事第 ${+i + 1} 項`, 'kind', '報告無法判斷這件事影響商模的哪些部分，「外部要求分析」與「策略方向」兩頁會少掉這一項', `m1.needs.${i}`); });
+    Object.entries(m.needs || {}).forEach(([i, n]) => { if (n && n.on) need(n, `想推動的改變第 ${+i + 1} 項`, 'kind', '報告無法判斷這件事影響商模的哪些部分，「外部要求分析」與「策略方向」兩頁會少掉這一項', `m1.needs.${i}`); });
     Object.entries(m.ops || {}).forEach(([i, n]) => { if (n && n.on) { need(n, `營運上遇到的問題第 ${+i + 1} 項`, 'rclass', '報告無法判斷這個問題影響商模的哪些部分，「外部要求分析」與「策略方向」兩頁會少掉這一項', `m1.ops.${i}`); addMany('needs', `營運上遇到的問題第 ${+i + 1} 項`, [['是否已確認確實有缺口', n.shortfall, `m1.ops.${i}.shortfall`]], '「行動優先順序」那頁的「要先查清楚」會多一項'); } });
     for (const [sc, l] of BI.CHALLENGES) {
       const c = ch[sc]; if (!c || !c.on) continue; const s = (m.scope || {})[sc] || {}, item = `外部要求「${l}」的範圍`, b = `m1.scope.${sc}`;
@@ -3206,7 +3206,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       const n = (m.needs || {})[i] || {}, base = `m1.needs.${i}`;
       const pickDemand = n.kind === 'competitiveness' || n.kind === 'bm_innovation';
       const NEED_EX = { cost: ['降低單位產品成本一成', '降低能源費用', '減少原物料浪費'], efficiency: ['三年內把單位產品用電降兩成', '提高設備稼動率', '汰換老舊空壓機或空調'], bm_innovation: ['推出新的服務或收費方式', '開發新產品線', '進入新市場'], other: [] };
-      return `<div class="signal"><label class="head"><input type="checkbox" data-m1on="needs.${i}"${n.on ? ' checked' : ''}><span>第 ${i + 1} 項：公司自己想做的事${i ? '（選填）' : ''}</span></label>
+      return `<div class="signal"><label class="head"><input type="checkbox" data-m1on="needs.${i}"${n.on ? ' checked' : ''}><span>第 ${i + 1} 項：想推動的改變${i ? '（選填）' : ''}</span></label>
         ${n.on ? `<div class="body">
           <div class="field"><span class="qtitle small">這件事屬於哪一類？</span>${radios(base + '.kind', MX.KIND.filter((k) => k[0] !== 'competitiveness' || n.kind === 'competitiveness').concat([['other', '其他']]), n.kind)}
             ${n.kind === 'other' ? `<input type="text" data-bind="${base}.kindOther" value="${esc(n.kindOther || '')}" placeholder="請寫出是哪一類" style="margin-top:6px">` : ''}</div>
@@ -3235,7 +3235,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const ch = (S.intake.sustain && S.intake.sustain.challenges) || {};
     const scs = BI.CHALLENGES.filter(([sc]) => ch[sc] && ch[sc].on && ch[sc].applies !== 'no');
     const scopeBox = ([sc, label]) => { const s = (m.scope || {})[sc] || {}; return `<div class="signal"><div class="head"><span><b>${esc(label)}</b>${ch[sc].text ? `<small class="muted" style="display:block;font-weight:400">${esc(ch[sc].text)}</small>` : ''}</span></div><div class="body">${scopeFields(`m1.scope.${sc}`, s)}</div></div>`; };
-    return `<main class="wrap form">${formHead(qStep(), '公司自己的需求與營運問題', '除了外部要求，EKO 也會一起看貴公司自己想做的事、營運上遇到的問題，整理成「行動優先順序」的順序。選填，約 3 分鐘。')}
+    return `<main class="wrap form">${formHead(qStep(), '公司自己的需求與營運問題', '除了外部要求，EKO 也會一起看貴公司自己想推動的改變、營運上遇到的問題，整理成「行動優先順序」的順序。選填，約 3 分鐘。')}
       <div class="notice skipbar"><span>只回答您知道的部分。<b>沒填的項目一律視為「待確認」</b>；企業填寫的內容在 EKO 核對文件前，都標示為「企業自述」。</span><button type="button" class="btn small ghost" id="skip-needs">沒有這類情況，跳過此頁</button></div>
       <div class="card"><div class="qtitle">除了客戶或法規的要求，貴公司自己還想推動哪些改變？</div><p class="small muted">例如降低成本、提高效率、調整商業模式。最多兩項。</p>${need(0)}${(m.needs || {})[0] && m.needs[0].on ? need(1) : ''}</div>
       <div class="card"><div class="qtitle">營運上遇到的電力或能源問題？</div><p class="small muted">例如供電不穩、設備效率差、缺少備援電力、綠電取得不易。最多兩項。</p>${op(0)}${(m.ops || {})[0] && m.ops[0].on ? op(1) : ''}</div>
