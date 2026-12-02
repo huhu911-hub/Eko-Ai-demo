@@ -1229,6 +1229,8 @@ window.EKO_LOG = (function () {
     try { d.device += '｜' + uaName(); if (navigator.webdriver) d.device += '｜自動化工具'; } catch (_) {}
     if (t37 && t0 && t37 > t0) { var per = (t37 - t0) / 1000 / 36; d.device += '｜37 題每題約 ' + per.toFixed(1) + ' 秒' + (per < 2 ? '｜疑似自動填寫' : ''); }
     try { d.device += '｜填寫方式：' + how(); } catch (_) {}
+    // 12/02 Maggie：「大概抓一下地理位置就好」→ 大致地區（EKO 規則服務依連線判斷，不記 IP），接在「裝置」欄最後；不綁勾選同意、同意文字不改（填寫人觀感不好）
+    try { if (!where) locate(); if (where) d.device += '｜' + where; } catch (_) {}
     d.data = extra || {};
     if (S && S.intake && ev !== '換頁') d.data.intake = S.intake;
     // 11/20 外部測試資料收集：附上每個欄位的代碼、中文名稱、原始值、中文內容（收件程式寫進「v3bridge_dashboard」分頁，每位填寫者一列）
@@ -1240,7 +1242,19 @@ window.EKO_LOG = (function () {
     try { if (navigator.sendBeacon && navigator.sendBeacon(URL, new Blob([body], { type: 'text/plain' }))) return; } catch (_) {}
     try { fetch(URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: body }); } catch (_) {}
   }
-  var cur = null, t0 = 0, t37 = 0;
+  var cur = null, t0 = 0, t37 = 0, where = '', asked = false;
+  try { where = sessionStorage.getItem('eko-log-where') || ''; } catch (_) {}
+  var CN = { TW: '台灣', CN: '中國', HK: '香港', MO: '澳門', JP: '日本', KR: '韓國', SG: '新加坡', MY: '馬來西亞', TH: '泰國', VN: '越南', PH: '菲律賓', ID: '印尼', IN: '印度', US: '美國', CA: '加拿大', GB: '英國', DE: '德國', FR: '法國', NL: '荷蘭', AU: '澳洲' };
+  function locate() {
+    if (asked || !window.EKO_API) return; asked = true;
+    try {
+      fetch(window.EKO_API + '/v1/where', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j) return;
+        where = '地區：' + ([CN[j.country] || j.country, j.region, j.city].filter(Boolean).join(' ') || '不明');   // 只記大致地區，不記 IP
+        try { sessionStorage.setItem('eko-log-where', where); } catch (_) {}
+      }).catch(function () { asked = false; });
+    } catch (_) { asked = false; }
+  }
   // 11/26 Maggie：「可以偵測到填寫問卷是大型語言還是人類自己填寫嗎？」→ 沒辦法百分之百確定，但看得到幾個線索：
   // 點選／輸入是不是真的滑鼠、手指、鍵盤產生的（程式或 AI 代點的不是）、滑鼠有沒有移動、打字有沒有按鍵、答題速度。只記次數，不記內容。
   // jump：點之前滑鼠幾乎沒移動就直接跳到按鈕上（AI 操控滑鼠常見）；fastKey：兩個按鍵間隔不到 25 毫秒（程式打字常見，人很少這麼快又這麼平均）
@@ -1302,6 +1316,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   const FORM_STEPS = ['profile', 'assess', 'goals', 'sustain', 'needs', 'cra'];
 
   const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); } catch (_) { /* 略過 */ } return "https://eko-rules.maggie-28f.workers.dev"; })();   // 11/27：EKO 規則服務
+  try { window.EKO_API = EKO_API; } catch (_) { /* 略過 */ }   // 12/02：填寫紀錄查 IP 與地區用
   let S = load() || fresh();
   S.showMissing = false; // 只有按「下一步」才顯示未填提醒
   window.EKO_LOG_STATE = () => S; // 填寫紀錄：意見回饋帶上目前狀態
@@ -1471,7 +1486,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     if (blank(g.sca)) add('goals', '競爭優勢來源', '「外部要求分析」那頁的「對競爭力有什麼影響」無法對應到貴公司的競爭優勢', null, '[data-sca]');
     // 11/26 Howard：「如果選項（optional）的內容沒填寫，則跑出沒有填答完整的訊息」→ 標「選填」的欄位一律不列進提醒（具體目標、外部要求的簡短說明與日期、需求與營運問題的日期）
     if (blank(g.horizon)) add('goals', '希望在多久內達成', '「行動優先順序」那頁的「什麼時候要重新評估」無法排出檢查日期', null, 'goals.horizon');
-    for (const [k, l] of I.SIGNAL_TYPES) { const s = (it.signals || {})[k]; if (s && s.on) addMany('goals', `市場變化「${l}」`, [['資訊來源', s.source, `sig.${k}.source`], ['影響範圍', s.criteria, `sig.${k}.source >> [data-sigc]`]], '報告無法判斷這項市場變化是否成立，「轉型動因」那頁的「發生什麼變化」可能不會列出'); }
+    for (const [k, l] of I.SIGNAL_TYPES) { const s = (it.signals || {})[k]; if (s && s.on) addMany('goals', `市場變化「${l}」`, [['資訊來源', s.source, `sig.${k}.source`], ['影響範圍', [...(s.criteria || []), ...(s.critUnk ? ['unk'] : []), ...(s.critOn ? ['oth'] : [])], `sig.${k}.source >> [data-sigc]`]], '報告無法判斷這項市場變化是否成立，「轉型動因」那頁的「發生什麼變化」可能不會列出'); }
     // 永續與能源相關條件
     const ch = su.challenges || {};
     for (const [sc, l] of BI.CHALLENGES) {
@@ -1616,7 +1631,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     I.SIGNAL_TYPES.forEach(([k, n]) => {
       const b = `signals.${k}.`, p = `市場變化「${n}」｜`;
       add(b + 'on', p + '有這個變化', TF); add(b + 'text', p + '發生了什麼'); add(b + 'source', p + '資訊來源', o2(I.SIGNAL_SOURCES));
-      add(b + 'criteria', p + '影響範圍', o2(D.CRITERIA), true); add(b + 'key', p + '影響主要客戶', TF); add(b + 'ip', p + '影響最優先的創新成果', TF); add(b + 'sca', p + '影響競爭優勢來源', TF);
+      add(b + 'criteria', p + '影響範圍', o2(D.CRITERIA), true); add(b + 'critUnk', p + '影響範圍：不知道', TF); add(b + 'critOn', p + '影響範圍：其他', TF); add(b + 'critOther', p + '影響範圍：其他說明'); add(b + 'key', p + '影響主要客戶', TF); add(b + 'ip', p + '影響最優先的創新成果', TF); add(b + 'sca', p + '影響競爭優勢來源', TF);
     });
     // 永續與能源（Bridge）
     BI.CHALLENGES.forEach(([sc, n]) => {
@@ -3150,7 +3165,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         <div class="field"><span class="qtitle small">發生了什麼？（可複選，選填）</span><div class="chips">${(SIG_WHAT[k] || []).map((w, i) => `<label class="chipbox"><input type="checkbox" data-sigw="${i}"${(s.what || []).includes(i) ? ' checked' : ''}>${esc(w)}</label>`).join('')}</div>
           <input type="text" id="sig-${k}-text" data-sigf="other" value="${esc(s.other || '')}" placeholder="其他：可以不填，也可以補充說明" style="margin-top:6px"></div>
         <div class="field"><span class="qtitle small">資訊來源</span>${radios('sig.' + k + '.source', I.SIGNAL_SOURCES.map((x) => [x[0], x[1]]), s.source)}</div>
-        <div class="field"><span class="qtitle small">影響範圍（可複選）</span><div class="chips">${D.CRITERIA.map(([c, cl]) => `<label class="chipbox"><input type="checkbox" data-sigc="${c}"${(s.criteria || []).includes(c) ? ' checked' : ''}>${esc(cl)}</label>`).join('')}</div></div>
+        <div class="field"><span class="qtitle small">影響範圍（可複選）</span><div class="chips">${D.CRITERIA.map(([c, cl]) => `<label class="chipbox"><input type="checkbox" data-sigc="${c}"${(s.criteria || []).includes(c) ? ' checked' : ''}>${esc(cl)}</label>`).join('')}<label class="chipbox"><input type="checkbox" data-sigx="unk"${s.critUnk ? ' checked' : ''}>不知道</label><label class="chipbox"><input type="checkbox" data-sigx="oth"${s.critOn ? ' checked' : ''}>其他</label></div>
+          <input type="text" data-sigf="critOther" value="${esc(s.critOther || '')}" placeholder="其他：請簡短說明影響範圍"${s.critOn ? '' : ' hidden'} style="margin-top:6px"></div>
         <div class="field"><span class="qtitle small">這個變化影響到（可複選）</span><div class="chips">
           <label class="chipbox"><input type="checkbox" data-sigt="key"${s.key ? ' checked' : ''}>主要客戶</label>
           <label class="chipbox"><input type="checkbox" data-sigt="ip"${s.ip ? ' checked' : ''}>最優先的創新成果</label>
@@ -4163,13 +4179,18 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     } else if (t.dataset.sigon) {
       const k = t.dataset.sigon; S.intake.signals[k] = Object.assign({ text: '', source: '', criteria: [], key: false, ip: false, sca: false }, S.intake.signals[k], { on: t.checked });
       save(); render(); return;
-    } else if (t.dataset.sigc || t.dataset.sigt || t.dataset.sigf || t.dataset.sigw) {
+    } else if (t.dataset.sigc || t.dataset.sigx || t.dataset.sigt || t.dataset.sigf || t.dataset.sigw) {
       const sk = t.closest('[data-sig]').dataset.sig, s = S.intake.signals[sk];
       if (t.dataset.sigw) { const i = Number(t.dataset.sigw), w = new Set(s.what || []); t.checked ? w.add(i) : w.delete(i); s.what = [...w].sort(); if (s.other == null) s.other = ''; s.text = sigText(sk, s); }
       else if (t.dataset.sigf === 'other') { s.other = t.value; if (s.what == null) s.what = []; s.text = sigText(sk, s); }
       else if (t.dataset.sigf) s[t.dataset.sigf] = t.value;
       else if (t.dataset.sigt) s[t.dataset.sigt] = t.checked;
-      else { const set = new Set(s.criteria); t.checked ? set.add(t.dataset.sigc) : set.delete(t.dataset.sigc); s.criteria = [...set]; }
+      else if (t.dataset.sigx) { // 12/02 Emily 試填：影響範圍加「不知道」「其他」；兩者都不算進判準（D2=B 只認原本四項）
+        const box = t.closest('.field'), ot = box.querySelector('[data-sigf=critOther]');
+        if (t.dataset.sigx === 'unk') { s.critUnk = t.checked; if (t.checked) { s.criteria = []; s.critOn = false; box.querySelectorAll('[data-sigc],[data-sigx=oth]').forEach((x) => { x.checked = false; }); if (ot) ot.hidden = true; } }
+        else { s.critOn = t.checked; if (t.checked) { s.critUnk = false; const u = box.querySelector('[data-sigx=unk]'); if (u) u.checked = false; } if (ot) { ot.hidden = !t.checked; if (t.checked) ot.focus(); } }
+      }
+      else { const set = new Set(s.criteria); t.checked ? set.add(t.dataset.sigc) : set.delete(t.dataset.sigc); s.criteria = [...set]; if (t.checked && s.critUnk) { s.critUnk = false; const u = t.closest('.field').querySelector('[data-sigx=unk]'); if (u) u.checked = false; } }
     }
     if (t.name === 'goals.ipPrimary' && S.intake.goals.ipSecondary === t.value) S.intake.goals.ipSecondary = '';
     if (t.name === 'goals.ipPrimary') { save(); const y = window.scrollY; render(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; } // v3：次要選單隨即拿掉已選的最優先成果
