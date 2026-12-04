@@ -1390,9 +1390,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     $('#journey').innerHTML = cover ? '' : JOURNEY.map(([k, l], i) => { const [v, sc] = journeyTarget(k); return `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><button type="button" class="jbtn" data-go="${v}"${sc != null ? ` data-sec="${sc}"` : ''}>${l}</button></li>`; }).join(''); // 11/05 流程列可點
     const en = S.lang === 'en';
     $('#site-nav').hidden = !cover;
-    $('#site-nav').innerHTML = cover ? `<button type="button" class="lang" id="lang">${en ? '<b>English</b> / 中文' : 'English / <b>中文</b>'}</button>
-      <button type="button" class="btn small ghost nav-btn" id="login">${en ? 'Log in' : '登入'}</button>
-      <button type="button" class="btn small primary nav-btn" id="signup">${en ? 'Sign up' : '註冊'}</button>` : '';
+    $('#site-nav').innerHTML = cover ? `<button type="button" class="lang" id="lang">${en ? '<b>English</b> / 中文' : 'English / <b>中文</b>'}</button>` : '';   // 12/04 Maggie：測試階段沒有註冊、登入，右上角「註冊」「登入」先拿掉
   }
   function go(view, opts = {}) {
     if ((FORM_STEPS.includes(view) || ['dash', 'report', 'diagnosis', 'advice', 'midresult', 'answers'].includes(view)) && !consented()) { S.needConsent = true; view = 'welcome'; opts = {}; } // 11/20 告知同意
@@ -1462,7 +1460,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const L = S.lang === 'en' ? 'en' : 'zh', c = CONTACT_TXT[L], cur = (S.intake.contact && S.intake.contact.email) || '';
     return `<div class="contact-line"><label for="contact-email">${esc(c.label)}</label>
       <input type="email" id="contact-email" required aria-required="true" inputmode="email" autocomplete="email" maxlength="120" placeholder="${esc(c.ph)}" value="${esc(cur)}"${S.needEmail && !cur ? ' class="needbox" aria-invalid="true"' : ''}>
-      ${c.note.split('\n').map((x) => `<p class="cnote">${esc(x)}</p>`).join('')}${S.contactBad ? `<p class="need">${esc(c.bad)}</p>` : cur ? `<p class="okmsg">${esc(c.ok)}</p>` : S.needEmail ? `<p class="need">${esc(c.need)}</p>` : ''}</div>`;
+      ${c.note.split('\n').map((x) => `<p class="cnote">${esc(x)}</p>`).join('')}${S.contactBad ? `<p class="need">${esc(c.bad)}</p>` : !cur && S.needEmail ? `<p class="need">${esc(c.need)}</p>` : ''}</div>`;   // 12/04 Maggie：填好不用顯示「已收到」
   }
   function viewWelcome() {
     const c = COVER[S.lang === 'en' ? 'en' : 'zh'];
@@ -4196,7 +4194,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       t.classList.toggle('needbox', !!(S.contactBad || (S.needEmail && !v))); if (!S.contactBad && v) t.removeAttribute('aria-invalid');
       // 只換掉欄位下面的提示，不重畫整頁（重畫會吃掉使用者接著按「免費試用」的那一下）
       const box = t.closest('.contact-line'); if (box) { box.querySelectorAll('.need, .okmsg').forEach((x) => x.remove()); const c = CONTACT_TXT[S.lang === 'en' ? 'en' : 'zh'];
-        if (S.contactBad || v || S.needEmail) { const m = document.createElement('p'); m.className = S.contactBad || !v ? 'need' : 'okmsg'; m.textContent = S.contactBad ? c.bad : v ? c.ok : c.need; box.appendChild(m); } }
+        if (S.contactBad || (!v && S.needEmail)) { const m = document.createElement('p'); m.className = 'need'; m.textContent = S.contactBad ? c.bad : c.need; box.appendChild(m); } }
       return; }
     else if (t.id === 'consent-start') { S.intake.consent = t.checked ? { agreed: true, at: new Date().toISOString(), text: START_CONSENT[S.lang === 'en' ? 'en' : 'zh'] } : null; if (t.checked) S.needConsent = false; save(); const y = window.scrollY; render(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; }
     else if (t.id === 'consent') { S.fb = Object.assign({}, S.fb, { consent: t.checked }); save(); syncSubmit(); return; }
@@ -4305,7 +4303,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   }
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.id === 'go-home') return go('welcome');
+    // 12/04 Maggie：按左上角 Business Model Intelligence ＝重新整理頁面，Email、勾選、填答都清空（init 會清掉上次草稿；語言照留）
+    if (t.id === 'go-home') { save(); window.EKO_LOG.leave(); location.replace(location.pathname + location.search); return; }
     if (t.dataset.go) return go(t.dataset.go, { sec: t.dataset.sec != null ? Number(t.dataset.sec) : undefined });
     if (t.dataset.sec != null) return go('assess', { sec: Number(t.dataset.sec) });
     if (t.dataset.dpage) return go('dash', { page: t.dataset.dpage });
