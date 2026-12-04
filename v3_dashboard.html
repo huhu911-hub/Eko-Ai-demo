@@ -131,6 +131,16 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .hero .consent-line p { margin: 0 0 6px; max-width: calc(50vw - 90px); } /* 11/20 Maggie 改寫文字（拿掉括號），一行顯示；螢幕較窄時才換行，避免壓到右邊綠色球體 */
 .hero .consent-line label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .hero .consent-line .need { color: var(--bad); margin: 6px 0 0; }
+/* 12/04 首頁 Email（選填） */
+.hero .contact-line { margin: 0; font-size: 12px; color: var(--faint); max-width: min(620px, calc(50vw - 90px)); }
+.hero .contact-line input { max-width: 420px; }
+.hero .contact-line label { display: block; font-size: 13px; color: var(--ink, inherit); margin: 0 0 4px; font-weight: 600; }
+.hero .contact-line input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line, #cfd8d3); border-radius: 8px; background: #fff; color: #1d2a24; }
+.hero .contact-line p { margin: 6px 0 0; }
+.hero .contact-line p.cnote + p.cnote { margin-top: 2px; }
+.hero .contact-line .need { color: var(--bad); }
+.hero .contact-line .okmsg { color: var(--good, #2e7d4f); }
+@media (max-width: 760px) { .hero .contact-line { max-width: none; } }
 @media (min-width: 761px) and (max-height: 1000px) {
   .hero .wrap { padding-block: 36px 30px; gap: 14px; }
   .about { padding-block: 22px 0; gap: 6px; }
@@ -1235,7 +1245,7 @@ window.EKO_LOG = (function () {
     if (S && S.intake && ev !== '換頁') d.data.intake = S.intake;
     // 11/20 外部測試資料收集：附上每個欄位的代碼、中文名稱、原始值、中文內容（收件程式寫進「v3bridge_dashboard」分頁，每位填寫者一列）
     if (d.data.intake && window.EKO_FIELDS) { try { d.fields = window.EKO_FIELDS.list(d.data.intake); } catch (_) { d.fields = null; } }
-    d.ver = 'v3 2026-11-26（含 M1、填答欄位紀錄、補充用電資料、填寫方式判斷）';
+    d.ver = 'v3 2026-12-04（含 M1、填答欄位紀錄、補充用電資料、填寫方式判斷、首頁 Email）';
     // 本機測試（自己電腦開的網頁、錄示範影片）不送，免得混進填寫紀錄
     if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') { window.__EKO_LOG_LOCAL = d; return; }
     var body = JSON.stringify(d);
@@ -1297,6 +1307,7 @@ window.EKO_LOG = (function () {
     generate: function (S, missing) { send('按產生報告', S, { missing: missing }); },
     leave: function () { if (cur) { clearTimeout(timer); send('離開頁面', cur); } },
     feedback: function (S, text) { send('意見回饋', S, { text: text }); },
+    contact: function (S) { cur = S; send('留下 Email', S); },   // 12/04 首頁 Email
     how: function () { return how(); }
   };
 })();
@@ -1351,8 +1362,9 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   // 開始另一家企業：先保存目前的企業，再建立新的案例；前一家的資料留在它自己的案例，不顯示也不被覆蓋
   function startCase(id, intake) {
     save();
-    const lang = S.lang; S = fresh(); S.lang = lang; S.caseId = id || newCaseId();
+    const lang = S.lang, contact = S.intake && S.intake.contact; S = fresh(); S.lang = lang; S.caseId = id || newCaseId();
     if (intake) { S.sample = true; S.intake = Object.assign(I.blankIntake(), JSON.parse(JSON.stringify(intake))); }
+    if (contact && !S.sample) S.intake.contact = contact;   // 12/04：同一個人換另一家公司填，Email 跟著帶過去
     save();
   }
   function caseCount() { // v3：只算真的填過的企業（有公司名稱或任一題答案），空白草稿不算
@@ -1433,6 +1445,19 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     return `<div class="consent-line"><p>${esc(START_CONSENT[L])}</p>
       <label><input type="checkbox" id="consent-start"${consented() ? ' checked' : ''}>${esc(START_CONSENT_OK[L])}</label>${S.needConsent && !consented() ? `<p class="need">${L === 'en' ? 'Please tick the box above to start.' : '請先勾選上面的同意，才能開始填寫。'}</p>` : ''}</div>`;
   }
+  // 12/04 Howard／Maggie：首頁先放可以留 Email 的欄位（選填；Howard 還沒定獎勵，寫「日後會收到」，免得以為填完馬上收到；文字 Maggie 12/04 定），要請朋友、高階主管、決策者測試，之後寄測試獎勵。
+  // 存在 intake.contact（隨填寫紀錄送出，收件程式自動在「v3bridge_dashboard」分頁加一欄；收件程式不用改）。不勾同意也能留，但沒留不影響填寫
+  const CONTACT_TXT = {
+    zh: { label: 'Email（選填）', ph: 'name@company.com', note: '請留下您的 Email，協助完整填寫問卷，日後將會收到測試獎勵與 EKO AI 的最新消息。\n您的 Email 僅用於聯繫，不會公開或提供給第三方。', bad: 'Email 格式好像不對，請再確認一次。', ok: '已收到你的 Email，謝謝！' },
+    en: { label: 'Email (optional)', ph: 'name@company.com', note: 'Please leave your email and help us by completing the full questionnaire. You will later receive a thank-you reward for testing and news about EKO AI.\nYour email will be used only to contact you and will not be made public or shared with third parties.', bad: 'This email address does not look right. Please check it again.', ok: 'Thank you, we have your email.' },
+  };
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function contactBox() {
+    const L = S.lang === 'en' ? 'en' : 'zh', c = CONTACT_TXT[L], cur = (S.intake.contact && S.intake.contact.email) || '';
+    return `<div class="contact-line"><label for="contact-email">${esc(c.label)}</label>
+      <input type="email" id="contact-email" inputmode="email" autocomplete="email" maxlength="120" placeholder="${esc(c.ph)}" value="${esc(cur)}">
+      ${c.note.split('\n').map((x) => `<p class="cnote">${esc(x)}</p>`).join('')}${S.contactBad ? `<p class="need">${esc(c.bad)}</p>` : cur ? `<p class="okmsg">${esc(c.ok)}</p>` : ''}</div>`;
+  }
   function viewWelcome() {
     const c = COVER[S.lang === 'en' ? 'en' : 'zh'];
     const resume = S.intake.profile.name || Object.keys(S.intake.answers).length;
@@ -1442,6 +1467,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         <p class="lead">${c.lead}</p>
         
         <div class="cta"><button class="btn primary" data-go="${resume && FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'}" id="start">${resume ? c.resume : c.try}</button><button class="btn ghost" id="about-btn">${c.more}</button></div>
+        ${contactBox()}
         ${consentBox()}
         ${resume && S.lang !== 'en' ? (() => { const STEP = { profile: '公司資料', goals: '創新目標與市場', sustain: '永續與能源', cra: '能力與資源' }; const v = FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'; const where = v === 'assess' ? `問卷「${I.SECTIONS[S.sec || 0].title}」` : STEP[v]; const n = Object.keys(S.intake.answers || {}).filter((k) => S.intake.answers[k] != null).length; const nm = esc(S.intake.profile.name || '（未填公司名稱）');   // v3：改稱「商模健檢」，只寫做到哪一步、不寫題數
         return `<p class="small muted" style="margin-top:10px">${latest() ? `${nm}的商模健檢已完成，可以查看商模診斷報告。` : `你有一份未完成的商模健檢：${nm}，做到「${where}」。`}</p>`; })() : ''}
@@ -1612,6 +1638,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const TF = [['true', '是'], ['false', '否']];
     // 公司資料
     add('consent.agreed', '已勾選告知同意', [['true', '是'], ['false', '否']]); add('consent.at', '同意時間'); add('consent.text', '同意的告知文字');
+    add('contact.email', '聯絡 Email'); add('contact.at', '留下 Email 的時間');   // 12/04 首頁 Email（選填）
     add('profile.taxId', '公司統編／股票代號'); add('profile.name', '公司名稱');
     add('profile.industry', '產業', o2(I.INDUSTRIES)); add('profile.industryOther', '其他產業');
     add('profile.region', '總部所在國家', o2(I.REGIONS)); add('profile.regionOther', '其他國家');
@@ -2009,17 +2036,17 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const mixBars = (pct, mix, comp, who) => !pct ? `<p class="note">${who}：${mix ? '有構面全部缺值，無法算配比' : '—'}</p>` : dashTypeOrder(pct).map((t) => dbar(DASH_TN[t][0], pct[t], 100, DASH_TN[t][1], `${pct[t].toFixed(1)}%${comp && dashMissN(comp, t) ? `（缺 ${dashMissN(comp, t)} 項）` : ''}`)).join('');
     const fin = [['gm', '毛利率', '113 年度財報'], ['om', '營業利益率', '111–113 年平均'], ['rd', '研發率', '113 年度財報']];
     const finBars = !p ? '<p class="note">公開資料查無。</p>' : fin.map(([k, l, yr]) => { const v = p[k], pr = p[k + 'Peer']; const mx = Math.max(Math.abs(v || 0), Math.abs(pr ? pr[2] : 0), 1) * 1.15; return `<div style="margin:8px 0"><div class="note">${l}（${yr}）</div>${dbar('貴公司', v, mx, 'var(--accent)', v == null ? '查無' : dfmt(v, 2) + '%')}${dbar('同業中位', pr ? pr[2] : null, mx, 'var(--faint)', pr ? dfmt(pr[2], 2) + '%' : '—')}</div>`; }).join('');
-    const vis = `${!p ? '<div class="warnbox">這家公司不在 1,211 家上市櫃公司的公開資料內，以下只呈現您的問卷自評；財務與碳排欄位需要您另外提供。</div>' : ''}
+    const vis = `
       ${p ? `<div class="dc"><h3>貴公司在同業位置</h3><p class="dh">每個灰點是一家同產業上市櫃公司（不具名）；虛線是同業中位數，左邊淡紅＝低於中位、右邊淡綠＝高於中位；粗線與大圓點是貴公司</p>
         ${dashStrip(x, 'gm', '毛利率', '113 年度財報')}${dashStrip(x, 'om', '營業利益率', '111–113 年平均')}${dashStrip(x, 'rd', '研發率', '113 年度財報')}
         <p class="note">刻度兩端取同業第 2 與第 98 百分位，極端值畫在兩端。</p></div>` : ''}
-      <div class="g2"><div class="dc"><h3>三構面配比</h3><p class="dh">公開資料（財報、專利等）與您的問卷自評並列</p>
-          ${p ? `<div class="note">公開資料</div>${mixBars(x.pubPct, x.pubMix, x.pubComp, '公開資料')}` : ''}<div class="note" style="margin-top:10px">問卷自評</div>${mixBars(x.selfPct, x.selfMix, x.self, '問卷自評')}
+      <div class="${p ? 'g2' : ''}"><div class="dc"><h3>三構面配比</h3><p class="dh">${p ? '公開資料（財報、專利等）與您的問卷自評並列' : '依您的問卷自評'}</p>
+          ${p ? `<div class="note">公開資料</div>${mixBars(x.pubPct, x.pubMix, x.pubComp, '公開資料')}` : ''}${p ? '<div class="note" style="margin-top:10px">問卷自評</div>' : ''}${mixBars(x.selfPct, x.selfMix, x.self, '問卷自評')}
           <div class="view">益珂觀點：益珂的商業模式診斷提供客觀、可佐證的定位，作為策略與轉型規劃的起點。</div></div>
-        <div class="dc"><h3>財務 vs 同業</h3><p class="dh">關鍵比率對照（同業中位數；不列其他公司）</p>${finBars}
-          <div class="view">益珂觀點：獲利空間較大的公司，較有餘裕提前布局低碳競爭力；益珂協助規劃投資節奏，兼顧獲利與減碳。</div></div></div>
-      <div class="kpis">${kpi('三構面配比最高', top ? `${main[top].toFixed(1)}%` : '—', top ? `${DASH_TN[top][0]}（${src}）` : '資料不足')}
-        ${kpi('毛利率', pk('gm'), ps('gm'))}${kpi('營業利益率（三年平均）', pk('om'), ps('om'))}${kpi('研發率', pk('rd'), ps('rd'))}</div>`;
+        ${p ? `<div class="dc"><h3>財務 vs 同業</h3><p class="dh">關鍵比率對照（同業中位數；不列其他公司）</p>${finBars}
+          <div class="view">益珂觀點：獲利空間較大的公司，較有餘裕提前布局低碳競爭力；益珂協助規劃投資節奏，兼顧獲利與減碳。</div></div>` : ''}</div>
+      ${p ? `<div class="kpis">${kpi('三構面配比最高', top ? `${main[top].toFixed(1)}%` : '—', top ? `${DASH_TN[top][0]}（${src}）` : '資料不足')}
+        ${kpi('毛利率', pk('gm'), ps('gm'))}${kpi('營業利益率（三年平均）', pk('om'), ps('om'))}${kpi('研發率', pk('rd'), ps('rd'))}</div>` : ''}`;
     const txt = `<div class="dc"><h3>診斷總評</h3>
         ${p ? `<p>${dashPeer(x, 'gm', '毛利率', '%')}；${dashPeer(x, 'om', '營業利益率（111–113 年平均）', '%')}；${dashPeer(x, 'rd', '研發率', '%')}。同業＝論文十大產業中的「${esc(p.ind)}」上市櫃公司。</p>` : ''}
         ${main ? `<p>三構面配比（${src}）：${dashTypeOrder(main).map((t, i) => i === 0 ? `<b>${DASH_TN[t][0]} ${main[t].toFixed(1)}%</b>` : `${DASH_TN[t][0]} ${main[t].toFixed(1)}%`).join('、')}。三個構面不是互斥的，配比呈現的是資源投入的相對比重，不是把公司歸成某一類。</p>` : ''}
@@ -2068,15 +2095,15 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     }
     const ev = p ? [['研發費用率', p.rd != null ? dfmt(p.rd, 2) + '%' : '查無', '113 年度財報'], ['毛利率', p.gm != null ? dfmt(p.gm, 2) + '%' : '查無', '113 年度財報'], ['營業利益率', p.om != null ? dfmt(p.om, 2) + '%' : '查無', '公開資訊觀測站 111–113 年平均'],
       ['近三年發明專利', p.pat != null ? p.pat.toLocaleString('zh-TW') + ' 件' : '查無', '經濟部智慧財產局 2022–2024'], ['三構面配比', x.pubPct ? ['NPDBM', 'CRBM', 'NMPBM'].map((t) => x.pubPct[t].toFixed(1)).join(' / ') + '%' : '無法計算', '新產品／成本／新市場']] : [];
-    const vis = `<div class="g2"><div class="dc"><h3>商模十組件強度</h3><p class="dh">1–5 分；實線＝公開資料，虛線＝您的問卷自評；缺值的軸線斷開，缺值不以 0 或 1 代替</p>${dashRadar(x)}
+    const vis = `<div class="g2"><div class="dc"><h3>商模十組件強度</h3><p class="dh">${x.pubComp ? '1–5 分；實線＝公開資料，虛線＝您的問卷自評；缺值的軸線斷開，缺值不以 0 或 1 代替' : '1–5 分；您的問卷自評'}</p>${dashRadar(x)}
           <div class="lg">${x.pubComp ? '<span><i style="background:var(--accent)"></i>公開資料</span>' : ''}<span><i style="background:var(--mid)"></i>問卷自評</span></div>
           ${x.pubComp && DASH_ORDER.some((c) => x.pubComp[c] == null) ? `<p class="note">標「公開資料無」的組件（${DASH_ORDER.filter((c) => x.pubComp[c] == null).map((c) => esc(x.nm(c))).join('、')}），財報與專利等公開資料判斷不出來，所以實線在那裡斷開；虛線是您的作答，有照常畫出。</p>` : ''}</div>
         <div class="dc"><h3>三種競爭方式與十組件的關係</h3><p class="dh">每一種競爭方式由幾個組件組成（依博士論文研究）</p>${rel}
           <p class="note">十組件是「怎麼做生意」的十個面向；三種競爭方式是把這十個面向分成三群。各構面分數＝所屬組件分數依論文因素負荷量加權平均，配比＝三個構面各占合計的比重。這是暫行計算方式，尚未完成驗證。</p></div></div>
-      <div class="dc"><h3>自評落差</h3><p class="dh">您的自評 − 公開資料（1–5 分）；差距大的組件，是報告最值得再核對的地方</p>${dashGap(x)}</div>`;
-    const txt = `<div class="dc"><h3>十組件逐項對照</h3><p class="dh">公開資料分數 vs 問卷自評；差距＝自評 − 公開資料</p><div style="overflow-x:auto"><table class="dtb"><thead><tr><th>組件</th><th>屬於</th><th>公開資料</th><th>自評</th><th>差距</th><th>公開資料依據</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      ${x.pubComp ? `<div class="dc"><h3>自評落差</h3><p class="dh">您的自評 − 公開資料（1–5 分）；差距大的組件，是報告最值得再核對的地方</p>${dashGap(x)}</div>` : ''}`;
+    const txt = `${x.pubComp ? `<div class="dc"><h3>十組件逐項對照</h3><p class="dh">公開資料分數 vs 問卷自評；差距＝自評 − 公開資料</p><div style="overflow-x:auto"><table class="dtb"><thead><tr><th>組件</th><th>屬於</th><th>公開資料</th><th>自評</th><th>差距</th><th>公開資料依據</th></tr></thead><tbody>${rows}</tbody></table></div></div>` : `<div class="dc"><h3>十組件自評分數</h3><p class="dh">您的問卷自評（1–5 分）</p><div style="overflow-x:auto"><table class="dtb"><thead><tr><th>組件</th><th>屬於</th><th>自評</th></tr></thead><tbody>${DASH_ORDER.map((c) => `<tr><td>${esc(x.nm(c))}</td><td>${typeOf(c)}</td><td>${x.self[c] == null ? '<span class="miss">未答</span>' : x.self[c].toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`}
       <div class="dc"><h3>集中度風險</h3><p class="dh">${custSrc}</p><p>看營收是否過度依賴少數客戶；越集中，失去一個大客戶的衝擊越大。</p>${cust}</div>
-      <div class="g2"><div class="dc"><h3>地區別銷售</h3><p class="dh">財報附註・按地區別銷貨</p>${reg}</div>
+      <div class="${p ? 'g2' : ''}">${p ? `<div class="dc"><h3>地區別銷售</h3><p class="dh">財報附註・按地區別銷貨</p>${reg}</div>` : ''}
         <div class="dc"><h3>創新類型</h3><p class="dh">依您的第 37 題作答</p>${q37 ? `<p><b>${esc(q37.opts[String(a.Q37)] || '')}</b></p>` : '<p class="note">第 37 題未作答。</p>'}
           <p class="note">突破式創新常伴隨較高的能耗與材料變動；益珂協助在研發早期納入低碳製程與材料。</p></div></div>
       ${p && dashData()._ind[p.ind] ? (() => { const I = dashData()._ind[p.ind]; return `<div class="dc"><h3>產業背景：${esc(p.ind)}</h3><p class="dh">產業層級通則（EKO 產業手冊），不是貴公司的實測</p>
@@ -2095,14 +2122,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
       const pos = `<svg viewBox="0 0 700 66" style="width:100%;display:block" role="img" aria-label="${DASH_TN[t][0]}在 1,211 家中的位置">
         ${[0, 1, 2, 3].map((n) => `<rect x="${n * 175}" y="16" width="171" height="24" rx="4" fill="${['var(--bad)', 'var(--mid)', 'var(--accent)', 'var(--good)'][n]}" opacity="${n === k ? 0.9 : 0.15}"/><text x="${n * 175 + 85}" y="62" font-size="18" text-anchor="middle" fill="var(--muted)">${(sb ? SELF_BANDS : LVN)[n]}</text>`).join('')}
         ${pr != null ? `<polygon points="${pr * 7 - 9},2 ${pr * 7 + 9},2 ${pr * 7},16" fill="var(--ink)"/>` : ''}</svg>
-        <p style="margin:6px 0 0">${pr != null ? `配比贏過 <b>${pr.toFixed(0)}%</b> 的上市櫃公司` : '這是您的自評（1–5 分），不是跟同業比'}</p>`;
+        <p style="margin:6px 0 0">${pr != null ? `配比贏過 <b>${pr.toFixed(0)}%</b> 的上市櫃公司` : '這是您的自評（1–5 分）'}</p>`;
       const bars = comps(t).map((c) => { const pv = x.pubComp ? x.pubComp[c] : null, sv = x.self[c];
         // 11/12 Maggie：組件名稱與「公開資料／問卷自評」看起來「是平行的」→ 一個組件一列：左邊名稱、右邊上下兩條，圖例只放一次
         const ln = (v, col, t) => `<div class="p3l"><span class="bt"><span style="width:${v == null ? 0 : Math.max(0, Math.min(100, v / 5 * 100))}%;background:${col}"></span></span><span class="p3v">${t}</span></div>`;
-        return `<div class="p3c"><div class="p3cn">${esc(x.nm(c))}</div><div class="p3ls">${ln(pv, 'var(--accent)', pv == null ? '<span class="miss">缺值</span>' : pv + ' 分')}${ln(sv, 'var(--mid)', sv == null ? '<span class="miss">未答</span>' : sv.toFixed(1) + ' 分')}</div></div>`; }).join('');
+        return `<div class="p3c"><div class="p3cn">${esc(x.nm(c))}</div><div class="p3ls">${x.pubComp ? ln(pv, 'var(--accent)', pv == null ? '<span class="miss">缺值</span>' : pv + ' 分') : ''}${ln(sv, 'var(--mid)', sv == null ? '<span class="miss">未答</span>' : sv.toFixed(1) + ' 分')}</div></div>`; }).join('');
       const card = (n, h, k2) => `<div class="p3k"><h4><span class="p3n">${n}</span>${h}</h4><p>${esc(r[k2])}</p></div>`;
       return `<div class="p3pane" data-t="${t}"${i ? ' hidden' : ''}>
-        <div class="g2 p3top"><div><h4 class="p3h">${sb ? '您的自評落在哪一段' : '在 1,211 家中的位置'}</h4>${pos}</div><div><h4 class="p3h">組成這個商模的組件（1–5 分）</h4><div class="lg" style="margin:0 0 6px"><span><i style="background:var(--accent)"></i>公開資料</span><span><i style="background:var(--mid)"></i>問卷自評</span></div>${bars}</div></div>
+        <div class="g2 p3top"><div><h4 class="p3h">${sb ? '您的自評落在哪一段' : '在 1,211 家中的位置'}</h4>${pos}</div><div><h4 class="p3h">組成這個商模的組件（1–5 分）</h4><div class="lg" style="margin:0 0 6px">${x.pubComp ? '<span><i style="background:var(--accent)"></i>公開資料</span>' : ''}<span><i style="background:var(--mid)"></i>問卷自評</span></div>${bars}</div></div>
         <div class="g3 p3cards">${card('1', '第一步做什麼', '建議採取行動／判斷')}${card('2', '需要什麼資源', '行動需要的資源')}${card('3', '什麼時候不要做', '行動暫緩之觀察節點')}</div>
         <div class="p3law"><h4><span class="p3n">4</span>法規與市場背景</h4><p class="note" style="margin:0 0 4px">已公開的靜態資訊；適用性須由企業自行核對</p><p>${esc(r['法規與市場背景'])}</p></div></div>`; }).join('');   // 11/12 Maggie：「法規與市場應該不用收起來」
     return `<div class="dc"><h3>② 三種商模各自的下一步</h3><p class="dh"><b>三種商模都可以點下面的按鈕切換查看。</b>每一種依${sb ? '您的自評分數' : '它在 1,211 家中的級距'}，取三構面建議表對應的那一格</p><div class="p3tabs">${tabs}</div>${panes}</div>`;
@@ -2122,14 +2149,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
         ${[0, 1, 2, 3].map((k) => `<rect x="${150 + k * 170}" y="${y}" width="166" height="18" fill="${['var(--bad)', 'var(--mid)', 'var(--accent)', 'var(--good)'][k]}" opacity="${LV[k] === lvl[t][1] ? 0.9 : 0.15}"/>`).join('')}
         ${pr != null ? `<polygon points="${150 + pr * 6.8 - 7},${y - 6} ${150 + pr * 6.8 + 7},${y - 6} ${150 + pr * 6.8},${y + 4}" fill="var(--ink)"/>` : ''}
         <text x="${150 + 4 * 170 + 12}" y="${y + 14}" font-size="15" fill="var(--muted)">${pr != null ? '贏過 ' + pr.toFixed(0) + '% 的公司' : ''}</text>`; }).join('');
-    const vis = `<div class="dc"><h3>① 你在哪裡</h3>${sb ? '<p class="dh">依您的問卷自評（1–5 分）分四段：未滿 2 分、2–3 分、3–4 分、4 分以上。這是您的自評，不是跟同業比。</p>' : `<p class="dh">各構面配比跟 1,211 家上市櫃公司比（${src}）；「贏過 X% 的公司」＝配比比 X% 的公司高；四段＝明顯落後／略低於同業／略優於同業／明顯領先</p>`}
+    const vis = `<div class="dc"><h3>① 你在哪裡</h3>${sb ? '<p class="dh">依您的問卷自評（1–5 分）分四段：未滿 2 分、2–3 分、3–4 分、4 分以上。</p>' : `<p class="dh">各構面配比跟 1,211 家上市櫃公司比（${src}）；「贏過 X% 的公司」＝配比比 X% 的公司高；四段＝明顯落後／略低於同業／略優於同業／明顯領先</p>`}
         <svg viewBox="0 0 ${W} ${16 + order.length * 40}" style="width:100%;display:block" role="img" aria-label="三構面級距">${bar}</svg>
-        <div class="g3" style="margin-top:8px">${order.map((t) => `<div><h4 style="color:${DASH_TN[t][1]};font-size:14px;margin:8px 0 4px">${DASH_TN[t][0]}｜${esc(lvl[t][2])}</h4><p>${sb ? `您的自評：${lvl[t][3].toFixed(1)} 分（1–5 分）。這是您的自評，不是跟同業比。` : esc(A[t][lvl[t][1]]['這個位置代表什麼'])}</p><button type="button" class="btn small ghost" style="margin-top:2px" onclick="dashGoTab('${t}')">看「${DASH_TN[t][0]}」的下一步 ↓</button></div>`).join('')}</div></div>`;
+        <div class="g3" style="margin-top:8px">${order.map((t) => `<div><h4 style="color:${DASH_TN[t][1]};font-size:14px;margin:8px 0 4px">${DASH_TN[t][0]}｜${esc(lvl[t][2])}</h4><p>${sb ? `您的自評：${lvl[t][3].toFixed(1)} 分（1–5 分）` : esc(A[t][lvl[t][1]]['這個位置代表什麼'])}</p><button type="button" class="btn small ghost" style="margin-top:2px" onclick="dashGoTab('${t}')">看「${DASH_TN[t][0]}」的下一步 ↓</button></div>`).join('')}</div></div>`;
     const txt = `${dashP3Tabs(x, A, lvl, order, sb)}
       <div class="dc"><h3>新產品的實際成果</h3><p class="dh">第 34–36 題・1–5 分・依您的問卷作答</p>${fms.map(([q, l]) => dbar(l, a[q], 5, 'var(--accent)', a[q] == null ? '未答' : a[q] + ' 分')).join('')}
         <p class="note">與上方三構面配比互為對照：配比是資源投入的方向，這三項是新產品實際成果的自評。</p>
         <p class="note">論文（台灣樣本）：跟產品銷售有關的是「成本重組」；產品特性與產品市場則三種商模都有關。出處：Chou（2023）博士論文，假設 4 檢定結果。</p></div>
-      <p class="note">建議內容：EKO 三構面建議表（3 構面 × 4 級距＝12 組）。${sb ? '級距＝您的自評分數，不是跟同業比。' : '級距＝配比在 1,211 家中的百分位，不等於經營績效或優劣判斷。'}</p>`;
+      <p class="note">建議內容：EKO 三構面建議表（3 構面 × 4 級距＝12 組）。${sb ? '級距＝您的自評分數。' : '級距＝配比在 1,211 家中的百分位，不等於經營績效或優劣判斷。'}</p>`;
     return part === 'vis' ? vis : part === 'txt' ? txt : vis + txt;
   }
   const DASH_GLOSS = `<div class="dc"><h3>名詞解釋</h3><p class="dh">本頁出現的專有名詞</p><table class="dtb"><tbody>${[
@@ -2217,7 +2244,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   };
   function dashP4(x, part) {
     const p = x.pub;
-    if (!p) return part === 'txt' ? '' : '<div class="warnbox">這家公司不在 1,211 家上市櫃公司的公開資料內，沒有碳排資料可以帶入。</div>';
+    if (!p) return '';   // 12/03 Maggie：中小企業不再寫「不在 1,211 家」
     const c = p.co2, own = c.s1 != null && c.s2 != null ? c.s1 + c.s2 : null, t = (v) => (v == null ? '未申報' : (v >= 10000 ? dwan(v) : dfmt(v, 1)) + ' 噸');
     const FEE = {
       pay: [`約 NT$ ${c.fee != null ? dwan(c.fee, false) : '—'} 元`, `依環境部 113 年度列管排放量逐廠計算：每一廠的年排放量扣 2.5 萬噸後，乘以每噸 300 元一般費率（費率查證日 ${DASH_FEE_DATE}）。`],
@@ -2568,6 +2595,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   // Maggie：「從基本資料到37題到延伸評估直到商模診斷報告（也不一定要四頁）去整個合理的串接」→ 每一頁問卷對應報告裡的一個問題；
   // 內容沿用既有計算與段落，只重新編排，不改任何計算。Howard 兩套規則打架時的取捨（Maggie：「你都做完」）：
   // 「現在先做什麼」的先後用策略前瞻的排序（會看期限與公司自己的需求）；碳相關清單合成一份，分「需要什麼／可以怎麼做／還缺什麼／可以用什麼方案」。
+  // 12/03 Maggie：中小企業自評處處加「非同業比較」像在強調缺點；已寫「您的自評」就好，6 處都拿掉
   const RPG = [['r1', '診斷總覽'], ['r2', '策略方向'], ['r3', '轉型動因'], ['r4', '外部要求分析'], ['r5', '可行性評估'], ['r6', '行動優先順序'], ['r7', '方法與依據']];   // 11/25 Maggie 核可：改用較專業的頁名
   const RFROM = { r1: '公司資料、37 題', r2: '37 題、創新目標', r3: '創新目標與市場變化、公司自己的需求與營運問題', r4: '永續與能源相關條件，以及政府公開資料', r5: '補充的能力與預算、永續與能源相關條件', r6: '以上全部' };
   const RCSS = `<style>.rsrc{font-size:13px;color:var(--muted);margin:-4px 0 14px}.rhead{margin:6px 0 12px}.rhead h3{font-size:20px;margin:0 0 2px}.rlead{font-size:16px;line-height:1.7;background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin:0 0 16px}
@@ -2588,9 +2616,9 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   // 11/26 Maggie：「之後報告可以標清楚哪些是有根據的（37 題、公開財報）這非常需要」→ 每頁結論下面寫這頁用了哪些資料（只寫真實的資料來源，不寫規則的評語）
   function rSrc(page, x) {
     const it = ((latest() || {}).intake) || S.intake || {}, has = (o) => !!o && Object.keys(o).some((k) => o[k] != null && o[k] !== '' && !(typeof o[k] === 'object' && !Object.keys(o[k]).length));
-    const pub = x.pub ? '政府公開資料（財報、碳排申報、專利），與同產業上市櫃公司比較' : null, q37 = x.pub ? '您填的 37 題' : '您填的 37 題（您的自評，不是跟同業比）';
+    const pub = x.pub ? '政府公開資料（財報、碳排申報、專利），與同產業上市櫃公司比較' : null, q37 = x.pub ? '您填的 37 題' : '您填的 37 題（您的自評）';
     const pw = has(it.power) ? '您補充的用電資料' : null, cra = has(it.cra) || has(it.feas) ? '您補充的能力、資源與預算' : null;
-    const L = { r1: [pub, x.pub ? '您填的公司資料與 37 題' : '您填的公司資料與 37 題（您的自評，不是跟同業比）'], r2: [q37, '您填的創新目標與市場變化'],
+    const L = { r1: [pub, x.pub ? '您填的公司資料與 37 題' : '您填的公司資料與 37 題（您的自評）'], r2: [q37, '您填的創新目標與市場變化'],
       r3: ['您填的創新目標與市場變化、公司自己的需求與營運問題'], r4: ['您填的永續與能源相關條件', '政府公開的法規與公告', pw],
       r5: [cra, '您填的永續與能源相關條件', pw], r6: ['前面各頁的結果'] }[page];
     const t = (L || []).filter(Boolean);
@@ -3095,14 +3123,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     const x = dashCtx(), page = /^r[1-7]$/.test(S.page) ? S.page : 'r1';   // 11/25 Maggie：拿掉一頁結論，一進來就是「現在在哪裡」（舊的 r0、d1–d4 一律回到這頁）
     const body = dashRpt(x, page);
     return `<main class="wrap dash"><p class="dsub" style="margin:0">EKO Business-Model Diagnosis</p><h2 class="dt">${esc(x.name)}｜商業模式診斷報告</h2>
-      <p class="dsub">${x.pub ? `${esc(x.pub.ind)}・股票代號 ${esc(x.code)}・` : ''}公開資料＋您的問卷自評</p>
+      <p class="dsub">${x.pub ? `${esc(x.pub.ind)}・股票代號 ${esc(x.code)}・` : ''}${x.pub ? '公開資料＋您的問卷自評' : '您的問卷自評'}</p>
       ${x.code === '9999' ? '<div class="warnbox" style="margin:10px 0">這是虛構的示範公司，不是真的上市櫃公司。財務、碳排、專利等數字都取自「次組件」產業 348 家的中位數，只用來展示報告長什麼樣子；同業名次與級距是拿這組數字跟真實公司比出來的。</div>' : ''}
       <nav class="dtabs" aria-label="報告目錄">${RPG.map(([k, zh]) => `<button type="button" data-dpage="${k}" class="${k === page ? 'on' : ''}">${zh}</button>`).join('')}</nav>
       <div class="ptools" style="margin-bottom:14px"><button class="btn small ghost" data-go="assess" data-sec="0">修改問卷答案</button><button class="btn small ghost" id="new">評估另一家公司</button></div>
       ${body}
       ${gapBox()}
       
-      <p class="note" style="margin-top:22px">益珂環能 EKO・商業模式三構面配比依博士論文研究架構延伸；三構面配比是暫行計算方式，不是同業百分位。同業比較只列名次與中位數，不列其他公司。</p></main>`;
+      <p class="note" style="margin-top:22px">益珂環能 EKO・商業模式三構面配比依博士論文研究架構延伸；三構面配比是暫行計算方式${x.pub ? '，不是同業百分位。同業比較只列名次與中位數，不列其他公司' : ''}。</p></main>`;
   }
   function viewAssess() {
     const sec = I.SECTIONS[S.sec];
@@ -4155,6 +4183,14 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     else if (t.type === 'radio' && t.name.startsWith('sig.')) { const [, k, f] = t.name.split('.'); S.intake.signals[k][f] = t.value; }
     else if (t.type === 'radio' && t.name.startsWith('fb.')) { S.fb = Object.assign({}, S.fb, { [t.name.slice(3)]: t.value }); save(); syncSubmit(); return; }
     else if (t.dataset.fb) { S.fb = Object.assign({}, S.fb, { [t.dataset.fb]: t.value }); save(); return; }
+    else if (t.id === 'contact-email') {   // 12/04：首頁 Email（選填）；空白＝不留，格式不對就提示、不存
+      const v = String(t.value || '').trim().slice(0, 120), was = (S.intake.contact && S.intake.contact.email) || '';
+      if (v && !EMAIL_RE.test(v)) { S.contactBad = true; }
+      else { S.contactBad = false; S.intake.contact = v ? { email: v, at: new Date().toISOString() } : null; save(); if (v && v !== was) window.EKO_LOG.contact(S); }
+      // 只換掉欄位下面的提示，不重畫整頁（重畫會吃掉使用者接著按「免費試用」的那一下）
+      const box = t.closest('.contact-line'); if (box) { box.querySelectorAll('.need, .okmsg').forEach((x) => x.remove()); const c = CONTACT_TXT[S.lang === 'en' ? 'en' : 'zh'];
+        if (S.contactBad || v) { const m = document.createElement('p'); m.className = S.contactBad ? 'need' : 'okmsg'; m.textContent = S.contactBad ? c.bad : c.ok; box.appendChild(m); } }
+      return; }
     else if (t.id === 'consent-start') { S.intake.consent = t.checked ? { agreed: true, at: new Date().toISOString(), text: START_CONSENT[S.lang === 'en' ? 'en' : 'zh'] } : null; if (t.checked) S.needConsent = false; save(); const y = window.scrollY; render(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; }
     else if (t.id === 'consent') { S.fb = Object.assign({}, S.fb, { consent: t.checked }); save(); syncSubmit(); return; }
     else if (t.type === 'radio' && t.name.startsWith('fx.')) {
