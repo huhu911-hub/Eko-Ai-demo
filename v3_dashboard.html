@@ -131,7 +131,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .hero .consent-line p { margin: 0 0 6px; max-width: calc(50vw - 90px); } /* 11/20 Maggie 改寫文字（拿掉括號），一行顯示；螢幕較窄時才換行，避免壓到右邊綠色球體 */
 .hero .consent-line label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .hero .consent-line .need { color: var(--bad); margin: 6px 0 0; }
-/* 12/04 首頁 Email（選填） */
+/* 12/04 首頁 Email（12/04 下午改必填） */
 .hero .contact-line { margin: 0; font-size: 12px; color: var(--faint); max-width: min(620px, calc(50vw - 90px)); }
 .hero .contact-line input { max-width: 420px; }
 .hero .contact-line label { display: block; font-size: 13px; color: var(--ink, inherit); margin: 0 0 4px; font-weight: 600; }
@@ -139,6 +139,8 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .hero .contact-line p { margin: 6px 0 0; }
 .hero .contact-line p.cnote + p.cnote { margin-top: 2px; }
 .hero .contact-line .need { color: var(--bad); }
+.hero .contact-line input.needbox { border: 2px solid var(--bad); box-shadow: 0 0 0 4px rgba(229, 83, 75, .25); animation: ekoMailPulse 1.2s ease-in-out 2; }
+@keyframes ekoMailPulse { 50% { box-shadow: 0 0 0 8px rgba(229, 83, 75, .12); } }
 .hero .contact-line .okmsg { color: var(--good, #2e7d4f); }
 @media (max-width: 760px) { .hero .contact-line { max-width: none; } }
 @media (min-width: 761px) and (max-height: 1000px) {
@@ -1394,6 +1396,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
   }
   function go(view, opts = {}) {
     if ((FORM_STEPS.includes(view) || ['dash', 'report', 'diagnosis', 'advice', 'midresult', 'answers'].includes(view)) && !consented()) { S.needConsent = true; view = 'welcome'; opts = {}; } // 11/20 告知同意
+    // 12/04 Maggie：Email 改必填——「如果沒填寫，也不給過…亮這個 EMAIL 框框，讓他們知道要填寫」
+    if ((FORM_STEPS.includes(view) || ['dash', 'report', 'diagnosis', 'advice', 'midresult', 'answers'].includes(view)) && !hasEmail()) { S.needEmail = true; view = 'welcome'; opts = {}; }
     if (['report', 'diagnosis', 'advice', 'midresult'].includes(view)) { view = 'dash'; opts = {}; } // v3：37 題 → 延伸評估 → 商模診斷報告；舊報告頁導回商模診斷報告
     if (view === 'diagnosis') { view = 'report'; opts.page = 'p1'; }
     if (view === 'advice') { view = 'report'; opts.page = 'p3'; }
@@ -1402,6 +1406,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     if (FORM_STEPS.includes(view)) S.resumeView = view; // 記住最後的填答步驟，給「繼續評估」用
     window.EKO_LOG.view(S); // 填寫紀錄
     save(); render();
+    if (view === 'welcome' && S.needEmail && !hasEmail()) { const el = $('#contact-email'); if (el) { try { el.focus({ preventScroll: true }); } catch (_) {} } }   // 12/04 沒填 Email：游標直接放進框框
     if (!opts.keepScroll) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     try { history.replaceState(null, '', '#' + view); } catch (_) { /* 某些檢視環境不允許 */ }
   }
@@ -1445,18 +1450,19 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     return `<div class="consent-line"><p>${esc(START_CONSENT[L])}</p>
       <label><input type="checkbox" id="consent-start"${consented() ? ' checked' : ''}>${esc(START_CONSENT_OK[L])}</label>${S.needConsent && !consented() ? `<p class="need">${L === 'en' ? 'Please tick the box above to start.' : '請先勾選上面的同意，才能開始填寫。'}</p>` : ''}</div>`;
   }
-  // 12/04 Howard／Maggie：首頁先放可以留 Email 的欄位（選填；Howard 還沒定獎勵，寫「日後會收到」，免得以為填完馬上收到；文字 Maggie 12/04 定），要請朋友、高階主管、決策者測試，之後寄測試獎勵。
+  // 12/04 Howard／Maggie：首頁先放可以留 Email 的欄位（12/04 下午改必填；Howard 還沒定獎勵，寫「日後會收到」，免得以為填完馬上收到；文字 Maggie 12/04 定），要請朋友、高階主管、決策者測試，之後寄測試獎勵。
   // 存在 intake.contact（隨填寫紀錄送出，收件程式自動在「v3bridge_dashboard」分頁加一欄；收件程式不用改）。不勾同意也能留，但沒留不影響填寫
   const CONTACT_TXT = {
-    zh: { label: 'Email（選填）', ph: 'name@company.com', note: '請留下您的 Email，協助完整填寫問卷，日後將會收到測試獎勵與 EKO AI 的最新消息。\n您的 Email 僅用於聯繫，不會公開或提供給第三方。', bad: 'Email 格式好像不對，請再確認一次。', ok: '已收到你的 Email，謝謝！' },
-    en: { label: 'Email (optional)', ph: 'name@company.com', note: 'Please leave your email and help us by completing the full questionnaire. You will later receive a thank-you reward for testing and news about EKO AI.\nYour email will be used only to contact you and will not be made public or shared with third parties.', bad: 'This email address does not look right. Please check it again.', ok: 'Thank you, we have your email.' },
+    zh: { label: 'Email（必填）', need: '請先填寫 Email，才能開始填寫。', ph: 'name@company.com', note: '請留下您的 Email，協助完整填寫問卷，日後將會收到測試獎勵與 EKO AI 的最新消息。\n您的 Email 僅用於聯繫，不會公開或提供給第三方。', bad: 'Email 格式好像不對，請再確認一次。', ok: '已收到您的 Email，謝謝！' },
+    en: { label: 'Email (required)', need: 'Please enter your email to start.', ph: 'name@company.com', note: 'Please leave your email and help us by completing the full questionnaire. You will later receive a thank-you reward for testing and news about EKO AI.\nYour email will be used only to contact you and will not be made public or shared with third parties.', bad: 'This email address does not look right. Please check it again.', ok: 'Thank you, we have your email.' },
   };
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const hasEmail = () => !!(S.intake.contact && EMAIL_RE.test(S.intake.contact.email || ''));
   function contactBox() {
     const L = S.lang === 'en' ? 'en' : 'zh', c = CONTACT_TXT[L], cur = (S.intake.contact && S.intake.contact.email) || '';
     return `<div class="contact-line"><label for="contact-email">${esc(c.label)}</label>
-      <input type="email" id="contact-email" inputmode="email" autocomplete="email" maxlength="120" placeholder="${esc(c.ph)}" value="${esc(cur)}">
-      ${c.note.split('\n').map((x) => `<p class="cnote">${esc(x)}</p>`).join('')}${S.contactBad ? `<p class="need">${esc(c.bad)}</p>` : cur ? `<p class="okmsg">${esc(c.ok)}</p>` : ''}</div>`;
+      <input type="email" id="contact-email" required aria-required="true" inputmode="email" autocomplete="email" maxlength="120" placeholder="${esc(c.ph)}" value="${esc(cur)}"${S.needEmail && !cur ? ' class="needbox" aria-invalid="true"' : ''}>
+      ${c.note.split('\n').map((x) => `<p class="cnote">${esc(x)}</p>`).join('')}${S.contactBad ? `<p class="need">${esc(c.bad)}</p>` : cur ? `<p class="okmsg">${esc(c.ok)}</p>` : S.needEmail ? `<p class="need">${esc(c.need)}</p>` : ''}</div>`;
   }
   function viewWelcome() {
     const c = COVER[S.lang === 'en' ? 'en' : 'zh'];
@@ -4186,10 +4192,11 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     else if (t.id === 'contact-email') {   // 12/04：首頁 Email（選填）；空白＝不留，格式不對就提示、不存
       const v = String(t.value || '').trim().slice(0, 120), was = (S.intake.contact && S.intake.contact.email) || '';
       if (v && !EMAIL_RE.test(v)) { S.contactBad = true; }
-      else { S.contactBad = false; S.intake.contact = v ? { email: v, at: new Date().toISOString() } : null; save(); if (v && v !== was) window.EKO_LOG.contact(S); }
+      else { S.contactBad = false; S.intake.contact = v ? { email: v, at: new Date().toISOString() } : null; if (v) S.needEmail = false; save(); if (v && v !== was) window.EKO_LOG.contact(S); }
+      t.classList.toggle('needbox', !!(S.contactBad || (S.needEmail && !v))); if (!S.contactBad && v) t.removeAttribute('aria-invalid');
       // 只換掉欄位下面的提示，不重畫整頁（重畫會吃掉使用者接著按「免費試用」的那一下）
       const box = t.closest('.contact-line'); if (box) { box.querySelectorAll('.need, .okmsg').forEach((x) => x.remove()); const c = CONTACT_TXT[S.lang === 'en' ? 'en' : 'zh'];
-        if (S.contactBad || v) { const m = document.createElement('p'); m.className = S.contactBad ? 'need' : 'okmsg'; m.textContent = S.contactBad ? c.bad : c.ok; box.appendChild(m); } }
+        if (S.contactBad || v || S.needEmail) { const m = document.createElement('p'); m.className = S.contactBad || !v ? 'need' : 'okmsg'; m.textContent = S.contactBad ? c.bad : v ? c.ok : c.need; box.appendChild(m); } }
       return; }
     else if (t.id === 'consent-start') { S.intake.consent = t.checked ? { agreed: true, at: new Date().toISOString(), text: START_CONSENT[S.lang === 'en' ? 'en' : 'zh'] } : null; if (t.checked) S.needConsent = false; save(); const y = window.scrollY; render(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; }
     else if (t.id === 'consent') { S.fb = Object.assign({}, S.fb, { consent: t.checked }); save(); syncSubmit(); return; }
