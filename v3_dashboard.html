@@ -1302,6 +1302,7 @@ window.EKO_LOG = (function () {
     if (n >= 37 && !t37) t37 = Date.now();
   }
   return {
+    act: function (name, S) { send(name, S || null); },
     open: function () { send('打開頁面', null, { from: document.referrer ? '從其他網頁連入' : '直接打開' }); },
     view: function (S) { var k = S.view + '#' + S.sec; if (k === last) return; last = k; cur = S; send('換頁', S); },
     changed: function (S) { cur = S; pace(S); clearTimeout(timer); timer = setTimeout(function () { send('填答中', S); }, 15000); },
@@ -4477,8 +4478,8 @@ window.EKO_I18N = (function () {
     if (t.dataset.page) return go('report', { page: t.dataset.page });
     if (t.dataset.sample && window.SAMPLES && window.SAMPLES[t.dataset.sample]) { startCase('sample-' + t.dataset.sample, window.SAMPLES[t.dataset.sample]); return go('profile'); }
     switch (t.id) {
-      case 'about-btn': return openDemo(); // 11/19 Maggie：「認識 EKO AI」改成示範影片
-      case 'lang': S.lang = S.lang === 'en' ? 'zh' : 'en'; save(); try { history.replaceState(null, '', location.pathname + (S.lang === 'en' ? '?lang=en' : '') + location.hash); } catch (_) {} return render();
+      case 'about-btn': window.EKO_LOG.act('看示範影片', S); return openDemo(); // 11/19 Maggie：「認識 EKO AI」改成示範影片
+      case 'lang': S.lang = S.lang === 'en' ? 'zh' : 'en'; save(); window.EKO_LOG.act(S.lang === 'en' ? '語言切換：英' : '語言切換：中', S); try { history.replaceState(null, '', location.pathname + (S.lang === 'en' ? '?lang=en' : '') + location.hash); } catch (_) {} return render();
       case 'signup': return go('profile');
       case 'login': if (latest()) return go('report'); { const n = $('#account-note'); if (n) n.hidden = false; } return;
       case 'load-sample': { startCase('sample-E1', window.SAMPLE); return go('profile'); } // 範例企業每次從原始虛構資料開始
