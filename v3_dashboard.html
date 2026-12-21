@@ -109,6 +109,15 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .hero .wrap { position: relative; z-index: 1; padding-block: 96px 88px; display: grid; gap: 22px; }
 .hero h1 { font-family: var(--display); font-size: clamp(48px, 8vw, 88px); line-height: 1.05; margin: 0; letter-spacing: -.01em; }
 .hero .tag { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3.4vw, 38px); margin: 0; line-height: 1.25; }
+html.home-new .hero .tag { font-size: clamp(20px, 2.6vw, 30px); }   /* 12/18 Howard 選的新首頁（JC 優化靜態版） */
+html.home-new .hero p.lead:empty { display: none; }
+/* 12/18 Maggie：主標維持一行（不斷行），視窗較窄時字自動縮小，停在綠球左邊不壓到；Email／同意說明也停在球左邊 */
+html.home-new .hero { --hero-free: calc(100vw - 0.58 * min(1040px, 92vw) - max(16px, (100vw - 1120px) / 2 + 16px) - 32px); }
+@media (max-width: 760px) { html.home-new .hero { --hero-free: calc(100vw - 32px); } }
+html.home-new .hero .tag { white-space: nowrap; font-size: clamp(14px, calc(var(--hero-free) / 20.5), 30px) !important; }
+html.home-new[lang="en"] .hero .tag { font-size: clamp(12px, calc(var(--hero-free) / 34), 30px) !important; }
+html.home-new .hero .contact-line, html.home-new .hero .consent-line { max-width: max(280px, var(--hero-free)); }
+@media (max-width: 760px) { html.home-new .hero .contact-line, html.home-new .hero .consent-line { max-width: none; } }
 .hero .soon { display: inline-block; font-size: 12px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 999px; padding: 0 10px; vertical-align: 2px; white-space: nowrap; }
 .hero p.lead { color: var(--ink); max-width: 62ch; margin: 0; font-size: clamp(15px, 1.6vw, 18px); }
 .hero p.lead2 { color: var(--muted); max-width: 60ch; margin: 0; font-size: 14px; }
@@ -1241,6 +1250,7 @@ window.EKO_LOG = (function () {
     try { d.device += '｜' + uaName(); if (navigator.webdriver) d.device += '｜自動化工具'; } catch (_) {}
     if (t37 && t0 && t37 > t0) { var per = (t37 - t0) / 1000 / 36; d.device += '｜37 題每題約 ' + per.toFixed(1) + ' 秒' + (per < 2 ? '｜疑似自動填寫' : ''); }
     try { d.device += '｜填寫方式：' + how(); } catch (_) {}
+    try { d.device += '｜首頁：' + (/[?&]home=old\b/.test(location.search) ? '原本版' : '新版（12/18）'); } catch (_) {}
     // 12/02 Maggie：「大概抓一下地理位置就好」→ 大致地區（EKO 規則服務依連線判斷，不記 IP），接在「裝置」欄最後；不綁勾選同意、同意文字不改（填寫人觀感不好）
     try { if (!where) locate(); if (where) d.device += '｜' + where; } catch (_) {}
     d.data = extra || {};
@@ -1302,7 +1312,6 @@ window.EKO_LOG = (function () {
     if (n >= 37 && !t37) t37 = Date.now();
   }
   return {
-    act: function (name, S) { send(name, S || null); },
     open: function () { send('打開頁面', null, { from: document.referrer ? '從其他網頁連入' : '直接打開' }); },
     view: function (S) { var k = S.view + '#' + S.sec; if (k === last) return; last = k; cur = S; send('換頁', S); },
     changed: function (S) { cur = S; pace(S); clearTimeout(timer); timer = setTimeout(function () { send('填答中', S); }, 15000); },
@@ -1311,6 +1320,7 @@ window.EKO_LOG = (function () {
     leave: function () { if (cur) { clearTimeout(timer); send('離開頁面', cur); } },
     feedback: function (S, text) { send('意見回饋', S, { text: text }); },
     contact: function (S) { cur = S; send('留下 Email', S); },   // 12/04 首頁 Email
+    tap: function (label, S) { send(label, S); },   // 12/09 首頁按鈕點擊：播放示範影片、切換語言
     how: function () { return how(); }
   };
 })();
@@ -1551,7 +1561,8 @@ window.EKO_I18N = (function () {
     $('#journey').innerHTML = cover ? '' : JOURNEY.map(([k, l], i) => { const [v, sc] = journeyTarget(k); return `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><button type="button" class="jbtn" data-go="${v}"${sc != null ? ` data-sec="${sc}"` : ''}>${l}</button></li>`; }).join(''); // 11/05 流程列可點
     const en = S.lang === 'en';
     $('#site-nav').hidden = !cover;
-    $('#site-nav').innerHTML = cover ? `<button type="button" class="lang" id="lang">${en ? '<b>English</b> / 中文' : 'English / <b>中文</b>'}</button>` : '';   // 12/04 Maggie：測試階段沒有註冊、登入，右上角「註冊」「登入」先拿掉
+    $('#site-nav').innerHTML = cover ? `${HOME_OLD ? '' : `<button type="button" class="btn small ghost nav-btn" id="about-btn">${(en ? COVER.en : COVER.zh).more}</button>
+`}<button type="button" class="lang" id="lang">${en ? '<b>English</b> / 中文' : 'English / <b>中文</b>'}</button>` : '';   // 12/04 Maggie：測試階段沒有註冊、登入，右上角「註冊」「登入」先拿掉
   }
   function go(view, opts = {}) {
     if ((FORM_STEPS.includes(view) || ['dash', 'report', 'diagnosis', 'advice', 'midresult', 'answers'].includes(view)) && !consented()) { S.needConsent = true; view = 'welcome'; opts = {}; } // 11/20 告知同意
@@ -1584,6 +1595,11 @@ window.EKO_I18N = (function () {
   const latest = () => S.versions[S.versions.length - 1];
 
   // ---------------- 首頁 ----------------
+  const HOME_OLD = /[?&]home=old\b/.test(location.search);   // 12/18：網址不變＝新首頁；加 ?home=old 看原本首頁
+  try { if (!HOME_OLD) document.documentElement.classList.add('home-new'); } catch (_) {}
+  const HOME_NEW = { zh: { tag: '讓「環境永續」成為你的「企業永續」競爭力', lead: '', try: '找出我的減碳商機' },
+    en: { tag: 'Make environmental sustainability your corporate competitive edge', lead: '', try: 'Find my carbon opportunity' } };
+  const homeCover = (k) => HOME_OLD ? COVER[k] : Object.assign({}, COVER[k], HOME_NEW[k]);
   const COVER = {
     zh: { tag: '你的永續策略夥伴', lead: '從商業模式診斷到商業模式創新建議<br>幫你做出提升競爭力與創造新收益的商業決策', soon: '碳相關資源分析 Beta（探索性）',
       try: '免費試用', resume: '繼續評估', sample: '用虛構範例企業試用', more: '▶ 看示範影片', last: '查看上次的報告', restart: '重新開始',
@@ -1625,16 +1641,16 @@ window.EKO_I18N = (function () {
       ${c.note.split('\n').map((x) => `<p class="cnote">${esc(x)}</p>`).join('')}${S.contactBad ? `<p class="need">${esc(c.bad)}</p>` : !cur && S.needEmail ? `<p class="need">${esc(c.need)}</p>` : ''}</div>`;   // 12/04 Maggie：填好不用顯示「已收到」
   }
   function viewWelcome() {
-    const c = COVER[S.lang === 'en' ? 'en' : 'zh'];
+    const c = homeCover(S.lang === 'en' ? 'en' : 'zh'), NEWH = !HOME_OLD;
     const resume = S.intake.profile.name || Object.keys(S.intake.answers).length;
     return `<section class="hero"><div class="sphere" aria-hidden="true"><img class="sphere-mark" alt="" src="${$('#go-home img').getAttribute('src')}"></div><div class="wrap">
         <h1>EKO AI</h1>
         <p class="tag">${c.tag}</p>
         <p class="lead">${c.lead}</p>
         
-        <div class="cta"><button class="btn primary" data-go="${resume && FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'}" id="start">${resume ? c.resume : c.try}</button><button class="btn ghost" id="about-btn">${c.more}</button></div>
-        ${contactBox()}
-        ${consentBox()}
+        ${NEWH ? contactBox() + consentBox() : ''}
+        <div class="cta"><button class="btn primary" data-go="${resume && FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'}" id="start">${resume ? c.resume : c.try}</button>${NEWH ? '' : `<button class="btn ghost" id="about-btn">${c.more}</button>`}</div>
+        ${NEWH ? '' : contactBox() + consentBox()}
         ${resume && S.lang !== 'en' ? (() => { const STEP = { profile: '公司資料', goals: '創新目標與市場', sustain: '永續與能源', cra: '能力與資源' }; const v = FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'; const where = v === 'assess' ? `問卷「${I.SECTIONS[S.sec || 0].title}」` : STEP[v]; const n = Object.keys(S.intake.answers || {}).filter((k) => S.intake.answers[k] != null).length; const nm = esc(S.intake.profile.name || '（未填公司名稱）');   // v3：改稱「商模健檢」，只寫做到哪一步、不寫題數
         return `<p class="small muted" style="margin-top:10px">${latest() ? `${nm}的商模健檢已完成，可以查看商模診斷報告。` : `你有一份未完成的商模健檢：${nm}，做到「${where}」。`}</p>`; })() : ''}
         <div class="cta small">${latest() ? `<button class="btn small ghost" data-go="report">${c.last}</button>` : ''}${resume ? `<button class="btn small ghost" id="restart">${c.restart}</button>` : ''}</div>
@@ -4478,8 +4494,8 @@ window.EKO_I18N = (function () {
     if (t.dataset.page) return go('report', { page: t.dataset.page });
     if (t.dataset.sample && window.SAMPLES && window.SAMPLES[t.dataset.sample]) { startCase('sample-' + t.dataset.sample, window.SAMPLES[t.dataset.sample]); return go('profile'); }
     switch (t.id) {
-      case 'about-btn': window.EKO_LOG.act('看示範影片', S); return openDemo(); // 11/19 Maggie：「認識 EKO AI」改成示範影片
-      case 'lang': S.lang = S.lang === 'en' ? 'zh' : 'en'; save(); window.EKO_LOG.act(S.lang === 'en' ? '語言切換：英' : '語言切換：中', S); try { history.replaceState(null, '', location.pathname + (S.lang === 'en' ? '?lang=en' : '') + location.hash); } catch (_) {} return render();
+      case 'about-btn': try { window.EKO_LOG.tap('播放示範影片', S); } catch (_) {} return openDemo(); // 11/19 Maggie：「認識 EKO AI」改成示範影片；12/09 加點擊追蹤
+      case 'lang': S.lang = S.lang === 'en' ? 'zh' : 'en'; save(); try { window.EKO_LOG.tap('切換語言→' + (S.lang === 'en' ? '英文' : '中文'), S); } catch (_) {} try { history.replaceState(null, '', location.pathname + ((S.lang === 'en' ? ['lang=en'] : []).concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); } catch (_) {} return render();
       case 'signup': return go('profile');
       case 'login': if (latest()) return go('report'); { const n = $('#account-note'); if (n) n.hidden = false; } return;
       case 'load-sample': { startCase('sample-E1', window.SAMPLE); return go('profile'); } // 範例企業每次從原始虛構資料開始
@@ -4548,7 +4564,7 @@ window.EKO_I18N = (function () {
 
   function init() {
     const qLang = (/[?&]lang=(en|zh)\b/.exec(location.search) || [])[1];   // 12/04 英文版連結 v3_dashboard.html?lang=en
-    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); if (qLang) S.lang = qLang; save(); history.replaceState(null, '', location.pathname + (S.lang === 'en' ? '?lang=en' : '') + location.hash); }
+    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); if (qLang) S.lang = qLang; save(); history.replaceState(null, '', location.pathname + ((S.lang === 'en' ? ['lang=en'] : []).concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
     const fl = document.querySelector('link[data-fonts]'); if (fl) fl.media = 'all';
     const h = (location.hash || '').slice(1);
     S.view = (JOURNEY.some((j) => j[0] === h) || FORM_STEPS.includes(h)) ? h : 'welcome'; // 從連結進入一律先看到封面；草稿以「繼續評估」接續
