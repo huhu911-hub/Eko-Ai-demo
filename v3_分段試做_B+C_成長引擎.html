@@ -2058,6 +2058,7 @@ window.EKO_I18N = (function () {
           ${p._ky ? `<div class="field${mf('台灣營運的營業收入')}"><label for="p-twRev">台灣營運的營業收入（114 年度，千元）</label>${txt('p-twRev', 'twRevenue', '例：1,234,567')}<span class="hint">貴公司在國外登記，公開資料只有整個集團的合併營收。請填台灣營運的營收（與向證交所申報碳排的範圍相同），用來計算碳排強度。</span></div>` : ''}
           <div class="field${mf('年營業額')}"><label for="p-revenue">年營業額</label>${sel('p-revenue', 'revenue', P_REVENUE)}</div>
           <div class="field${mf('受訪者職位')}"><label for="p-respondent">受訪者職位</label>${sel('p-respondent', 'respondent', P_RESP)}</div>
+          ${p.respondent === '其他' ? `<div class="field"><label for="p-respondentOther">其他職位（請填寫）</label>${txt('p-respondentOther', 'respondentOther', '請填寫職位')}</div>` : ''}
           <div class="field${mf('研發投入比')}"><label for="p-rd">研發投入比（研發費用占營收）</label>${sel('p-rd', 'rdRatio', P_RD)}</div>
           <div class="field${mf('營業利益率')}"><label for="p-opm">營業利益率（近三年平均）</label>${sel('p-opm', 'operatingMargin', P_OPM)}</div>
           <div class="field${mf('近三年發明專利件數')}"><label for="p-pat">近三年發明專利件數</label>${sel('p-pat', 'patents', P_PAT)}<span class="hint">在台灣申請的發明專利，最近三年合計</span></div>
@@ -2067,7 +2068,6 @@ window.EKO_I18N = (function () {
           ${p.bigCust === 'yes' ? `<div class="field${mf('10% 以上客戶合計占營收')}"><label for="p-crshare">這些客戶合計占營收多少？</label>${sel('p-crshare', 'bigCustShare', P_CRSHARE)}</div>
           <div class="field"><label for="p-custn">占營收 10% 以上的客戶有幾家？</label>${sel('p-custn', 'bigCustN', P_CUSTN)}</div>
           <div class="field"><label for="p-topshare">最大的那一家占營收多少？</label>${sel('p-topshare', 'bigCustTop', P_TOPSHARE)}</div>` : ''}
-          ${p.respondent === '其他' ? `<div class="field"><label for="p-respondentOther">其他職位（請填寫）</label>${txt('p-respondentOther', 'respondentOther', '請填寫職位')}</div>` : ''}
         </div>
       </div>
       <div class="card${mf('目前主要的競爭方式')}"><div class="qtitle">貴公司目前主要靠哪一種方式競爭？</div><span class="hint small muted">一家公司通常三種方式都有，只是比重不同。請選最主要的一種；分不出主次就選「三種都有」。</span>${radios('profile.focus', I.FOCUS, p.focus, true)}</div>
