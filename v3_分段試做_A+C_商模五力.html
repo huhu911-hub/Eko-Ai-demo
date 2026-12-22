@@ -3,7 +3,7 @@
 .hubh{font-size:20px;margin:30px 0 4px} .hubh small{color:var(--accent,#7fd1c7);font-size:13px;font-weight:500;margin-left:6px} .hubhint{margin:0 0 12px;font-size:14px}
 .hubg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .hubc{border:1px solid rgba(127,209,199,.22);border-radius:14px;padding:14px;display:flex;flex-direction:column;background:rgba(255,255,255,.02)}
-.hubc.done{border:2px solid #7fd1c7;padding:13px;background:rgba(127,209,199,.10);box-shadow:0 0 0 3px rgba(127,209,199,.12)}.hubc.done .hubq{opacity:1;background:#7fd1c7;color:#062220;font-weight:700;padding:2px 10px;border-radius:999px;font-size:13px} .hubc.soon{opacity:.5;border-style:dashed}
+.sppub{border:1px solid rgba(127,209,199,.35);border-radius:10px;padding:12px 14px;margin:14px 0}.sph{font-weight:700;font-size:15px;margin-bottom:6px}.sph span{font-size:11px;font-weight:400;margin-left:8px;border:1px solid #5d6f6c;color:#9aaba8;border-radius:999px;padding:0 8px}.sphint{font-size:12px;margin:0 0 6px}.sprow{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.sprow b{min-width:90px}.spgap{color:#e8c46a;font-size:12px}.spks2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.spk{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;min-width:150px}.spkl{font-size:12px;opacity:.75}.spkv{font-size:20px;font-weight:700;color:#7fd1c7}.spks{font-size:11px;opacity:.6}.hubc.done{border:2px solid #7fd1c7;padding:13px;background:rgba(127,209,199,.10);box-shadow:0 0 0 3px rgba(127,209,199,.12)}.hubc.done .hubq{opacity:1;background:#7fd1c7;color:#062220;font-weight:700;padding:2px 10px;border-radius:999px;font-size:13px} .hubc.soon{opacity:.5;border-style:dashed}
 .hubtop{display:flex;align-items:center;gap:8px;font-size:12px} .hubn{width:22px;height:22px;border-radius:50%;background:#7fd1c7;color:#062220;display:grid;place-items:center;font-weight:700}
 .hubreq{border:1px solid #7fd1c7;color:#7fd1c7;border-radius:999px;padding:0 8px} .hubreq.opt{border-color:#5d6f6c;color:#9aaba8} .hubq{margin-left:auto;opacity:.7}
 .hubhook{font-size:13px;opacity:.8;margin-top:10px} .hubc h3{margin:2px 0;font-size:20px} .hubc p{margin:0;font-size:13px;opacity:.65;flex:1}
@@ -3390,6 +3390,32 @@ window.EKO_I18N = (function () {
       <div class="navrow"><button class="btn ghost" data-go="profile">回到公司資料</button></div>
     </main>`;
   }
+
+  // 12/22 Maggie：上市櫃公司的每段小結也對照公開資料（同業不具名，只列排名／中位數）
+  function secPub(sec, rows) {
+    let x; try { x = dashCtx(); } catch (e) { return ''; }
+    const p = x && x.pub; if (!p || sec.id === 'outcome') return '';
+    const pc = x.pubComp || {};
+    const els = rows.filter((r) => r.c && pc[r.c] != null && r.v != null && !isNaN(r.v)).map((r) => {
+      const d = r.v - pc[r.c], gap = Math.abs(d) >= 1.5 ? `<span class="spgap">${d > 0 ? '自評明顯高於公開資料' : '自評明顯低於公開資料'}</span>` : '';
+      return `<div class="sprow"><b>${esc(r.name)}</b><span>您的自評 ${r.v.toFixed(1)}</span><span>公開資料 ${Number(pc[r.c]).toFixed(1)}</span>${gap}</div>`; }).join('');
+    const kpi = (l, v, s2) => `<div class="spk"><div class="spkl">${l}</div><div class="spkv">${v}</div><div class="spks">${s2}</div></div>`;
+    let extra = '';
+    if (sec.id === 'create') extra = dashStrip(x, 'rd', '研發率', '113 年度財報') + (p.pat != null ? `<div class="spks2">${kpi('近三年發明專利', p.pat.toLocaleString('zh-TW') + ' 件', '經濟部智慧財產局 2022–2024')}</div>` : '');
+    if (sec.id === 'capture') extra = dashStrip(x, 'gm', '毛利率', '113 年度財報') + dashStrip(x, 'om', '營業利益率', '111–113 年平均');
+    if (sec.id === 'deliver') {
+      const tw = p.reg && p.reg.find((r) => /^(台灣|臺灣|國內)/.test(r[0]));
+      const k = [];
+      if (tw) k.push(kpi('海外營收合計', dfmt(100 - tw[1], 1) + '%', '財報附註地區別銷貨'));
+      if (p.cust && p.cust.length) k.push(kpi('最大客戶占營收', dfmt(p.cust[0], 1) + '%', '財報揭露的主要客戶（不具名）'));
+      if (k.length) extra = `<div class="spks2">${k.join('')}</div>`;
+    }
+    if (!els && !extra) return '';
+    return `<div class="sppub"><div class="sph">對照公開資料<span>上市櫃公司限定</span></div>
+      ${els ? `<p class="muted sphint">同一組商業模式要素，依公開資料（財報、專利等）推估的分數（1–5 分）：</p>${els}` : ''}
+      ${extra}
+      <p class="note">同業為同產業上市櫃公司，不列公司名稱。完整比較見商模診斷報告「診斷總覽」。</p></div>`;
+  }
   function viewSecDone() {
     const i = Math.max(0, Math.min(I.SECTIONS.length - 1, S.cardSec || 0)), sec = I.SECTIONS[i], ans = S.intake.answers;
     const st = (v) => v >= 4 ? '強' : v >= 3 ? '具備' : v <= 2 ? '偏低' : '不足';
@@ -3400,7 +3426,7 @@ window.EKO_I18N = (function () {
         else rows.push({ name: '代表性新產品類型', text: q.opts && q.opts[ans[q.id]] ? q.opts[ans[q.id]] : '—' }); });
     } else {
       sec.comps.forEach((c) => { const el = Object.values(D.ELEMENTS).find((x) => x.comp === c); const qs = I.sectionQuestions(sec).filter((q) => q.comp === c);
-        const v = qs.reduce((a, q) => a + Number(ans[q.id]), 0) / qs.length; rows.push({ name: el ? el.name : c, v, def: el ? el.def.split('；').slice(0, 2).join('、') : '' }); });
+        const v = qs.reduce((a, q) => a + Number(ans[q.id]), 0) / qs.length; rows.push({ c, name: el ? el.name : c, v, def: el ? el.def.split('；').slice(0, 2).join('、') : '' }); });
     }
     const scored = rows.filter((r) => r.v != null && !isNaN(r.v));
     const hi = scored.filter((r) => r.v >= 3).map((r) => `「${r.name}」`), lo = scored.filter((r) => r.v < 3).map((r) => `「${r.name}」`);
@@ -3418,6 +3444,7 @@ window.EKO_I18N = (function () {
         : `<div class="sumrow"><div class="sumrt"><b>${esc(r.name)}</b><span class="sumtag" style="color:${col[st(r.v)]};border-color:${col[st(r.v)]}">${st(r.v)}</span><span class="sumsc">${r.v.toFixed(1)} / 5</span></div>
           <div class="sumbar"><span style="width:${Math.round(r.v / 5 * 100)}%;background:${col[st(r.v)]}"></span></div><p class="muted sumdef">${esc(r.def)}</p></div>`).join('')}
       ${scored.length ? `<p class="sumtake">${take}</p>` : ''}
+      ${secPub(sec, rows)}
       <div class="sumprog">${core ? '5 段都已完成，可以產生商模診斷報告' : `完成進度：5 段已完成 ${doneN} 段`}</div><div class="sumdots">${I.SECTIONS.map((s) => `<i class="${secDone(s) ? 'on' : ''}"></i>`).join('')}</div>
       ${core ? '' : `<p class="sumlock">🔒 再完成 ${5 - doneN} 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向。</p>`}
       <div id="gen-msg"></div>
