@@ -969,7 +969,7 @@ if (typeof module !== 'undefined') module.exports = DATA; else window.DATA = DAT
     if (!p.bigCust) m.push(['profile', '有沒有占營收 10% 以上的客戶']);
     if (p.bigCust === 'yes' && !p.bigCustShare) m.push(['profile', '10% 以上客戶合計占營收']);
     if (!p.focus) m.push(['profile', '目前主要的競爭方式']);
-    const unanswered = QUESTIONS.filter((q) => !['IP', 'IT'].includes(q.comp) && intake.answers[q.id] == null).map((q) => q.id);
+    const unanswered = QUESTIONS.filter((q) => intake.answers[q.id] == null).map((q) => q.id);
     if (unanswered.length) m.push(['assessment', `問卷尚有 ${unanswered.length} 題未回答`]);
     return m;
   }
@@ -3315,10 +3315,10 @@ window.EKO_I18N = (function () {
     return RCSS + rHead(page, x) + vis + (page === 'r7' ? '' : lead) + rest;
   }
   function viewDash() {
-    const REQ = window.ENGINE.QUESTIONS.filter((q) => !['IP', 'IT'].includes(q.comp)), nQ = REQ.length, done = REQ.filter((q) => S.intake.answers[q.id] != null).length;
+    const REQ = window.ENGINE.QUESTIONS, nQ = REQ.length, done = REQ.filter((q) => S.intake.answers[q.id] != null).length;
     if (done < nQ) { const sec = I.SECTIONS.findIndex((s) => I.sectionQuestions(s).some((q) => S.intake.answers[q.id] == null));
-      return `<main class="wrap form"><h2 class="page">還差 ${nQ - done} 題</h2><p class="page-sub">完成第 1–4 段就能產生商模診斷報告。</p><div class="navrow"><button class="btn primary" data-go="assess" data-sec="${Math.max(0, sec)}">回到問卷</button></div></main>`; }
-    if (!latest()) return `<main class="wrap form"><h2 class="page">還沒有報告</h2><p class="page-sub">第 1–4 段已經答完，可以產生商模診斷報告。</p><div class="navrow"><button class="btn primary" id="generate">產生商模診斷報告</button><button class="btn ghost" data-go="hub">回到評估項目</button></div></main>`;
+      return `<main class="wrap form"><h2 class="page">還差 ${nQ - done} 題</h2><p class="page-sub">完成全部 5 段就能產生商模診斷報告。</p><div class="navrow"><button class="btn primary" data-go="assess" data-sec="${Math.max(0, sec)}">回到問卷</button></div></main>`; }
+    if (!latest()) return `<main class="wrap form"><h2 class="page">還沒有報告</h2><p class="page-sub">5 段都已經答完，可以產生商模診斷報告。</p><div class="navrow"><button class="btn primary" id="generate">產生商模診斷報告</button><button class="btn ghost" data-go="hub">回到評估項目</button></div></main>`;
     const x = dashCtx(), page = /^r[1-7]$/.test(S.page) && !HIDE_PG.includes(S.page) ? S.page : 'r1';   // 11/25 Maggie：拿掉一頁結論，一進來就是「現在在哪裡」（舊的 r0、d1–d4 一律回到這頁）
     const body = lockBox(page) || dashRpt(x, page);
     return `<main class="wrap dash"><p class="dsub" style="margin:0">EKO Business-Model Diagnosis</p><h2 class="dt">${esc(x.name)}｜商業模式診斷報告</h2>
@@ -3347,7 +3347,7 @@ window.EKO_I18N = (function () {
   const lockNeed = (pg) => (LOCK_NEED[pg] || []).filter((k) => !extIsDone(k));
   const secAnswered = (s) => I.sectionQuestions(s).filter((q) => S.intake.answers[q.id] != null).length;
   const secDone = (s) => secAnswered(s) === I.sectionQuestions(s).length;
-  const coreDone = () => I.SECTIONS.slice(0, 4).every(secDone);
+  const coreDone = () => I.SECTIONS.every(secDone);
   function extDone(k) {
     S.intake.extDone = Object.assign({}, S.intake.extDone, { [k]: true }); S.showMissing = false; save();
     if (!coreDone()) return go('hub');
@@ -3365,9 +3365,9 @@ window.EKO_I18N = (function () {
   }
   function viewHub() {
     const secs = I.SECTIONS.map((s, i) => {
-      const a = secAnswered(s), t = I.sectionQuestions(s).length, done = a === t, opt = i === 4;
-      const out = i === 3 ? '本段小結卡＋解鎖「診斷總覽」「策略方向」' : '本段小結卡';
-      return `<div class="hubc${done ? ' done' : ''}"><div class="hubtop"><span class="hubn">${done ? '✓' : i + 1}</span><span class="hubreq${opt ? ' opt' : ''}">${opt ? '選填' : '必填'}</span><span class="hubq">${done ? '已完成' : a ? `${a}/${t} 題` : `${t} 題`}</span></div>
+      const a = secAnswered(s), t = I.sectionQuestions(s).length, done = a === t, opt = false;
+      const out = i === 4 ? '本段小結卡＋解鎖「診斷總覽」「策略方向」' : '本段小結卡';
+      return `<div class="hubc${done ? ' done' : ''}"><div class="hubtop"><span class="hubn">${done ? '✓' : i + 1}</span>${opt ? '' : '<span class="hubreq">必填</span>'}<span class="hubq">${done ? '已完成' : a ? `${a}/${t} 題` : `${t} 題`}</span></div>
         <div class="hubhook">${esc(s.hook)}</div><h3>${esc(s.title)}</h3><p>${esc(s.orig)}</p><div class="hubout">填完得到：${out}</div>
         <div class="hubbtns">${done ? `<button class="btn small ghost" data-go="secdone" data-card="${i}">看小結</button><button class="btn small ghost" data-go="assess" data-sec="${i}">修改</button>` : `<button class="btn small primary" data-go="assess" data-sec="${i}">${a ? '繼續' : '開始'} →</button>`}</div></div>`;
     }).join('');
@@ -3377,12 +3377,12 @@ window.EKO_I18N = (function () {
         <div class="hubbtns"><button class="btn small ${d ? 'ghost' : 'primary'}" data-go="${e.k}">${d ? '修改' : '開始 →'}</button></div></div>`; }).join('')
       + EXT_SOON.map((e) => `<div class="hubc soon"><div class="hubtop"><span class="hubreq opt">即將推出</span></div><div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>依博士論文設計，題目準備中</p><div class="hubout">敬請期待</div></div>`).join('');
     const core = coreDone();
-    const cta = latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成第 1–4 段即可產生報告（還差 ${I.SECTIONS.slice(0, 4).filter((s) => !secDone(s)).length} 段）</span>`;
+    const cta = latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
     return `<main class="wrap form hub">
       <div class="eyebrow">Step 2 · 選擇評估項目</div><h2 class="page">${esc(HUB_BRAND)}</h2>
-      <p class="page-sub">${esc(S.intake.profile.name || '')}${S.intake.profile.name ? '｜' : ''}每完成一段就能看到這一段的小結；完成第 1–4 段即可取得商模診斷報告。可以分次填，進度會保留在這台電腦。</p>
+      <p class="page-sub">${esc(S.intake.profile.name || '')}${S.intake.profile.name ? '｜' : ''}每完成一段就能看到這一段的小結；完成全部 5 段即可取得商模診斷報告。可以分次填，進度會保留在這台電腦。</p>
       <div class="navrow" style="justify-content:flex-start;margin:6px 0 4px">${cta}</div>
-      <h3 class="hubh">第一部分｜${esc(HUB_PART)} <small>完成 1–4 段即出報告</small></h3><p class="muted hubhint">共 37 題，約 15 分鐘，建議照順序填。</p>
+      <h3 class="hubh">第一部分｜${esc(HUB_PART)} <small>完成 5 段即出報告</small></h3><p class="muted hubhint">共 37 題，約 15 分鐘，建議照順序填。</p>
       <div class="hubg">${secs}</div>
       <h3 class="hubh">第二部分｜延伸評估 <small>全部選填，挑你關心的</small></h3><p class="muted hubhint">完成「碳資產」，報告會解鎖「外部要求分析」；組織架構、組織文化即將推出。</p>
       <div class="hubg">${ext}</div>
@@ -3405,8 +3405,8 @@ window.EKO_I18N = (function () {
     const scored = rows.filter((r) => r.v != null && !isNaN(r.v));
     const hi = scored.filter((r) => r.v >= 3).map((r) => `「${r.name}」`), lo = scored.filter((r) => r.v < 3).map((r) => `「${r.name}」`);
     const take = !lo.length ? `這一段各項的自評都在 3 分以上，${hi.join('')}是您目前比較有把握的部分。` : !hi.length ? `這一段各項的自評都低於 3 分，${lo.join('')}都還有加強空間。` : `這一段您在${hi.join('')}的自評較高；${lo.join('')}的自評較低。`;
-    const core = coreDone(), doneN = I.SECTIONS.slice(0, 4).filter(secDone).length;
-    const next = I.SECTIONS.findIndex((s, j) => j !== i && !secDone(s) && (j < 4 || core));
+    const core = coreDone(), doneN = I.SECTIONS.filter(secDone).length;
+    const next = I.SECTIONS.findIndex((s, j) => j !== i && !secDone(s));
     const btns = [];
     if (core) btns.push(latest() ? '<button class="btn primary" id="generate">更新商模診斷報告</button>' : '<button class="btn primary" id="generate">產生商模診斷報告</button>');
     if (next >= 0) btns.push(`<button class="btn ${core ? 'ghost' : 'primary'}" data-go="assess" data-sec="${next}">繼續下一段：${esc(I.SECTIONS[next].title)} →</button>`);
@@ -3418,8 +3418,8 @@ window.EKO_I18N = (function () {
         : `<div class="sumrow"><div class="sumrt"><b>${esc(r.name)}</b><span class="sumtag" style="color:${col[st(r.v)]};border-color:${col[st(r.v)]}">${st(r.v)}</span><span class="sumsc">${r.v.toFixed(1)} / 5</span></div>
           <div class="sumbar"><span style="width:${Math.round(r.v / 5 * 100)}%;background:${col[st(r.v)]}"></span></div><p class="muted sumdef">${esc(r.def)}</p></div>`).join('')}
       ${scored.length ? `<p class="sumtake">${take}</p>` : ''}
-      <div class="sumprog">${core ? '第 1–4 段已完成，可以產生商模診斷報告' : `完成進度：第 1–4 段已完成 ${doneN} 段`}</div><div class="sumdots">${I.SECTIONS.slice(0, 4).map((s) => `<i class="${secDone(s) ? 'on' : ''}"></i>`).join('')}</div>
-      ${core ? '' : `<p class="sumlock">🔒 再完成 ${4 - doneN} 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向。</p>`}
+      <div class="sumprog">${core ? '5 段都已完成，可以產生商模診斷報告' : `完成進度：5 段已完成 ${doneN} 段`}</div><div class="sumdots">${I.SECTIONS.map((s) => `<i class="${secDone(s) ? 'on' : ''}"></i>`).join('')}</div>
+      ${core ? '' : `<p class="sumlock">🔒 再完成 ${5 - doneN} 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向。</p>`}
       <div id="gen-msg"></div>
       <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap">${btns.join('')}</div>
       <p class="note">分數為您在本段的自評平均（1–5 分）：4 分以上「強」、3 分以上「具備」、2 分以下「偏低」，其餘為「不足」。</p>
