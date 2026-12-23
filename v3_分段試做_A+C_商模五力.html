@@ -1277,6 +1277,7 @@ window.EKO_LOG = (function () {
     // 本機測試（自己電腦開的網頁、錄示範影片）不送，免得混進填寫紀錄
     if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') { window.__EKO_LOG_LOCAL = d; return; }
     var body = JSON.stringify(d);
+    try { if (navigator.sendBeacon) navigator.sendBeacon((window.EKO_API || 'https://eko-rules.maggie-28f.workers.dev') + '/v1/log', new Blob([body], { type: 'text/plain' })); } catch (_) {}   // 12/23 同一筆也存一份到 Cloudflare（Google 照舊送）
     try { if (navigator.sendBeacon && navigator.sendBeacon(URL, new Blob([body], { type: 'text/plain' }))) return; } catch (_) {}
     try { fetch(URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: body }); } catch (_) {}
   }
