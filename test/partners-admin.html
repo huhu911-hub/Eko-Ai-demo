@@ -77,6 +77,18 @@
     </div>
 
     <div class="card">
+      <div class="tools"><b>分享與推薦來源</b><span class="sp"></span><button id="btn-fcsv">下載成 Excel 檔</button></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>來源碼</th><th>類型</th><th>經銷商名稱</th><th class="num">分享次數</th><th class="num">免費註冊</th><th class="num">測試完成</th><th class="num">付費訂閱</th></tr></thead>
+          <tbody id="frows"><tr><td colspan="7" style="color:var(--mute)">載入中…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">「分享次數」＝會員在報告頁按分享的次數（經銷商自己發的連結算不到，顯示「—」）。「免費註冊」＝從這個碼的連結進來建立帳號的人，同一個帳號只算第一個帶他來的碼。「測試完成」＝其中已經產生過報告的人。「付費訂閱」＝其中有付款成功的人（不分月繳年繳）。會員分享碼不顯示是誰，也不顯示 Email。</p>
+      <p class="msg" id="funnel-msg"></p>
+    </div>
+
+    <div class="card">
       <b>新增經銷商</b>
       <div class="row" style="margin-top:10px">
         <div><label for="n-code">推薦碼（英文或數字 3–20 碼）</label><input id="n-code" type="text" placeholder="例如 ZOEX"></div>
@@ -121,6 +133,16 @@ async function call(method, path, body) {
   if (!res.ok) throw new Error((d.error && d.error.message) || ('伺服器回應錯誤（' + res.status + '）'));
   return d;
 }
+const funnelPath = (csv) => '/v1/admin/share-funnel?' + ($('show-sim').checked ? 'simulated=1&' : '') + (csv ? 'format=csv' : '');
+async function loadFunnel() {
+  msg('funnel-msg', '');
+  try {
+    const f = await call('GET', funnelPath(false)), dash = (v) => (v == null ? '—' : v);
+    $('frows').innerHTML = !f.rows.length ? '<tr><td colspan="7" style="color:var(--mute)">還沒有任何分享或推薦。</td></tr>'
+      : f.rows.map((r) => `<tr><td><b>${esc(r.code)}</b></td><td>${r.type === 'partner' ? '經銷商' : '會員分享'}</td><td>${esc(r.name || '')}</td><td class="num">${dash(r.shares)}</td><td class="num">${r.signups}</td><td class="num">${r.completed}</td><td class="num"><b>${r.paid}</b></td></tr>`).join('')
+        + `<tr><td><b>合計</b></td><td></td><td></td><td class="num">${f.total.shares}</td><td class="num">${f.total.signups}</td><td class="num">${f.total.completed}</td><td class="num"><b>${f.total.paid}</b></td></tr>`;
+  } catch (e) { if (e.auth) return signOut('管理密碼不對，請重新輸入'); msg('funnel-msg', e.message); }
+}
 const quotaPath = (csv) => '/v1/admin/partner-quota?' + ($('show-sim').checked ? 'simulated=1&' : '') + (csv ? 'format=csv' : '');
 
 async function load() {
@@ -129,6 +151,7 @@ async function load() {
   try {
     data = (await call('GET', quotaPath(false))).partners;
     render();
+    loadFunnel();
   } catch (e) {
     if (e.auth) return signOut('管理密碼不對，請重新輸入');
     msg('table-msg', e.message);
@@ -208,6 +231,16 @@ $('btn-csv').addEventListener('click', async () => {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   } catch (err) { msg('table-msg', err.message); }
+});
+$('btn-fcsv').addEventListener('click', async () => {
+  try {
+    const blob = await call('GET', funnelPath(true));
+    const a = document.createElement('a'), d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `分享與推薦來源_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (err) { msg('funnel-msg', err.message); }
 });
 $('btn-refresh').addEventListener('click', load);
 $('show-sim').addEventListener('change', load);

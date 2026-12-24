@@ -4,6 +4,7 @@
 .hubh{font-size:20px;margin:30px 0 4px} .hubh small{color:var(--accent,#7fd1c7);font-size:13px;font-weight:500;margin-left:6px} .hubhint{margin:0 0 12px;font-size:14px}
 .hubg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .hubc{border:1px solid rgba(127,209,199,.22);border-radius:14px;padding:14px;display:flex;flex-direction:column;background:rgba(255,255,255,.02)}
+.sharebox{border:1px solid rgba(127,209,199,.35);border-radius:12px;padding:16px 18px;margin:22px 0 6px}.shh{font-size:17px;margin:0 0 10px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.shmsg{color:#7fd1c7}
 .sppub{border:1px solid rgba(127,209,199,.35);border-radius:10px;padding:12px 14px;margin:14px 0}.sph{font-weight:700;font-size:15px;margin-bottom:6px}.sph span{font-size:11px;font-weight:400;margin-left:8px;border:1px solid #5d6f6c;color:#9aaba8;border-radius:999px;padding:0 8px}.sphint{font-size:12px;margin:0 0 6px}.sprow{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.sprow b{min-width:90px}.spgap{color:#e8c46a;font-size:12px}.spks2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.spk{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;min-width:150px}.spkl{font-size:12px;opacity:.75}.spkv{font-size:20px;font-weight:700;color:#7fd1c7}.spks{font-size:11px;opacity:.6}.hubc.done{border:2px solid #7fd1c7;padding:13px;background:rgba(127,209,199,.10);box-shadow:0 0 0 3px rgba(127,209,199,.12)}.hubc.done .hubq{opacity:1;background:#7fd1c7;color:#062220;font-weight:700;padding:2px 10px;border-radius:999px;font-size:13px} .hubc.soon{opacity:.5;border-style:dashed}
 .hubtop{display:flex;align-items:center;gap:8px;font-size:12px} .hubn{width:22px;height:22px;border-radius:50%;background:#7fd1c7;color:#062220;display:grid;place-items:center;font-weight:700}
 .hubreq{border:1px solid #7fd1c7;color:#7fd1c7;border-radius:999px;padding:0 8px} .hubreq.opt{border-color:#5d6f6c;color:#9aaba8} .hubq{margin-left:auto;opacity:.7}
@@ -1279,7 +1280,7 @@ window.EKO_LOG = (function () {
   function send(ev, S, extra) {
     var d = summary(S);
     d.app = 'eko-demo'; d.sid = sid; d.seq = ++seq; d.ev = ev; d.t = new Date().toISOString();
-    d.page = location.pathname.split('/').pop() || 'index.html'; // 哪個網頁送的：收件程式依此分頁（Maggie 11/11：「可以分兩個工作頁嗎」）
+    d.page = (/\/test\//.test(location.pathname) ? 'test/' : '') + (location.pathname.split('/').pop() || 'index.html');   // 12/24 測試環境送到 Google 自己的「測試環境紀錄」分頁 // 哪個網頁送的：收件程式依此分頁（Maggie 11/11：「可以分兩個工作頁嗎」）
     d.device = (/Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? '手機或平板' : '電腦') + ' ' + window.innerWidth + 'px';
     // 瀏覽器時區（例 Europe/London、Asia/Taipei），分辨國外填寫者；接在「裝置」欄後面，收件程式不用改（Maggie 11/12：「好喔家時區」）
     try { d.device += '｜' + (Intl.DateTimeFormat().resolvedOptions().timeZone || '時區不明'); } catch (_) { d.device += '｜時區不明'; }
@@ -1290,6 +1291,7 @@ window.EKO_LOG = (function () {
     try { d.device += '｜填寫方式：' + how(); } catch (_) {}
     try { d.device += '｜首頁：' + (/[?&]home=old\b/.test(location.search) ? '原本版' : '新版（12/18）'); } catch (_) {}
     try { d.device += '｜分段試做 A+C'; } catch (_) {}
+    try { if (/\/test\//.test(location.pathname)) d.device += '｜測試環境'; } catch (_) {}   // 12/24 測試環境：每日報告看到這個就排除
     // 12/02 Maggie：「大概抓一下地理位置就好」→ 大致地區（EKO 規則服務依連線判斷，不記 IP），接在「裝置」欄最後；不綁勾選同意、同意文字不改（填寫人觀感不好）
     try { if (!where) locate(); if (where) d.device += '｜' + where; } catch (_) {}
     d.data = extra || {};
@@ -1301,7 +1303,6 @@ window.EKO_LOG = (function () {
     if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') { window.__EKO_LOG_LOCAL = d; return; }
     var body = JSON.stringify(d);
     try { if (navigator.sendBeacon) navigator.sendBeacon((window.EKO_API || 'https://eko-rules.maggie-28f.workers.dev') + '/v1/log', new Blob([body], { type: 'text/plain' })); } catch (_) {}   // 12/23 同一筆也存一份到 Cloudflare（Google 照舊送）
-    if (/\/test\//.test(location.pathname)) return;   // 12/24 測試環境（test 資料夾）：只存測試資料庫，不送 Google 填寫紀錄
     try { if (navigator.sendBeacon && navigator.sendBeacon(URL, new Blob([body], { type: 'text/plain' }))) return; } catch (_) {}
     try { fetch(URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: body }); } catch (_) {}
   }
@@ -1681,6 +1682,35 @@ window.EKO_I18N = (function () {
   const acctApi = () => (window.EKO_API || 'https://eko-rules.maggie-28f.workers.dev');
   const acctGet = () => { try { return JSON.parse(sessionStorage.getItem(ACCT_KEY)); } catch (_) { return null; } };
   const acctSet = (v) => { try { v ? sessionStorage.setItem(ACCT_KEY, JSON.stringify(v)) : sessionStorage.removeItem(ACCT_KEY); } catch (_) { /* 無法儲存時不記住登入 */ } };
+  // 12/24 分享給朋友：每個會員一組分享碼（U 開頭），連結只帶這組碼，不帶公司名稱、Email、報告內容；朋友從連結註冊會記到這組碼
+  let SHARE_MSG = '';
+  const acctPost = (path, body) => fetch(acctApi() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+  function acctDone() { const a = acctGet(); if (a && a.token) acctPost('/v1/account/done', { token: a.token }).catch(() => {}); }   // 測試完成：第一次產生報告
+  function shareBox() {
+    if (!/\/test\//.test(location.pathname) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return '';   // 12/24 先只在測試環境開放（正式資料庫還沒有分享欄位）
+    const en = S.lang === 'en', a = acctGet();
+    const head = `<h3 class="shh">${en ? 'Invite a friend to try EKO AI' : '邀請朋友也來做免費健檢'}</h3>`;
+    if (!a || !a.token) return `<div class="sharebox">${head}<p class="muted">${en ? 'Sign in with your email and a password on the home page to get your own invite link.' : '在首頁用 Email＋密碼登入，就能取得你的專屬邀請連結。'}</p></div>`;
+    const b = (ch, zh, enl) => `<button type="button" class="btn small ghost" data-share="${ch}">${en ? enl : zh}</button>`;
+    return `<div class="sharebox">${head}
+      <div class="shbtns">${b('line', 'LINE', 'LINE')}${b('facebook', 'Facebook', 'Facebook')}${b('linkedin', 'LinkedIn', 'LinkedIn')}${b('copy', '複製連結', 'Copy link')}${navigator.share ? b('native', '其他', 'More') : ''}</div>
+      <p class="note">${en ? 'The link only carries an invite code. Your company name, email and report are not shared.' : '連結只帶邀請代碼，不會帶出你的公司名稱、Email 或報告內容。'}</p>${SHARE_MSG ? `<p class="cnote shmsg" role="status">${esc(SHARE_MSG)}</p>` : ''}</div>`;
+  }
+  async function doShare(ch) {
+    const en = S.lang === 'en', a = acctGet(); if (!a || !a.token) return;
+    const pop = ['line', 'facebook', 'linkedin'].includes(ch) ? window.open('about:blank', '_blank') : null;   // 先開視窗，免得被瀏覽器擋
+    let code = null; try { code = (await acctPost('/v1/account/share', { token: a.token, channel: ch })).code; } catch (_) { /* 下面處理 */ }
+    if (!code) { if (pop) pop.close(); SHARE_MSG = en ? 'Could not get your invite link. Please try again later.' : '暫時拿不到邀請連結，請稍後再試。'; return render(); }
+    const url = location.origin + location.pathname + '?ref=' + encodeURIComponent(code);
+    const txt = en ? 'I used EKO AI for a free business-model check-up. You can try it too:' : '我用 EKO AI 做了免費的商業模式健檢，你也可以試試看：';
+    const E = encodeURIComponent;
+    try { window.EKO_LOG.tap('分享→' + ch, S); } catch (_) {}
+    if (ch === 'line') pop.location.href = 'https://line.me/R/share?text=' + E(txt + '\n' + url);
+    else if (ch === 'facebook') pop.location.href = 'https://www.facebook.com/sharer/sharer.php?u=' + E(url);
+    else if (ch === 'linkedin') pop.location.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + E(url);
+    else if (ch === 'native') { try { await navigator.share({ title: 'EKO AI', text: txt, url }); } catch (_) { /* 使用者取消 */ } }
+    else { try { await Promise.race([navigator.clipboard.writeText(txt + ' ' + url), new Promise((_, no) => setTimeout(no, 1500))]); SHARE_MSG = en ? 'Link copied. Paste it anywhere to share.' : '已複製連結，貼到任何地方就能分享。'; } catch (_) { SHARE_MSG = (en ? 'Copy this link: ' : '請複製這個連結：') + url; } return render(); }
+  }
   function pwBox() {
     const en = S.lang === 'en', a = acctGet();
     if (a && a.token) return `<div class="contact-line acct-line"><p class="cnote acct-ok">${en ? 'Signed in: your progress is saved automatically.' : '已登入：填寫進度會自動儲存。'}</p></div>`;
@@ -1691,6 +1721,7 @@ window.EKO_I18N = (function () {
   }
   function acctSave() {
     const a = acctGet(); if (!a || !a.token) return;
+    const P = (S.intake && S.intake.profile) || {}; if (!P.name && !P.taxId && !Object.keys((S.intake && S.intake.answers) || {}).length) return;   // 12/24 空白的進度不存，免得蓋掉已存的答案
     clearTimeout(ACCT_T);
     ACCT_T = setTimeout(() => {
       const body = JSON.stringify({ token: a.token, data: { intake: S.intake, view: S.resumeView || null, done: !!(S.versions && S.versions.length), lang: S.lang } });
@@ -3495,6 +3526,7 @@ window.EKO_I18N = (function () {
       <div class="ptools" style="margin-bottom:14px"><button class="btn small ghost" data-go="hub">回到評估項目</button><button class="btn small ghost" data-go="assess" data-sec="0">修改問卷答案</button><button class="btn small ghost" id="new">評估另一家公司</button></div>
       ${body}
       ${gapBox()}
+      ${shareBox()}
       
       <p class="note" style="margin-top:22px">益珂環能 EKO・商業模式三構面配比依博士論文研究架構延伸；三構面配比是暫行計算方式${x.pub ? '，不是同業百分位。同業比較只列名次與中位數，不列其他公司' : ''}。</p></main>`;
   }
@@ -4766,7 +4798,8 @@ window.EKO_I18N = (function () {
         S.versions.push({ at, assessment: j.assessment, report: j.report, ledger: j.ledger, bridgeNow: j.bridgeNow, bridgeFull: j.bridgeFull, diff: j.diff || null, intake: JSON.parse(JSON.stringify(S.intake)) }); // 11/23：記下產生報告時的答案，報告上方「沒填的欄位」用
         if (S.versions.length > 8) S.versions.shift();
         S.showMissing = false;
-        S.page = 'r1';   // 11/26：新報告一律從「診斷總覽」開始（最上面是「跟上一版比」）
+        S.page = S.unlockPage || 'r1'; S.unlockPage = null;   // 12/24 分段評估：解鎖哪頁就開哪頁（正式 v3 沒有 unlockPage＝照舊從「診斷總覽」開始）
+        if (typeof acctDone === 'function') acctDone();   // 12/24 測試完成：這個帳號第一次產生報告（只有測試版有）
         go('report', { page: 'p1' });
       })
       .catch((err) => {
@@ -4789,6 +4822,7 @@ window.EKO_I18N = (function () {
   }
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.share) return doShare(t.dataset.share);   // 12/24 分享給朋友
     // 12/04 Maggie：按左上角 Business Model Intelligence ＝重新整理頁面，Email、勾選、填答都清空（init 會清掉上次草稿；語言照留）
     if (t.id === 'go-home') { save(); window.EKO_LOG.leave(); location.replace(location.pathname + location.search); return; }
     if (t.id === 'acct-eye') {   // 12/23 Maggie：密碼欄加眼睛，可以切換看得到／看不到
@@ -4883,7 +4917,7 @@ window.EKO_I18N = (function () {
   function langQS() { const cur = S.lang === 'en' ? 'en' : 'zh'; return cur === browserLang() && cur === 'zh' ? [] : ['lang=' + cur]; }
   function init() {
     const qLang = (/[?&]lang=(en|zh)\b/.exec(location.search) || [])[1];   // 12/04 英文版連結 v3_dashboard.html?lang=en
-    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
+    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); acctSet(null);   /* 12/24 重新整理＝登出：不然清空後的空白進度會自動存回去，蓋掉已存的答案；要接續就再登入一次 */ S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
     const fl = document.querySelector('link[data-fonts]'); if (fl) fl.media = 'all';
     const h = (location.hash || '').slice(1);
     S.view = (JOURNEY.some((j) => j[0] === h) || FORM_STEPS.includes(h)) ? h : 'welcome'; // 從連結進入一律先看到封面；草稿以「繼續評估」接續

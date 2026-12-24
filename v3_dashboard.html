@@ -1284,6 +1284,7 @@ window.EKO_LOG = (function () {
     if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') { window.__EKO_LOG_LOCAL = d; return; }
     var body = JSON.stringify(d);
     try { if (navigator.sendBeacon) navigator.sendBeacon((window.EKO_API || 'https://eko-rules.maggie-28f.workers.dev') + '/v1/log', new Blob([body], { type: 'text/plain' })); } catch (_) {}   // 12/23 同一筆也存一份到 Cloudflare（Google 照舊送）
+    if (/\/test\//.test(location.pathname)) return;   // 12/24 測試環境（test 資料夾）：只存測試資料庫，不送 Google 填寫紀錄
     try { if (navigator.sendBeacon && navigator.sendBeacon(URL, new Blob([body], { type: 'text/plain' }))) return; } catch (_) {}
     try { fetch(URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: body }); } catch (_) {}
   }
@@ -1522,7 +1523,7 @@ window.EKO_I18N = (function () {
   const JOURNEY = [['welcome', '歡迎'], ['profile', '公司資料'], ['assess', '問卷'], ['dash', '商模診斷報告']]; // 11/19 Maggie：37 題與延伸評估已整合，右上角只留一個「問卷」 // v3：延伸評估接在 37 題後 // 11/05 切開：四頁儀表板／Howard 延伸評估
   const FORM_STEPS = ['profile', 'assess', 'goals', 'sustain', 'needs', 'cra'];
 
-  const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); } catch (_) { /* 略過 */ } return "https://eko-rules.maggie-28f.workers.dev"; })();   // 11/27：EKO 規則服務
+  const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); if (/\/test\//.test(location.pathname)) return "https://eko-rules-test.maggie-28f.workers.dev"; } catch (_) { /* 略過 */ } return "https://eko-rules.maggie-28f.workers.dev"; })();   // 12/24：放在 test 資料夾的測試頁用測試服務   // 11/27：EKO 規則服務
   try { window.EKO_API = EKO_API; } catch (_) { /* 略過 */ }   // 12/02：填寫紀錄查 IP 與地區用
   let S = load() || fresh();
   S.showMissing = false; // 只有按「下一步」才顯示未填提醒
@@ -1656,6 +1657,10 @@ window.EKO_I18N = (function () {
   // 12/23 Howard／Maggie：Email＋密碼、回來不用重填。密碼只放在這個變數與輸入框，不放進 S（S 會隨填寫紀錄送出），送到 EKO 服務後只存加鹽雜湊
   var ACCT_PW = '', ACCT_MSG = '', ACCT_BUSY = false, ACCT_T = null, ACCT_SHOW = false;
   const ACCT_KEY = 'eko_acct';
+  // 12/24 經銷商推薦碼：網址帶 ?ref=代碼 進來就記在這台瀏覽器 30 天（跟佩君的付款頁 account.html 用同一個 eko-ref），建帳號時一起送出。畫面不變
+  const REF_KEY = 'eko-ref', REF_DAYS = 30, REF_RE = /^[A-Z0-9][A-Z0-9_-]{2,19}$/;
+  try { const r0 = (new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase(); if (REF_RE.test(r0)) localStorage.setItem(REF_KEY, JSON.stringify({ code: r0, at: Date.now() })); } catch (_) { /* 無法儲存就不記 */ }
+  const refGet = () => { try { const r = JSON.parse(localStorage.getItem(REF_KEY)); return r && REF_RE.test(r.code) && Date.now() - r.at < REF_DAYS * 864e5 ? r.code : null; } catch (_) { return null; } };
   const acctApi = () => (window.EKO_API || 'https://eko-rules.maggie-28f.workers.dev');
   const acctGet = () => { try { return JSON.parse(sessionStorage.getItem(ACCT_KEY)); } catch (_) { return null; } };
   const acctSet = (v) => { try { v ? sessionStorage.setItem(ACCT_KEY, JSON.stringify(v)) : sessionStorage.removeItem(ACCT_KEY); } catch (_) { /* 無法儲存時不記住登入 */ } };
@@ -1669,6 +1674,7 @@ window.EKO_I18N = (function () {
   }
   function acctSave() {
     const a = acctGet(); if (!a || !a.token) return;
+    const P = (S.intake && S.intake.profile) || {}; if (!P.name && !P.taxId && !Object.keys((S.intake && S.intake.answers) || {}).length) return;   // 12/24 空白的進度不存，免得蓋掉已存的答案
     clearTimeout(ACCT_T);
     ACCT_T = setTimeout(() => {
       const body = JSON.stringify({ token: a.token, data: { intake: S.intake, view: S.resumeView || null, done: !!(S.versions && S.versions.length), lang: S.lang } });
@@ -1681,7 +1687,7 @@ window.EKO_I18N = (function () {
     if (ACCT_PW.length < 8) { ACCT_MSG = en ? 'The password needs at least 8 characters. Leave it blank if you do not want one.' : '密碼至少要 8 碼；不想設密碼就留空白。'; return render(); }
     ACCT_BUSY = true; const btn = $('#start'); if (btn) { btn.disabled = true; btn.textContent = en ? 'Checking…' : '確認中…'; }
     let r = null, st = 0;
-    try { const res = await fetch(acctApi() + '/v1/account/enter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: S.intake.contact.email, password: ACCT_PW }) }); st = res.status; r = await res.json(); } catch (_) { r = null; }
+    try { const res = await fetch(acctApi() + '/v1/account/enter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: S.intake.contact.email, password: ACCT_PW, ref: refGet() }) }); st = res.status; r = await res.json(); } catch (_) { r = null; }
     ACCT_BUSY = false;
     if (r && (r.status === 'new' || r.status === 'ok')) {
       ACCT_PW = ''; ACCT_MSG = ''; acctSet({ token: r.token, email: S.intake.contact.email });
@@ -4622,7 +4628,8 @@ window.EKO_I18N = (function () {
         S.versions.push({ at, assessment: j.assessment, report: j.report, ledger: j.ledger, bridgeNow: j.bridgeNow, bridgeFull: j.bridgeFull, diff: j.diff || null, intake: JSON.parse(JSON.stringify(S.intake)) }); // 11/23：記下產生報告時的答案，報告上方「沒填的欄位」用
         if (S.versions.length > 8) S.versions.shift();
         S.showMissing = false;
-        S.page = 'r1';   // 11/26：新報告一律從「診斷總覽」開始（最上面是「跟上一版比」）
+        S.page = S.unlockPage || 'r1'; S.unlockPage = null;   // 12/24 分段評估：解鎖哪頁就開哪頁（正式 v3 沒有 unlockPage＝照舊從「診斷總覽」開始）
+        if (typeof acctDone === 'function') acctDone();   // 12/24 測試完成：這個帳號第一次產生報告（只有測試版有）
         go('report', { page: 'p1' });
       })
       .catch((err) => {
@@ -4665,7 +4672,7 @@ window.EKO_I18N = (function () {
     if (t.dataset.sample && window.SAMPLES && window.SAMPLES[t.dataset.sample]) { startCase('sample-' + t.dataset.sample, window.SAMPLES[t.dataset.sample]); return go('profile'); }
     switch (t.id) {
       case 'about-btn': try { window.EKO_LOG.tap('播放示範影片', S); } catch (_) {} return openDemo(); // 11/19 Maggie：「認識 EKO AI」改成示範影片；12/09 加點擊追蹤
-      case 'lang': S.lang = S.lang === 'en' ? 'zh' : 'en'; save(); try { window.EKO_LOG.tap('切換語言→' + (S.lang === 'en' ? '英文' : '中文'), S); } catch (_) {} try { history.replaceState(null, '', location.pathname + ((S.lang === 'en' ? ['lang=en'] : []).concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); } catch (_) {} return render();
+      case 'lang': S.lang = S.lang === 'en' ? 'zh' : 'en'; save(); try { window.EKO_LOG.tap('切換語言→' + (S.lang === 'en' ? '英文' : '中文'), S); } catch (_) {} try { history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); } catch (_) {} return render();
       case 'signup': return go('profile');
       case 'login': if (latest()) return go('report'); { const n = $('#account-note'); if (n) n.hidden = false; } return;
       case 'load-sample': { startCase('sample-E1', window.SAMPLE); return go('profile'); } // 範例企業每次從原始虛構資料開始
@@ -4732,9 +4739,12 @@ window.EKO_I18N = (function () {
     }
   }
 
+  // 12/24 依訪客瀏覽器語言自動顯示：中文（zh 開頭）→ 中文，其他 → 英文；網址 ?lang= 或手動切換優先
+  function browserLang() { try { const l = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); return /^zh/.test(l) ? 'zh' : 'en'; } catch (_) { return 'zh'; } }
+  function langQS() { const cur = S.lang === 'en' ? 'en' : 'zh'; return cur === browserLang() && cur === 'zh' ? [] : ['lang=' + cur]; }
   function init() {
     const qLang = (/[?&]lang=(en|zh)\b/.exec(location.search) || [])[1];   // 12/04 英文版連結 v3_dashboard.html?lang=en
-    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); if (qLang) S.lang = qLang; save(); history.replaceState(null, '', location.pathname + ((S.lang === 'en' ? ['lang=en'] : []).concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
+    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); acctSet(null);   /* 12/24 重新整理＝登出：不然清空後的空白進度會自動存回去，蓋掉已存的答案；要接續就再登入一次 */ S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
     const fl = document.querySelector('link[data-fonts]'); if (fl) fl.media = 'all';
     const h = (location.hash || '').slice(1);
     S.view = (JOURNEY.some((j) => j[0] === h) || FORM_STEPS.includes(h)) ? h : 'welcome'; // 從連結進入一律先看到封面；草稿以「繼續評估」接續
