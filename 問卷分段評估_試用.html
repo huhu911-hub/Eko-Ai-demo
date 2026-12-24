@@ -13,6 +13,8 @@
   .orgopts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.orgo{background:transparent;border:1px solid var(--line,#2c3b37);border-radius:8px;color:inherit;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.3}
   .orgo span{display:block;font-size:16px;font-weight:700}.orgo.on{border-color:var(--accent,#7fd1c7);background:rgba(127,209,199,.14);color:var(--accent,#7fd1c7)}
   .f3part{margin-top:14px}
+  .linkbtn{background:none;border:0;padding:0;color:var(--accent,#7fd1c7);text-decoration:underline;cursor:pointer;font:inherit}
+  .fpbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#2c3b37);border-radius:8px}.fpbox input{display:block;width:100%;max-width:320px}
   .paynote{margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--line,#3a4a45);border-radius:8px;color:var(--mid,#e8c46a);font-size:14px}
   .sharebox{border:1px solid rgba(127,209,199,.35);border-radius:12px;padding:16px 18px;margin:22px 0 6px}.shh{font-size:17px;margin:0 0 10px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.shmsg{color:#7fd1c7}
 .sppub{border:1px solid rgba(127,209,199,.35);border-radius:10px;padding:12px 14px;margin:14px 0}.sph{font-weight:700;font-size:15px;margin-bottom:6px}.sph span{font-size:11px;font-weight:400;margin-left:8px;border:1px solid #5d6f6c;color:#9aaba8;border-radius:999px;padding:0 8px}.sphint{font-size:12px;margin:0 0 6px}.sprow{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.sprow b{min-width:90px}.spgap{color:#e8c46a;font-size:12px}.spks2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.spk{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;min-width:150px}.spkl{font-size:12px;opacity:.75}.spkv{font-size:20px;font-weight:700;color:#7fd1c7}.spks{font-size:11px;opacity:.6}.hubc.done{border:2px solid #7fd1c7;padding:13px;background:rgba(127,209,199,.10);box-shadow:0 0 0 3px rgba(127,209,199,.12)}.hubc.done .hubq{opacity:1;background:#7fd1c7;color:#062220;font-weight:700;padding:2px 10px;border-radius:999px;font-size:13px} .hubc.soon{opacity:.5;border-style:dashed}
@@ -1642,7 +1644,8 @@ window.EKO_I18N = (function () {
       : v === 'dash' ? viewDash() : viewReport();
     if (S.gapMark && S.gapMark !== v) S.gapMark = null;
     $('#app').innerHTML = html;
-    { const pe = document.getElementById('acct-pw'); if (pe && ACCT_PW) pe.value = ACCT_PW; }   // 12/23 重畫時保留剛打的密碼（不寫進 HTML）
+    { const pe = document.getElementById('acct-pw'); if (pe && ACCT_PW) pe.value = ACCT_PW; }
+    { const c = document.getElementById('fp-code'), p = document.getElementById('fp-pw'); if (c && FP.code) c.value = FP.code; if (p && FP.pw) p.value = FP.pw; }   // 12/24 忘記密碼：重畫時保留   // 12/23 重畫時保留剛打的密碼（不寫進 HTML）
     try { markGaps(); } catch (_) { /* 不影響內容 */ }
     try { document.documentElement.style.setProperty('--topbar-h', document.querySelector('.topbar').offsetHeight + 'px'); } catch (_) { /* 不影響內容 */ }
   }
@@ -1736,7 +1739,43 @@ window.EKO_I18N = (function () {
     return `<div class="contact-line acct-line"><label for="acct-pw">${en ? 'Password (optional, at least 8 characters)' : '密碼（選填，至少 8 碼）'}</label>
       <div class="pw-wrap"><input type="${ACCT_SHOW ? 'text' : 'password'}" id="acct-pw" autocomplete="current-password" autocapitalize="off" spellcheck="false" minlength="8" maxlength="200" placeholder="${en ? 'Set a password to continue later' : '設定密碼，下次可以接著填'}">
         <button type="button" id="acct-eye" class="pw-eye" aria-pressed="${ACCT_SHOW}" aria-label="${ACCT_SHOW ? (en ? 'Hide password' : '隱藏密碼') : (en ? 'Show password' : '顯示密碼')}" title="${ACCT_SHOW ? (en ? 'Hide password' : '隱藏密碼') : (en ? 'Show password' : '顯示密碼')}">${ACCT_SHOW ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button></div>
-      <p class="cnote">${en ? 'With a password, you can come back later or use another computer: enter the same email and password to continue where you left off.' : '設了密碼，下次回來或換電腦，輸入同一組 Email＋密碼，就能接著上次的進度，不用重填。'}</p>${ACCT_MSG ? `<p class="need">${esc(ACCT_MSG)}</p>` : ''}</div>`;
+      <p class="cnote">${en ? 'With a password, you can come back later or use another computer: enter the same email and password to continue where you left off.' : '設了密碼，下次回來或換電腦，輸入同一組 Email＋密碼，就能接著上次的進度，不用重填。'}</p>${ACCT_MSG ? `<p class="need">${esc(ACCT_MSG)}</p>` : ''}${fpBox()}</div>`;
+  }
+  // 12/24 忘記密碼：寄 6 位數驗證碼到上面填的 Email → 輸入驗證碼＋新密碼 → 直接登入接續進度
+  var FP = { step: 0, msg: '', ok: '', code: '', pw: '' };
+  function fpBox() {
+    const en = S.lang === 'en';
+    if (!FP.step) return `<p class="cnote"><button type="button" class="linkbtn" id="fp-open">${en ? 'Forgot password?' : '忘記密碼？'}</button></p>`;
+    const msg = (FP.msg ? `<p class="need">${esc(FP.msg)}</p>` : '') + (FP.ok ? `<p class="cnote acct-ok">${esc(FP.ok)}</p>` : '');
+    if (FP.step === 1) return `<div class="fpbox"><p class="cnote">${en ? 'We will send a 6-digit code to the email above.' : '我們會寄一組 6 位數驗證碼到上面填的 Email。'}</p>
+      <div class="navrow" style="justify-content:flex-start;margin:6px 0"><button type="button" class="btn small primary" id="fp-send">${en ? 'Send code' : '寄驗證碼'}</button><button type="button" class="btn small ghost" id="fp-cancel">${en ? 'Cancel' : '取消'}</button></div>${msg}</div>`;
+    return `<div class="fpbox"><p class="cnote">${en ? 'Enter the code from the email and a new password (at least 8 characters).' : '請輸入信裡的驗證碼，再設定新密碼（至少 8 碼）。'}</p>
+      <input id="fp-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="${en ? '6-digit code' : '6 位數驗證碼'}" style="margin:4px 0">
+      <input id="fp-pw" type="password" maxlength="200" autocomplete="new-password" placeholder="${en ? 'New password' : '新密碼'}" style="margin:4px 0">
+      <div class="navrow" style="justify-content:flex-start;margin:6px 0"><button type="button" class="btn small primary" id="fp-reset">${en ? 'Reset and sign in' : '重設密碼並登入'}</button><button type="button" class="btn small ghost" id="fp-send">${en ? 'Send again' : '重新寄送'}</button><button type="button" class="btn small ghost" id="fp-cancel">${en ? 'Cancel' : '取消'}</button></div>${msg}</div>`;
+  }
+  async function fpAct(id) {
+    const en = S.lang === 'en', email = (S.intake.contact && S.intake.contact.email || '').trim();
+    const keep = () => { const c = $('#fp-code'), p = $('#fp-pw'); if (c) FP.code = c.value.trim(); if (p) FP.pw = p.value; };
+    keep(); FP.msg = ''; FP.ok = '';
+    if (id === 'fp-open') { FP.step = 1; return render(); }
+    if (id === 'fp-cancel') { FP = { step: 0, msg: '', ok: '', code: '', pw: '' }; return render(); }
+    if (!hasEmail()) { FP.msg = en ? 'Please fill in your email above first.' : '請先在上面填 Email。'; return render(); }
+    if (id === 'fp-send') {
+      let st = 0, r = null; try { const res = await fetch(acctApi() + '/v1/account/forgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, lang: S.lang }) }); st = res.status; r = await res.json(); } catch (_) {}
+      if (r && r.status === 'sent') { FP.step = 2; FP.ok = en ? `If this email has an account, a code has been sent to ${email}. Please check your inbox (and spam folder).` : `如果這個 Email 有註冊過，驗證碼已寄到 ${email}，請到信箱收信（也看一下垃圾郵件）。`; }
+      else FP.msg = r && r.status === 'wait' ? (en ? 'Please wait a minute before sending again.' : '請等 1 分鐘再重新寄送。') : r && r.status === 'too_many' ? (en ? 'Too many requests today. Please try tomorrow.' : '今天寄太多次了，請明天再試。') : (en ? 'The email could not be sent right now. Please try again later.' : '驗證信暫時寄不出去，請稍後再試。');
+      try { window.EKO_LOG.tap('會員：忘記密碼寄驗證碼', S); } catch (_) {}
+      return render();
+    }
+    if (id === 'fp-reset') {
+      if (!/^\d{6}$/.test(FP.code)) { FP.msg = en ? 'Please enter the 6-digit code.' : '請輸入 6 位數驗證碼。'; return render(); }
+      if (FP.pw.length < 8) { FP.msg = en ? 'The new password needs at least 8 characters.' : '新密碼至少要 8 碼。'; return render(); }
+      let r = null; try { const res = await fetch(acctApi() + '/v1/account/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, code: FP.code, password: FP.pw }) }); r = await res.json(); } catch (_) {}
+      if (r && r.status === 'ok') { ACCT_PW = FP.pw; FP = { step: 0, msg: '', ok: '', code: '', pw: '' }; try { window.EKO_LOG.tap('會員：重設密碼成功', S); } catch (_) {} return acctEnter(($('#start') && $('#start').dataset.go) || 'profile'); }
+      FP.msg = r && r.status === 'wrong_code' ? (en ? `The code is not correct (${r.left} tries left).` : `驗證碼不對（還可以試 ${r.left} 次）。`) : r && r.status === 'expired' ? (en ? 'The code has expired. Please send a new one.' : '驗證碼已過期或試太多次，請重新寄送。') : (en ? 'Could not reset the password. Please try again.' : '密碼沒有重設成功，請再試一次。');
+      return render();
+    }
   }
   function acctSave() {
     const a = acctGet(); if (!a || !a.token) return;
@@ -4942,6 +4981,7 @@ window.EKO_I18N = (function () {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.share) return doShare(t.dataset.share);   // 12/24 分享給朋友
+    if (/^fp-/.test(t.id)) return fpAct(t.id);   // 12/24 忘記密碼
     if (t.dataset.lock) return showPay(t.dataset.lock);   // 12/24 付費鎖
     if (t.dataset.go === 'assess' && t.dataset.sec != null && secLocked(Number(t.dataset.sec))) return showPay(`第 ${Number(t.dataset.sec) + 1} 段：${I.SECTIONS[Number(t.dataset.sec)].title}`);
     if (['sustain', 'orgq', 'orgres'].includes(t.dataset.go) && extLocked()) return showPay('延伸評估');
