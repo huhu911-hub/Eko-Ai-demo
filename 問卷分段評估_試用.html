@@ -1640,7 +1640,7 @@ window.EKO_I18N = (function () {
     if (['report', 'diagnosis', 'advice', 'midresult'].includes(S.view)) S.view = 'dash'; // v3
     renderJourney();
     const v = S.view;
-    const html = v === 'orgq' ? viewOrg() : v === 'orgres' ? viewOrgRes() : v === 'free3' ? viewFree3() : v === 'hub' ? viewHub() : v === 'secdone' ? viewSecDone() : v === 'welcome' ? viewWelcome() : v === 'answers' ? viewAnswers() : v === 'midresult' ? viewMid() : v === 'profile' ? viewProfile() : v === 'assess' ? viewAssess() : v === 'goals' ? viewGoals() : v === 'sustain' ? viewSustain() : v === 'needs' ? viewNeeds() : v === 'cra' ? viewCRA()
+    const html = v === 'reset' ? viewReset() : v === 'orgq' ? viewOrg() : v === 'orgres' ? viewOrgRes() : v === 'free3' ? viewFree3() : v === 'hub' ? viewHub() : v === 'secdone' ? viewSecDone() : v === 'welcome' ? viewWelcome() : v === 'answers' ? viewAnswers() : v === 'midresult' ? viewMid() : v === 'profile' ? viewProfile() : v === 'assess' ? viewAssess() : v === 'goals' ? viewGoals() : v === 'sustain' ? viewSustain() : v === 'needs' ? viewNeeds() : v === 'cra' ? viewCRA()
       : v === 'dash' ? viewDash() : viewReport();
     if (S.gapMark && S.gapMark !== v) S.gapMark = null;
     $('#app').innerHTML = html;
@@ -1754,15 +1754,30 @@ window.EKO_I18N = (function () {
       <input id="fp-pw" type="password" maxlength="200" autocomplete="new-password" placeholder="${en ? 'New password' : '新密碼'}" style="margin:4px 0">
       <div class="navrow" style="justify-content:flex-start;margin:6px 0"><button type="button" class="btn small primary" id="fp-reset">${en ? 'Reset and sign in' : '重設密碼並登入'}</button><button type="button" class="btn small ghost" id="fp-send">${en ? 'Send again' : '重新寄送'}</button><button type="button" class="btn small ghost" id="fp-cancel">${en ? 'Cancel' : '取消'}</button></div>${msg}</div>`;
   }
+  // 12/24 Maggie：點信裡的連結回到 EKO AI，要有一頁專門「設定新密碼」
+  function viewReset() {
+    const en = S.lang === 'en', em = (S.intake.contact && S.intake.contact.email) || '';
+    const msg = (FP.msg ? `<p class="need">${esc(FP.msg)}</p>` : '') + (FP.ok ? `<p class="cnote acct-ok">${esc(FP.ok)}</p>` : '');
+    return `<section class="card" style="max-width:520px;margin:48px auto"><div class="eyebrow">EKO AI</div>
+      <h2 class="page" style="margin:6px 0 4px">${en ? 'Set a new password' : '設定新密碼'}</h2>
+      <p class="muted" style="margin:0 0 14px">${en ? 'Account' : '帳號'}：${esc(em)}</p>
+      <input id="fp-code" type="hidden" value="${esc(FP.code)}">
+      <div class="qtitle" style="font-size:15px">${en ? 'New password (at least 8 characters)' : '新密碼（至少 8 碼）'}</div>
+      <input id="fp-pw" type="password" maxlength="200" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:14px 16px;font-size:16px;border-radius:10px;border:1px solid #cfd8d6;background:#fff;color:#111;margin:6px 0 14px">
+      <div class="qtitle" style="font-size:15px">${en ? 'Enter it again' : '再輸入一次新密碼'}</div>
+      <input id="fp-pw2" type="password" maxlength="200" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:14px 16px;font-size:16px;border-radius:10px;border:1px solid #cfd8d6;background:#fff;color:#111;margin:6px 0 14px">
+      <div class="navrow" style="justify-content:flex-start;margin:6px 0"><button type="button" class="btn primary" id="fp-reset">${en ? 'Save and sign in' : '儲存新密碼並登入'}</button><button type="button" class="btn ghost" id="fp-cancel">${en ? 'Back to home' : '回首頁'}</button></div>${msg}
+      <p class="cnote muted">${en ? 'Your saved progress stays as it is.' : '原本存好的進度都會保留。'}</p></section>`;
+  }
   async function fpAct(id) {
     const en = S.lang === 'en', email = (S.intake.contact && S.intake.contact.email || '').trim();
     const keep = () => { const c = $('#fp-code'), p = $('#fp-pw'); if (c) FP.code = c.value.trim(); if (p) FP.pw = p.value; };
     keep(); FP.msg = ''; FP.ok = '';
     if (id === 'fp-open') { FP.step = 1; return render(); }
-    if (id === 'fp-cancel') { FP = { step: 0, msg: '', ok: '', code: '', pw: '' }; return render(); }
+    if (id === 'fp-cancel') { FP = { step: 0, msg: '', ok: '', code: '', pw: '' }; if (S.view === 'reset') S.view = 'welcome'; return render(); }
     if (!hasEmail()) { FP.msg = en ? 'Please fill in your email above first.' : '請先在上面填 Email。'; return render(); }
     if (id === 'fp-send') {
-      let st = 0, r = null; try { const res = await fetch(acctApi() + '/v1/account/forgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, lang: S.lang }) }); st = res.status; r = await res.json(); } catch (_) {}
+      let st = 0, r = null; try { const res = await fetch(acctApi() + '/v1/account/forgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, lang: S.lang, page: location.origin + location.pathname + location.search }) }); st = res.status; r = await res.json(); } catch (_) {}
       if (r && r.status === 'sent') { FP.step = 2; FP.ok = en ? `If this email has an account, a code has been sent to ${email}. Please check your inbox (and spam folder).` : `如果這個 Email 有註冊過，驗證碼已寄到 ${email}，請到信箱收信（也看一下垃圾郵件）。`; }
       else FP.msg = r && r.status === 'wait' ? (en ? 'Please wait a minute before sending again.' : '請等 1 分鐘再重新寄送。') : r && r.status === 'too_many' ? (en ? 'Too many requests today. Please try tomorrow.' : '今天寄太多次了，請明天再試。') : (en ? 'The email could not be sent right now. Please try again later.' : '驗證信暫時寄不出去，請稍後再試。');
       try { window.EKO_LOG.tap('會員：忘記密碼寄驗證碼', S); } catch (_) {}
@@ -1771,9 +1786,10 @@ window.EKO_I18N = (function () {
     if (id === 'fp-reset') {
       if (!/^\d{6}$/.test(FP.code)) { FP.msg = en ? 'Please enter the 6-digit code.' : '請輸入 6 位數驗證碼。'; return render(); }
       if (FP.pw.length < 8) { FP.msg = en ? 'The new password needs at least 8 characters.' : '新密碼至少要 8 碼。'; return render(); }
+      const p2 = $('#fp-pw2'); if (p2 && p2.value !== FP.pw) { FP.msg = en ? 'The two passwords do not match.' : '兩次輸入的新密碼不一樣，請再輸入一次。'; return render(); }
       let r = null; try { const res = await fetch(acctApi() + '/v1/account/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, code: FP.code, password: FP.pw }) }); r = await res.json(); } catch (_) {}
-      if (r && r.status === 'ok') { ACCT_PW = FP.pw; FP = { step: 0, msg: '', ok: '', code: '', pw: '' }; try { window.EKO_LOG.tap('會員：重設密碼成功', S); } catch (_) {} return acctEnter(($('#start') && $('#start').dataset.go) || 'profile'); }
-      FP.msg = r && r.status === 'wrong_code' ? (en ? `The code is not correct (${r.left} tries left).` : `驗證碼不對（還可以試 ${r.left} 次）。`) : r && r.status === 'expired' ? (en ? 'The code has expired. Please send a new one.' : '驗證碼已過期或試太多次，請重新寄送。') : (en ? 'Could not reset the password. Please try again.' : '密碼沒有重設成功，請再試一次。');
+      if (r && r.status === 'ok') { ACCT_PW = FP.pw; if (S.view === 'reset') S.intake.consent = Object.assign({}, S.intake.consent, { agreed: true, at: new Date().toISOString() });   /* 註冊時已同意過 */ FP = { step: 0, msg: '', ok: '', code: '', pw: '' }; try { window.EKO_LOG.tap('會員：重設密碼成功', S); } catch (_) {} return acctEnter(($('#start') && $('#start').dataset.go) || 'profile'); }
+      FP.msg = r && r.status === 'wrong_code' ? (en ? `The code is not correct (${r.left} tries left).` : `驗證碼不對（還可以試 ${r.left} 次）。`) : r && r.status === 'expired' ? (S.view === 'reset' ? (en ? 'This link has expired. Go back to home and press "Forgot password?" again.' : '這個連結已經過期（15 分鐘內有效），請回首頁再按一次「忘記密碼？」。') : en ? 'The code has expired. Please send a new one.' : '驗證碼已過期或試太多次，請重新寄送。') : (en ? 'Could not reset the password. Please try again.' : '密碼沒有重設成功，請再試一次。');
       return render();
     }
   }
@@ -5095,8 +5111,10 @@ window.EKO_I18N = (function () {
     const qLang = (/[?&]lang=(en|zh)\b/.exec(location.search) || [])[1];   // 12/04 英文版連結 v3_dashboard.html?lang=en
     if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); acctSet(null);   /* 12/24 重新整理＝登出：不然清空後的空白進度會自動存回去，蓋掉已存的答案；要接續就再登入一次 */ S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
     const fl = document.querySelector('link[data-fonts]'); if (fl) fl.media = 'all';
-    const h = (location.hash || '').slice(1);
-    S.view = (JOURNEY.some((j) => j[0] === h) || FORM_STEPS.includes(h)) ? h : 'welcome'; // 從連結進入一律先看到封面；草稿以「繼續評估」接續
+    let h = (location.hash || '').slice(1);
+    const rs = /^reset=([A-Za-z0-9+/]+)\.(\d{6})$/.exec(h);   // 12/24 從重設密碼信的連結進來：Email、驗證碼自動帶好，只要設新密碼
+    if (rs) { try { const em = atob(rs[1]); S.intake.contact = Object.assign({}, S.intake.contact, { email: em }); FP = { step: 2, msg: '', ok: '', code: rs[2], pw: '' }; h = 'reset'; } catch (_) { h = ''; } history.replaceState(null, '', location.pathname + location.search); }
+    S.view = h === 'reset' && FP.step === 2 ? 'reset' : (JOURNEY.some((j) => j[0] === h) || FORM_STEPS.includes(h)) ? h : 'welcome'; // 從連結進入一律先看到封面；草稿以「繼續評估」接續
     document.addEventListener('change', onChange);
     document.addEventListener('input', (e) => { if (e.target.matches('input[type=text], textarea, input[type=number]')) onChange(e); });
     document.addEventListener('compositionend', (e) => { if (e.target.dataset && (e.target.dataset.bind === 'profile.taxId' || e.target.dataset.bind === 'profile.name')) onChange({ target: e.target, isComposing: false }); });   // 11/26 中文輸入法打完字才查公司名稱
