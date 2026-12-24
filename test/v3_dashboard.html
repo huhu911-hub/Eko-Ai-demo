@@ -1541,7 +1541,7 @@ window.EKO_I18N = (function () {
   const JOURNEY = [['welcome', '歡迎'], ['profile', '公司資料'], ['assess', '問卷'], ['dash', '商模診斷報告']]; // 11/19 Maggie：37 題與延伸評估已整合，右上角只留一個「問卷」 // v3：延伸評估接在 37 題後 // 11/05 切開：四頁儀表板／Howard 延伸評估
   const FORM_STEPS = ['profile', 'hub', 'secdone', 'assess', 'goals', 'sustain', 'needs', 'cra'];
 
-  const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); if (/\/test\//.test(location.pathname)) return "https://eko-rules-test.maggie-28f.workers.dev"; } catch (_) { /* 略過 */ } return "https://eko-rules.maggie-28f.workers.dev"; })();   // 12/24：放在 test 資料夾的測試頁用測試服務   // 11/27：EKO 規則服務
+  const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); if (/\/test\/|問卷分段評估_試用/.test(decodeURIComponent(location.pathname))) return "https://eko-rules-test.maggie-28f.workers.dev";   /* 12/24 整合頁內部測試期間也接測試環境 */ } catch (_) { /* 略過 */ } return "https://eko-rules.maggie-28f.workers.dev"; })();   // 12/24：放在 test 資料夾的測試頁用測試服務   // 11/27：EKO 規則服務
   try { window.EKO_API = EKO_API; } catch (_) { /* 略過 */ }   // 12/02：填寫紀錄查 IP 與地區用
   let S = load() || fresh();
   S.showMissing = false; // 只有按「下一步」才顯示未填提醒
