@@ -3,7 +3,18 @@
 .hubh{font-size:20px;margin:30px 0 4px} .hubh small{color:var(--accent,#7fd1c7);font-size:13px;font-weight:500;margin-left:6px} .hubhint{margin:0 0 12px;font-size:14px}
 .hubg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .hubc{border:1px solid rgba(127,209,199,.22);border-radius:14px;padding:14px;display:flex;flex-direction:column;background:rgba(255,255,255,.02)}
-.sharebox{border:1px solid rgba(127,209,199,.35);border-radius:12px;padding:16px 18px;margin:22px 0 6px}.shh{font-size:17px;margin:0 0 10px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.shmsg{color:#7fd1c7}
+.hubreq.pay{border-color:var(--mid,#e8c46a)!important;color:var(--mid,#e8c46a)!important}
+  #pay-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+  .paybox{position:relative;max-width:440px;width:100%;background:var(--panel,#111a18);border:1px solid var(--line,#2c3b37);border-radius:14px;padding:26px 22px;text-align:center}
+  .payx{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted,#9aa);font-size:24px;cursor:pointer}
+  .payplans{display:flex;gap:10px;justify-content:center}.payplan{flex:1;border:1px solid var(--line,#2c3b37);border-radius:10px;padding:10px}.payplan b{display:block;font-size:13px;color:var(--muted,#9aa)}.payplan span{font-size:20px;font-weight:700;color:var(--accent,#7fd1c7)}
+  .orgg{margin:22px 0 6px;font-size:17px}.orgg small{display:block;font-weight:400;color:var(--muted,#9aa);font-size:13px;margin-top:2px}
+  .orgq{padding:14px 16px;margin:8px 0}.orgq.miss{border-color:var(--bad,#e8907a)}.orgt{margin-bottom:10px;line-height:1.6}
+  .orgopts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.orgo{background:transparent;border:1px solid var(--line,#2c3b37);border-radius:8px;color:inherit;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.3}
+  .orgo span{display:block;font-size:16px;font-weight:700}.orgo.on{border-color:var(--accent,#7fd1c7);background:rgba(127,209,199,.14);color:var(--accent,#7fd1c7)}
+  .f3part{margin-top:14px}
+  .paynote{margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--line,#3a4a45);border-radius:8px;color:var(--mid,#e8c46a);font-size:14px}
+  .sharebox{border:1px solid rgba(127,209,199,.35);border-radius:12px;padding:16px 18px;margin:22px 0 6px}.shh{font-size:17px;margin:0 0 10px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.shmsg{color:#7fd1c7}
 .sppub{border:1px solid rgba(127,209,199,.35);border-radius:10px;padding:12px 14px;margin:14px 0}.sph{font-weight:700;font-size:15px;margin-bottom:6px}.sph span{font-size:11px;font-weight:400;margin-left:8px;border:1px solid #5d6f6c;color:#9aaba8;border-radius:999px;padding:0 8px}.sphint{font-size:12px;margin:0 0 6px}.sprow{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.sprow b{min-width:90px}.spgap{color:#e8c46a;font-size:12px}.spks2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.spk{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;min-width:150px}.spkl{font-size:12px;opacity:.75}.spkv{font-size:20px;font-weight:700;color:#7fd1c7}.spks{font-size:11px;opacity:.6}.hubc.done{border:2px solid #7fd1c7;padding:13px;background:rgba(127,209,199,.10);box-shadow:0 0 0 3px rgba(127,209,199,.12)}.hubc.done .hubq{opacity:1;background:#7fd1c7;color:#062220;font-weight:700;padding:2px 10px;border-radius:999px;font-size:13px} .hubc.soon{opacity:.5;border-style:dashed}
 .hubtop{display:flex;align-items:center;gap:8px;font-size:12px} .hubn{width:22px;height:22px;border-radius:50%;background:#7fd1c7;color:#062220;display:grid;place-items:center;font-weight:700}
 .hubreq{border:1px solid #7fd1c7;color:#7fd1c7;border-radius:999px;padding:0 8px} .hubreq.opt{border-color:#5d6f6c;color:#9aaba8} .hubq{margin-left:auto;opacity:.7}
@@ -1538,7 +1549,7 @@ window.EKO_I18N = (function () {
   const IDX = 'eko-cases-trial-AC';
   const CASE_KEY = (id) => 'eko-case-trial-AC:' + id;
   const JOURNEY = [['welcome', '歡迎'], ['profile', '公司資料'], ['assess', '問卷'], ['dash', '商模診斷報告']]; // 11/19 Maggie：37 題與延伸評估已整合，右上角只留一個「問卷」 // v3：延伸評估接在 37 題後 // 11/05 切開：四頁儀表板／Howard 延伸評估
-  const FORM_STEPS = ['profile', 'hub', 'secdone', 'assess', 'goals', 'sustain', 'needs', 'cra'];
+  const FORM_STEPS = ['profile', 'hub', 'secdone', 'assess', 'goals', 'sustain', 'needs', 'cra', 'orgq', 'orgres', 'free3'];
 
   const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); if (/\/test\/|問卷分段評估_試用/.test(decodeURIComponent(location.pathname))) return "https://eko-rules-test.maggie-28f.workers.dev";   /* 12/24 整合頁內部測試期間也接測試環境 */ } catch (_) { /* 略過 */ } return "https://eko-rules.maggie-28f.workers.dev"; })();   // 12/24：放在 test 資料夾的測試頁用測試服務   // 11/27：EKO 規則服務
   try { window.EKO_API = EKO_API; } catch (_) { /* 略過 */ }   // 12/02：填寫紀錄查 IP 與地區用
@@ -1627,7 +1638,7 @@ window.EKO_I18N = (function () {
     if (['report', 'diagnosis', 'advice', 'midresult'].includes(S.view)) S.view = 'dash'; // v3
     renderJourney();
     const v = S.view;
-    const html = v === 'hub' ? viewHub() : v === 'secdone' ? viewSecDone() : v === 'welcome' ? viewWelcome() : v === 'answers' ? viewAnswers() : v === 'midresult' ? viewMid() : v === 'profile' ? viewProfile() : v === 'assess' ? viewAssess() : v === 'goals' ? viewGoals() : v === 'sustain' ? viewSustain() : v === 'needs' ? viewNeeds() : v === 'cra' ? viewCRA()
+    const html = v === 'orgq' ? viewOrg() : v === 'orgres' ? viewOrgRes() : v === 'free3' ? viewFree3() : v === 'hub' ? viewHub() : v === 'secdone' ? viewSecDone() : v === 'welcome' ? viewWelcome() : v === 'answers' ? viewAnswers() : v === 'midresult' ? viewMid() : v === 'profile' ? viewProfile() : v === 'assess' ? viewAssess() : v === 'goals' ? viewGoals() : v === 'sustain' ? viewSustain() : v === 'needs' ? viewNeeds() : v === 'cra' ? viewCRA()
       : v === 'dash' ? viewDash() : viewReport();
     if (S.gapMark && S.gapMark !== v) S.gapMark = null;
     $('#app').innerHTML = html;
@@ -1679,6 +1690,15 @@ window.EKO_I18N = (function () {
   try { const r0 = (new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase(); if (REF_RE.test(r0)) localStorage.setItem(REF_KEY, JSON.stringify({ code: r0, at: Date.now() })); } catch (_) { /* 無法儲存就不記 */ }
   const refGet = () => { try { const r = JSON.parse(localStorage.getItem(REF_KEY)); return r && REF_RE.test(r.code) && Date.now() - r.at < REF_DAYS * 864e5 ? r.code : null; } catch (_) { return null; } };
   const acctApi = () => (window.EKO_API || 'https://eko-rules.maggie-28f.workers.dev');
+  // 12/24 Maggie：上市櫃免費會員只看「大概的位置」（例如研發率是中段）；付費會員才看完整同業資料（中位數、名次、分布圖）
+  // 付費狀態問金流程序（內部測試期間接測試環境）；查不到一律當免費
+  const BILL_API = (() => { try { const q = new URLSearchParams(location.search).get('bill'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); } catch (_) {} return 'https://eko-billing-test.maggie-28f.workers.dev'; })();
+  let PAID = false;
+  const isPaid = () => PAID;
+  async function paidCheck(token) {
+    try { const r = await fetch(BILL_API + '/v1/me', { headers: { Authorization: 'Bearer ' + token } }); const j = r.ok ? await r.json() : null;
+      const was = PAID; PAID = !!(j && j.entitlement && j.entitlement.tier && j.entitlement.tier !== 'free'); if (was !== PAID) render(); } catch (_) { PAID = false; }
+  }
   const acctGet = () => { try { return JSON.parse(sessionStorage.getItem(ACCT_KEY)); } catch (_) { return null; } };
   const acctSet = (v) => { try { v ? sessionStorage.setItem(ACCT_KEY, JSON.stringify(v)) : sessionStorage.removeItem(ACCT_KEY); } catch (_) { /* 無法儲存時不記住登入 */ } };
   // 12/24 分享給朋友：每個會員一組分享碼（U 開頭），連結只帶這組碼，不帶公司名稱、Email、報告內容；朋友從連結註冊會記到這組碼
@@ -1736,7 +1756,7 @@ window.EKO_I18N = (function () {
     try { const res = await fetch(acctApi() + '/v1/account/enter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: S.intake.contact.email, password: ACCT_PW, ref: refGet() }) }); st = res.status; r = await res.json(); } catch (_) { r = null; }
     ACCT_BUSY = false;
     if (r && (r.status === 'new' || r.status === 'ok')) {
-      ACCT_PW = ''; ACCT_MSG = ''; acctSet({ token: r.token, email: S.intake.contact.email });
+      ACCT_PW = ''; ACCT_MSG = ''; acctSet({ token: r.token, email: S.intake.contact.email }); paidCheck(r.token);
       const sv = r.saved;
       try { window.EKO_LOG.tap(r.status === 'new' ? '會員：建立帳號' : sv ? '會員：登入接續填寫' : '會員：登入（沒有存過的進度）', S); } catch (_) {}
       if (r.status === 'ok' && sv && sv.intake) {
@@ -2694,6 +2714,15 @@ window.EKO_I18N = (function () {
       <p class="pain pain-${tag[2]}">${pain}${fee}</p>
       <p class="note">${en ? 'Unit: tonnes CO₂e per NT$ million revenue. Details are in "Your carbon emissions and carbon fees" below.' : '單位：噸 CO₂e／每百萬元營收。細節見下方「貴公司的碳排與碳費」。'}</p></div>`;
   }
+  function dashStripLite(x, key, label, yr) {   // 12/24 免費會員：只給大概的位置（前 25%／中段／後 25%）和自己的數字，不給同業中位數、名次、分布圖
+    const p = x.pub, v = p[key], pr = p[key + 'Peer'];
+    if (v == null || !pr) return `<div class="note" style="margin:10px 0">${label}：公開資料查無</div>`;
+    const rk = pr[0], n = pr[1];
+    const tag = rk <= Math.ceil(n * 0.25) ? ['前 25%', 'var(--good)'] : rk > Math.floor(n * 0.75) ? ['後 25%，要注意', 'var(--bad)'] : ['中段', 'var(--mid)'];
+    return `<div class="dashlite" style="margin:14px 0 6px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline"><b>${label}</b><span class="note">${yr}</span>
+        <span style="font-size:12px;border-radius:4px;padding:1px 8px;border:1px solid ${tag[1]};color:${tag[1]}">${tag[0]}</span></div>
+      <div class="note">貴公司 <b style="color:var(--accent)">${dfmt(v, 2)}%</b>，在同業中屬於「${tag[0].replace('，要注意', '')}」。</div></div>`;
+  }
   function dashStrip(x, key, label, yr, hot) {   // 同業位置：同產業有值公司的匿名分布點＋中位數＋貴公司
     const p = x.pub, all = (dashData()._dist[p.ind] || {})[key], v = p[key], pr = p[key + 'Peer'];
     if (!all || v == null || !pr) return `<div class="note" style="margin:10px 0">${label}：公開資料查無</div>`;
@@ -3535,10 +3564,94 @@ window.EKO_I18N = (function () {
   const EXT = [
     { k: 'sustain', name: '碳資產', hook: '碳費、綠電要求會衝擊你嗎？', sub: '客戶或法規的永續、碳、能源要求，現有資源與用電', unlock: '外部要求分析', page: 'r4' },
   ];
-  const EXT_SOON = [
-    { name: '組織架構', hook: '你的組織撐得起轉型嗎？' },
-    { name: '組織文化', hook: '你的團隊準備好改變了嗎？' },
-  ];
+  const EXT_SOON = [];   // 12/24 組織架構、組織文化已上線
+  // 12/24 Maggie：延伸評估加「組織文化」「組織架構」——題目出自 Howard 博士論文附錄 C 問卷第 2 部分（1–5 分重要程度）；
+  // 小項分數＝該小項題目平均；總分＝三小項依論文因素負荷量（表 8.30、8.34）加權平均。只呈現「您的自評」，不比同業、不下結論。
+  const ORG = {
+    orgc: { name: '組織文化', hook: '你的團隊準備好改變了嗎？', sub: '學習文化、冒險文化、主管容許風險', unlock: '組織文化結果',
+      groups: [
+        { k: 'LOC', name: '學習文化', w: 0.848, desc: '公司內部會不會一起解決問題、願不願意挑戰現行做法、會不會互相學習', items: [
+          '遇到問題時，我們會組成小組一起找出更好的解法。', '現行做法需要調整時，同仁可以對做事方法提出質疑。', '我們承認沒有人知道所有答案，所以會鼓勵公司內部經常互相學習。', '我們能預先看出產業的新發展（例如新技術、新的商業模式）。'] },
+        { k: 'LRT', name: '冒險文化', w: 0.835, desc: '公司看不看重長期成果、怎麼看待錯誤、鼓不鼓勵員工提出新想法', items: [
+          '長期才看得到的成果，和短期的效益一樣重要。', '從錯誤中學習，比責備犯錯的人更重要。', '公司鼓勵所有員工獨立思考，提出並嘗試新想法。'] },
+        { k: 'TOR', name: '主管容許風險', w: 0.872, desc: '經營團隊會不會獎勵新想法、願不願意承擔風險、容不容許失敗', items: [
+          '經營團隊會獎勵投入新想法的員工。', '經營團隊很願意做高風險、高報酬的專案。', '做新東西可能失敗，經營團隊仍鼓勵員工繼續嘗試。'] } ] },
+    orgs: { name: '組織架構', hook: '你的組織撐得起轉型嗎？', sub: '專業分工、制度規範、授權程度', unlock: '組織架構結果',
+      groups: [
+        { k: 'SPE', name: '專業分工', w: 0.833, desc: '公司有多倚重各領域的專業人員', items: [
+          '公司內有很多專業人員，只負責自己專業領域的工作。', '我們要求員工在自己的職責上，比別家公司的員工更專業、做得更好。'] },
+        { k: 'FOR', name: '制度規範', w: 0.790, desc: '日常工作有多依照規章、標準作業程序與溝通管道', items: [
+          '員工的日常工作都要照公司的規章來做。', '員工做事一律要嚴格照標準作業程序。', '我們要求員工照規定的溝通管道（對內、對外）完成工作。'] },
+        { k: 'DEC', name: '授權程度', w: 0.723, desc: '決策者與第一線主管能自己決定多少事', items: [
+          '各層級的決策者可以自己決定用什麼方法達成目標。', '第一線主管可以彈性安排怎麼完成工作。', '第一線主管在自己的工作範圍內有很大的決定權。'] } ] },
+  };
+  const ORG_SCALE = ['非常不重要', '不重要', '普通', '重要', '非常重要'];
+  const orgAns = (kind) => ((S.intake.org || {})[kind] || {});
+  const orgItems = (kind) => ORG[kind].groups.flatMap((g, gi) => g.items.map((t, ii) => ({ id: g.k + (ii + 1), g, t })));
+  function orgScores(kind) {
+    const a = orgAns(kind), gs = ORG[kind].groups.map((g) => { const v = g.items.map((_, ii) => Number(a[g.k + (ii + 1)])).filter((x) => x >= 1); return { g, v: v.length === g.items.length ? v.reduce((x, y) => x + y, 0) / v.length : null }; });
+    const ok = gs.every((x) => x.v != null), tw = gs.reduce((x, y) => x + y.g.w, 0);
+    return { gs, total: ok ? gs.reduce((x, y) => x + y.v * y.g.w, 0) / tw : null };
+  }
+  function viewOrg() {
+    const kind = S.orgKind || 'orgc', O = ORG[kind], a = orgAns(kind), its = orgItems(kind), n = its.filter((q) => a[q.id] != null).length;
+    let gi = -1;
+    const body = its.map((q, i) => { const head = q.g !== (its[i - 1] || {}).g ? `<h3 class="orgg">${esc(q.g.name)}<small>${esc(q.g.desc)}</small></h3>` : '';
+      return head + `<div class="card orgq${S.showMissing && a[q.id] == null ? ' miss' : ''}"><div class="orgt"><b>${i + 1}.</b> ${esc(q.t)}</div><div class="orgopts">${ORG_SCALE.map((l, v) => `<button class="orgo${Number(a[q.id]) === v + 1 ? ' on' : ''}" data-org="${kind}:${q.id}:${v + 1}"><span>${v + 1}</span>${esc(l)}</button>`).join('')}</div></div>`; }).join('');
+    return `<main class="wrap form"><div class="eyebrow">延伸評估 · ${esc(O.name)}</div><h2 class="page">${esc(O.name)}</h2>
+      <p class="page-sub">${esc(O.hook)}這一段共 ${its.length} 題，約 3 分鐘。請依貴公司推出新產品、新服務時的實際情況，選擇每一項的重要程度（1＝非常不重要、5＝非常重要）。題目出自博士論文的研究問卷。</p>
+      ${body}<div id="gen-msg"></div>
+      <div class="navrow"><button class="btn ghost" data-go="hub">回到評估項目</button><button class="btn primary" id="org-done" data-kind="${kind}">完成，看結果（${n}/${its.length}）</button></div></main>`;
+  }
+  function viewOrgRes() {
+    const kind = S.orgKind || 'orgc', O = ORG[kind], r = orgScores(kind);
+    if (r.total == null) return viewOrg();
+    const st = (v) => v >= 4 ? '重視' : v >= 3 ? '普通' : '較不重視', col = { 重視: '#7fd1c7', 普通: '#e8c46a', 較不重視: '#e8907a' };
+    const rows = r.gs.map((x) => `<div class="sumrow"><div class="sumrt"><b>${esc(x.g.name)}</b><span class="sumtag" style="color:${col[st(x.v)]};border-color:${col[st(x.v)]}">${st(x.v)}</span><span class="sumsc">${x.v.toFixed(1)} / 5</span></div>
+      <div class="sumbar"><span style="width:${Math.round(x.v / 5 * 100)}%;background:${col[st(x.v)]}"></span></div><p class="muted sumdef">${esc(x.g.desc)}</p></div>`).join('');
+    const finding = kind === 'orgc' ? '博士論文研究的台灣樣本顯示：組織文化會影響公司採用的商業模式。' : '博士論文研究的台灣樣本顯示：商業模式對組織架構的影響不明顯；組織架構主要與組織文化一起運作。';
+    return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">延伸評估 · 結果</div>
+      <h2 class="page" style="margin:4px 0 2px">${esc(O.name)}</h2><p class="muted" style="margin:0 0 10px">您的自評總分 <b style="color:var(--accent)">${r.total.toFixed(1)} / 5</b>（三個小項依論文權重加權平均）</p>
+      ${rows}
+      <p class="note" style="margin-top:14px">${finding}</p>
+      <p class="note">以上為您的自評，不跟其他公司比較。分數 4 分以上「重視」、3 分以上「普通」，其餘「較不重視」。</p>
+      <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" data-go="orgq" data-kind="${kind}">修改答案</button><button class="btn primary" data-go="hub">回到評估項目</button></div></div></main>`;
+  }
+
+  // 12/24 Maggie：付費範圍——商模五力第 1–3 段免費；第 4、5 段與延伸評估三塊（碳資產、組織架構、組織文化）付費
+  const FREE_SECS = 3;
+  const secLocked = (i) => i >= FREE_SECS && !isPaid();
+  const extLocked = () => !isPaid();
+  const PAY_URL = () => /\/test\//.test(location.pathname) ? 'account.html' : 'test/account.html';
+  function showPay(what) {
+    if (document.getElementById('pay-ov')) return;
+    const ov = document.createElement('div'); ov.id = 'pay-ov';
+    ov.innerHTML = `<div class="paybox" role="dialog" aria-modal="true"><button class="payx" id="pay-x" aria-label="關閉">×</button>
+      <div style="font-size:30px">🔒</div><h3 style="margin:6px 0 4px">這一段是付費內容</h3>
+      <p class="muted" style="margin:0 0 14px">「${esc(what)}」限付費會員填寫。付費後可以填完商模五力全部 5 段、延伸評估三塊，並看完整的同業資料與商模診斷報告。</p>
+      <div class="payplans"><div class="payplan"><b>月繳</b><span>£9.9 / 月</span></div><div class="payplan"><b>年繳</b><span>£99 / 年</span></div></div>
+      <a class="btn primary" href="${PAY_URL()}" style="display:inline-block;margin-top:14px;text-decoration:none">升級付費</a>
+      <p class="note" style="margin-top:10px">已經付過了？請用同一組 Email＋密碼重新登入。</p></div>`;
+    const close = () => ov.remove();
+    ov.addEventListener('click', (e) => { if (e.target === ov || e.target.id === 'pay-x') close(); });
+    document.body.appendChild(ov);
+    try { window.EKO_LOG.tap('付費鎖：' + what, S); } catch (_) {}
+  }
+  // 比較用：?free=b ＝免費的人填完前三段給「前三段整合報告」；預設（A）只給三張小結卡
+  const FREE_MODE = (() => { try { return new URLSearchParams(location.search).get('free') === 'b' ? 'b' : 'a'; } catch (_) { return 'a'; } })();
+  const free3Done = () => I.SECTIONS.slice(0, FREE_SECS).every(secDone);
+  function viewFree3() {
+    if (!free3Done()) return viewHub();
+    const keep = S.cardSec; const parts = [];
+    for (let i = 0; i < FREE_SECS; i++) { S.cardSec = i; const h = viewSecDone(); const m = /<div class="sumcard">([\s\S]*?)<div class="sumprog">/.exec(h); parts.push(m ? m[1] : ''); }
+    S.cardSec = keep;
+    return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">免費版 · 前三段整合報告</div>
+      <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}｜前三段商模健檢</h2>
+      <p class="muted" style="margin:0 0 6px">產品創新力、營運整合力、市場拓展力三段的自評結果。</p></div>
+      ${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}
+      <div class="sumcard"><p class="sumlock">🔒 完成第 4、5 段（付費），即可取得完整商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>
+      <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-lock="第 4 段：${esc(I.SECTIONS[3].title)}">升級付費，看完整報告</button><button class="btn ghost" data-go="hub">回到評估項目</button></div></div></main>`;
+  }
   const HIDE_PG = ['r3', 'r5', 'r6'];
   const LOCK_NEED = { r4: ['sustain'] };
   const extIsDone = (k) => !!(S.intake.extDone || {})[k];
@@ -3563,26 +3676,31 @@ window.EKO_I18N = (function () {
   }
   function viewHub() {
     const secs = I.SECTIONS.map((s, i) => {
-      const a = secAnswered(s), t = I.sectionQuestions(s).length, done = a === t, opt = false;
+      const a = secAnswered(s), t = I.sectionQuestions(s).length, done = a === t, opt = false, lk = secLocked(i);
       const out = i === 4 ? '本段小結卡＋解鎖「診斷總覽」「策略方向」' : '本段小結卡';
-      return `<div class="hubc${done ? ' done' : ''}"><div class="hubtop"><span class="hubn">${done ? '✓' : i + 1}</span>${opt ? '' : '<span class="hubreq">必填</span>'}<span class="hubq">${done ? '已完成' : a ? `${a}/${t} 題` : `${t} 題`}</span></div>
+      return `<div class="hubc${done ? ' done' : ''}"><div class="hubtop"><span class="hubn">${done ? '✓' : i + 1}</span>${lk ? '<span class="hubreq pay">🔒 付費</span>' : i >= FREE_SECS ? '<span class="hubreq">付費會員</span>' : '<span class="hubreq">免費</span>'}<span class="hubq">${done ? '已完成' : a ? `${a}/${t} 題` : `${t} 題`}</span></div>
         <div class="hubhook">${esc(s.hook)}</div><h3>${esc(s.title)}</h3><p>${esc(s.orig)}</p><div class="hubout">填完得到：${out}</div>
-        <div class="hubbtns">${done ? `<button class="btn small ghost" data-go="secdone" data-card="${i}">看小結</button><button class="btn small ghost" data-go="assess" data-sec="${i}">修改</button>` : `<button class="btn small primary" data-go="assess" data-sec="${i}">${a ? '繼續' : '開始'} →</button>`}</div></div>`;
+        <div class="hubbtns">${done ? `<button class="btn small ghost" data-go="secdone" data-card="${i}">看小結</button><button class="btn small ghost" data-go="assess" data-sec="${i}">修改</button>` : lk ? `<button class="btn small ghost" data-lock="第 ${i + 1} 段：${esc(s.title)}">🔒 付費解鎖</button>` : `<button class="btn small primary" data-go="assess" data-sec="${i}">${a ? '繼續' : '開始'} →</button>`}</div></div>`;
     }).join('');
-    const ext = EXT.map((e) => { const d = extIsDone(e.k);
-      return `<div class="hubc${d ? ' done' : ''}"><div class="hubtop"><span class="hubreq opt">${d ? '✓ 已完成' : '選填'}</span></div>
+    const ext = EXT.map((e) => { const d = extIsDone(e.k), lk = extLocked();
+      return `<div class="hubc${d ? ' done' : ''}"><div class="hubtop"><span class="hubreq opt${lk ? ' pay' : ''}">${d ? '✓ 已完成' : lk ? '🔒 付費' : '付費會員'}</span></div>
         <div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>${esc(e.sub)}</p><div class="hubout">填完解鎖：「${esc(e.unlock)}」</div>
-        <div class="hubbtns"><button class="btn small ${d ? 'ghost' : 'primary'}" data-go="${e.k}">${d ? '修改' : '開始 →'}</button></div></div>`; }).join('')
+        <div class="hubbtns">${lk ? `<button class="btn small ghost" data-lock="延伸評估：${esc(e.name)}">🔒 付費解鎖</button>` : `<button class="btn small ${d ? 'ghost' : 'primary'}" data-go="${e.k}">${d ? '修改' : '開始 →'}</button>`}</div></div>`; }).join('')
+      + ['orgs', 'orgc'].map((k) => { const O = ORG[k], r = orgScores(k), d = r.total != null, lk = extLocked();
+        return `<div class="hubc${d ? ' done' : ''}"><div class="hubtop"><span class="hubreq opt${lk ? ' pay' : ''}">${d ? '✓ 已完成' : lk ? '🔒 付費' : '付費會員'}</span><span class="hubq">${orgItems(k).length} 題</span></div>
+        <div class="hubhook">${esc(O.hook)}</div><h3>${esc(O.name)}</h3><p>${esc(O.sub)}</p><div class="hubout">填完得到：「${esc(O.unlock)}」</div>
+        <div class="hubbtns">${lk ? `<button class="btn small ghost" data-lock="延伸評估：${esc(O.name)}">🔒 付費解鎖</button>` : d ? `<button class="btn small ghost" data-go="orgres" data-kind="${k}">看結果</button><button class="btn small ghost" data-go="orgq" data-kind="${k}">修改</button>` : `<button class="btn small primary" data-go="orgq" data-kind="${k}">開始 →</button>`}</div></div>`; }).join('')
       + EXT_SOON.map((e) => `<div class="hubc soon"><div class="hubtop"><span class="hubreq opt">即將推出</span></div><div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>依博士論文設計，題目準備中</p><div class="hubout">敬請期待</div></div>`).join('');
     const core = coreDone();
-    const cta = latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
+    const f3 = !isPaid() && free3Done() ? (FREE_MODE === 'b' ? `<button class="btn primary" data-go="free3">看前三段整合報告</button>` : '') + `<span class="muted" style="margin-left:6px">前三段已完成；🔒 升級付費可填第 4、5 段並取得完整報告</span>` : '';
+    const cta = f3 ? f3 : latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
     return `<main class="wrap form hub">
       <div class="eyebrow">Step 2 · 選擇評估項目</div><h2 class="page">${esc(HUB_BRAND)}</h2>
       <p class="page-sub">${esc(S.intake.profile.name || '')}${S.intake.profile.name ? '｜' : ''}每完成一段就能看到這一段的小結；完成全部 5 段即可取得商模診斷報告。可以分次填，進度會保留在這台電腦。</p>
       <div class="navrow" style="justify-content:flex-start;margin:6px 0 4px">${cta}</div>
-      <h3 class="hubh">第一部分｜${esc(HUB_PART)} <small>完成 5 段即出報告</small></h3><p class="muted hubhint">共 37 題，約 15 分鐘，建議照順序填。</p>
+      <h3 class="hubh">第一部分｜${esc(HUB_PART)} <small>${isPaid() ? '完成 5 段即出報告' : '第 1–3 段免費；第 4、5 段付費'}</small></h3><p class="muted hubhint">共 37 題，約 15 分鐘，建議照順序填。</p>
       <div class="hubg">${secs}</div>
-      <h3 class="hubh">第二部分｜延伸評估 <small>全部選填，挑你關心的</small></h3><p class="muted hubhint">完成「碳資產」，報告會解鎖「外部要求分析」；組織架構、組織文化即將推出。</p>
+      <h3 class="hubh">第二部分｜延伸評估 <small>${isPaid() ? '全部選填，挑你關心的' : '付費會員選填'}</small></h3><p class="muted hubhint">完成「碳資產」，報告會解鎖「外部要求分析」；「組織架構」「組織文化」各約 3 分鐘，填完就能看結果。</p>
       <div class="hubg">${ext}</div>
       <div id="gen-msg"></div>
       <div class="navrow"><button class="btn ghost" data-go="profile">回到公司資料</button></div>
@@ -3599,8 +3717,9 @@ window.EKO_I18N = (function () {
       return `<div class="sprow"><b>${esc(r.name)}</b><span>您的自評 ${r.v.toFixed(1)}</span><span>公開資料 ${Number(pc[r.c]).toFixed(1)}</span>${gap}</div>`; }).join('');
     const kpi = (l, v, s2) => `<div class="spk"><div class="spkl">${l}</div><div class="spkv">${v}</div><div class="spks">${s2}</div></div>`;
     let extra = '';
-    if (sec.id === 'create') extra = dashStrip(x, 'rd', '研發率', '113 年度財報') + (p.pat != null ? `<div class="spks2">${kpi('近三年發明專利', p.pat.toLocaleString('zh-TW') + ' 件', '經濟部智慧財產局 2022–2024')}</div>` : '');
-    if (sec.id === 'capture') extra = dashStrip(x, 'gm', '毛利率', '113 年度財報') + dashStrip(x, 'om', '營業利益率', '111–113 年平均');
+    const strip = (k, l, y) => isPaid() ? dashStrip(x, k, l, y) : dashStripLite(x, k, l, y);
+    if (sec.id === 'create') extra = strip('rd', '研發率', '113 年度財報') + (p.pat != null ? `<div class="spks2">${kpi('近三年發明專利', p.pat.toLocaleString('zh-TW') + ' 件', '經濟部智慧財產局 2022–2024')}</div>` : '');
+    if (sec.id === 'capture') extra = strip('gm', '毛利率', '113 年度財報') + strip('om', '營業利益率', '111–113 年平均');
     if (sec.id === 'deliver') {
       const tw = p.reg && p.reg.find((r) => /^(台灣|臺灣|國內)/.test(r[0]));
       const k = [];
@@ -3612,6 +3731,7 @@ window.EKO_I18N = (function () {
     return `<div class="sppub"><div class="sph">對照公開資料<span>上市櫃公司限定</span></div>
       ${els ? `<p class="muted sphint">同一組商業模式要素，依公開資料（財報、專利等）推估的分數（1–5 分）：</p>${els}` : ''}
       ${extra}
+      ${isPaid() || !/dashlite/.test(extra) ? '' : '<p class="paynote">🔒 付費會員可看完整同業資料：同業中位數、名次與分布圖。</p>'}
       <p class="note">同業為同產業上市櫃公司，不列公司名稱。完整比較見商模診斷報告「診斷總覽」。</p></div>`;
   }
   function viewSecDone() {
@@ -3644,7 +3764,7 @@ window.EKO_I18N = (function () {
       ${scored.length ? `<p class="sumtake">${take}</p>` : ''}
       ${secPub(sec, rows)}
       <div class="sumprog">${core ? '5 段都已完成，可以產生商模診斷報告' : `完成進度：5 段已完成 ${doneN} 段`}</div><div class="sumdots">${I.SECTIONS.map((s) => `<i class="${secDone(s) ? 'on' : ''}"></i>`).join('')}</div>
-      ${core ? '' : `<p class="sumlock">🔒 再完成 ${5 - doneN} 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向。</p>`}
+      ${core ? '' : !isPaid() && free3Done() ? `<p class="sumlock">🔒 免費的三段已完成。升級付費、完成第 4、5 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>${FREE_MODE === 'b' ? '<div class="navrow" style="justify-content:flex-start"><button class="btn primary" data-go="free3">看前三段整合報告</button></div>' : ''}` : `<p class="sumlock">🔒 再完成 ${5 - doneN} 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向。</p>`}
       <div id="gen-msg"></div>
       <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap">${btns.join('')}</div>
       <p class="note">分數為您在本段的自評平均（1–5 分）：4 分以上「強」、3 分以上「具備」、2 分以下「偏低」，其餘為「不足」。</p>
@@ -4822,6 +4942,13 @@ window.EKO_I18N = (function () {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.share) return doShare(t.dataset.share);   // 12/24 分享給朋友
+    if (t.dataset.lock) return showPay(t.dataset.lock);   // 12/24 付費鎖
+    if (t.dataset.go === 'assess' && t.dataset.sec != null && secLocked(Number(t.dataset.sec))) return showPay(`第 ${Number(t.dataset.sec) + 1} 段：${I.SECTIONS[Number(t.dataset.sec)].title}`);
+    if (['sustain', 'orgq', 'orgres'].includes(t.dataset.go) && extLocked()) return showPay('延伸評估');
+    if (t.dataset.kind) S.orgKind = t.dataset.kind;
+    if (t.dataset.org) { const [k, id, v] = t.dataset.org.split(':'); S.intake.org = Object.assign({}, S.intake.org, { [k]: Object.assign({}, (S.intake.org || {})[k], { [id]: Number(v) }) }); save(); const y = window.scrollY; render(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; }
+    if (t.id === 'org-done') { const k = t.dataset.kind; if (orgScores(k).total == null) { S.showMissing = true; render(); const m = document.querySelector('.orgq.miss'); if (m) m.scrollIntoView({ block: 'center' }); return; }
+      S.showMissing = false; S.intake.extDone = Object.assign({}, S.intake.extDone, { [k]: true }); save(); try { window.EKO_LOG.tap('延伸評估完成：' + ORG[k].name, S); } catch (_) {} return go('orgres'); }
     // 12/04 Maggie：按左上角 Business Model Intelligence ＝重新整理頁面，Email、勾選、填答都清空（init 會清掉上次草稿；語言照留）
     if (t.id === 'go-home') { save(); window.EKO_LOG.leave(); location.replace(location.pathname + location.search); return; }
     if (t.id === 'acct-eye') {   // 12/23 Maggie：密碼欄加眼睛，可以切換看得到／看不到
