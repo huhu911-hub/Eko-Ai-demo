@@ -1280,7 +1280,7 @@ window.EKO_LOG = (function () {
   function send(ev, S, extra) {
     var d = summary(S);
     d.app = 'eko-demo'; d.sid = sid; d.seq = ++seq; d.ev = ev; d.t = new Date().toISOString();
-    d.page = (/\/test\//.test(location.pathname) ? 'test/' : '') + (location.pathname.split('/').pop() || 'index.html');   // 12/24 測試環境送到 Google 自己的「測試環境紀錄」分頁 // 哪個網頁送的：收件程式依此分頁（Maggie 11/11：「可以分兩個工作頁嗎」）
+    d.page = (/\/test\//.test(location.pathname) ? 'test/' : '') + (decodeURIComponent(location.pathname.split('/').pop() || '') || 'index.html');   // 中文檔名要解碼，收件程式才對得到「整合頁紀錄」   // 12/24 測試環境送到 Google 自己的「測試環境紀錄」分頁 // 哪個網頁送的：收件程式依此分頁（Maggie 11/11：「可以分兩個工作頁嗎」）
     d.device = (/Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? '手機或平板' : '電腦') + ' ' + window.innerWidth + 'px';
     // 瀏覽器時區（例 Europe/London、Asia/Taipei），分辨國外填寫者；接在「裝置」欄後面，收件程式不用改（Maggie 11/12：「好喔家時區」）
     try { d.device += '｜' + (Intl.DateTimeFormat().resolvedOptions().timeZone || '時區不明'); } catch (_) { d.device += '｜時區不明'; }
@@ -1687,7 +1687,7 @@ window.EKO_I18N = (function () {
   const acctPost = (path, body) => fetch(acctApi() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
   function acctDone() { const a = acctGet(); if (a && a.token) acctPost('/v1/account/done', { token: a.token }).catch(() => {}); }   // 測試完成：第一次產生報告
   function shareBox() {
-    if (!/\/test\//.test(location.pathname) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return '';   // 12/24 先只在測試環境開放（正式資料庫還沒有分享欄位）
+    // 12/24 Maggie：整合頁也要有分享按鈕（模擬正式上線的畫面）；正式資料庫已加分享欄位
     const en = S.lang === 'en', a = acctGet();
     const head = `<h3 class="shh">${en ? 'Invite a friend to try EKO AI' : '邀請朋友也來做免費健檢'}</h3>`;
     if (!a || !a.token) return `<div class="sharebox">${head}<p class="muted">${en ? 'Sign in with your email and a password on the home page to get your own invite link.' : '在首頁用 Email＋密碼登入，就能取得你的專屬邀請連結。'}</p></div>`;
