@@ -3795,7 +3795,7 @@ window.EKO_I18N = (function () {
       ${els ? `<p class="muted sphint">同一組商業模式要素，依公開資料（財報、專利等）推估的分數（1–5 分）：</p>${els}` : ''}
       ${extra}
       ${isPaid() || !/dashlite/.test(extra) ? '' : '<p class="paynote">🔒 付費會員可看完整同業資料：同業中位數、名次與分布圖。</p>'}
-      <p class="note">同業為同產業上市櫃公司，不列公司名稱。完整比較見商模診斷報告「診斷總覽」。</p></div>`;
+      <p class="note">同業為同產業上市櫃公司，不列公司名稱。${isPaid() ? '完整比較見商模診斷報告「診斷總覽」。' : ''}</p></div>`;
   }
   function viewSecDone() {
     const i = Math.max(0, Math.min(I.SECTIONS.length - 1, S.cardSec || 0)), sec = I.SECTIONS[i], ans = S.intake.answers;
@@ -5106,7 +5106,7 @@ window.EKO_I18N = (function () {
 
   // 12/24 依訪客瀏覽器語言自動顯示：中文（zh 開頭）→ 中文，其他 → 英文；網址 ?lang= 或手動切換優先
   function browserLang() { try { const l = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); return /^zh/.test(l) ? 'zh' : 'en'; } catch (_) { return 'zh'; } }
-  function langQS() { const cur = S.lang === 'en' ? 'en' : 'zh'; return cur === browserLang() && cur === 'zh' ? [] : ['lang=' + cur]; }
+  function langQS() { const cur = S.lang === 'en' ? 'en' : 'zh'; return (cur === browserLang() && cur === 'zh' ? [] : ['lang=' + cur]).concat(/[?&]free=b(&|$)/.test(location.search) ? ['free=b'] : []); }   // 12/24 B 版重新整理也保持 B 版
   function init() {
     const qLang = (/[?&]lang=(en|zh)\b/.exec(location.search) || [])[1];   // 12/04 英文版連結 v3_dashboard.html?lang=en
     if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); acctSet(null);   /* 12/24 重新整理＝登出：不然清空後的空白進度會自動存回去，蓋掉已存的答案；要接續就再登入一次 */ S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
