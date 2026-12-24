@@ -1854,6 +1854,12 @@ window.EKO_I18N = (function () {
   }
 
   // ---------------- 公司資料 ----------------
+  // 12/24 主要競爭方式可複選：focusSet 存勾選的；focus 照舊給規則用（勾一種＝那一種、勾兩種以上＝'unsure'）
+  function focusSetOf(p) { return Array.isArray(p.focusSet) ? p.focusSet : p.focus === 'unsure' ? I.FOCUS.filter((o) => o[0] !== 'unsure').map((o) => o[0]) : p.focus ? [p.focus] : []; }
+  function focusChecks(p) {
+    const set = focusSetOf(p);
+    return `<div class="choices">${I.FOCUS.filter((o) => o[0] !== 'unsure').map((o) => `<label class="choice"><input type="checkbox" name="profile.focusSet" value="${esc(o[0])}"${set.includes(o[0]) ? ' checked' : ''}><span>${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></label>`).join('')}</div>`;
+  }
   function radios(name, opts, cur, withSub) {
     return `<div class="choices">${opts.map((o) => `<label class="choice"><input type="radio" name="${name}" value="${esc(o[0])}"${String(cur) === String(o[0]) ? ' checked' : ''}><span>${esc(o[1])}${withSub && o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></label>`).join('')}</div>`;
   }
@@ -2243,7 +2249,7 @@ window.EKO_I18N = (function () {
           <div class="field"><label for="p-topshare">最大的那一家占營收多少？</label>${sel('p-topshare', 'bigCustTop', P_TOPSHARE)}</div>` : ''}
         </div>
       </div>
-      <div class="card${mf('目前主要的競爭方式')}"><div class="qtitle">貴公司目前主要靠哪一種方式競爭？</div><span class="hint small muted">一家公司通常三種方式都有，只是比重不同。請選最主要的一種；分不出主次就選「三種都有」。</span>${radios('profile.focus', I.FOCUS, p.focus, true)}</div>
+      <div class="card${mf('目前主要的競爭方式')}"><div class="qtitle">貴公司目前主要靠哪些方式競爭？（可複選）</div><span class="hint small muted">一家公司通常三種方式都有，只是比重不同。請勾選貴公司主要使用的方式；勾兩種以上時，EKO 會用 37 題的答案，在您勾的幾種裡找出比重最高的一種。</span>${focusChecks(p)}</div>
       <div class="card"><div class="qtitle">建議填寫資料</div><span class="hint small muted">以下為選填。</span>
         <div class="grid2">
           <div class="field"><label for="p-size">員工人數</label>${sel('p-size', 'size', I.SIZES)}</div>
@@ -3679,14 +3685,16 @@ window.EKO_I18N = (function () {
   // 比較用：?free=b ＝免費的人填完前三段給「前三段整合報告」；預設（A）只給三張小結卡
   const FREE_MODE = (() => { try { return new URLSearchParams(location.search).get('free') === 'b' ? 'b' : 'a'; } catch (_) { return 'a'; } })();
   const free3Done = () => I.SECTIONS.slice(0, FREE_SECS).every(secDone);
+  const freeDoneIdx = () => I.SECTIONS.slice(0, FREE_SECS).map((s, i) => secDone(s) ? i : -1).filter((i) => i >= 0);
+  const showMerged = () => FREE_MODE === 'b' && !isPaid() && freeDoneIdx().length >= 2;   // 12/24 Maggie：免費三段做完兩段，就能看已完成段落的整合小結
   function viewFree3() {
-    if (!free3Done()) return viewHub();
+    const idx = freeDoneIdx(); if (idx.length < 2) return viewHub();
     const keep = S.cardSec; const parts = [];
-    for (let i = 0; i < FREE_SECS; i++) { S.cardSec = i; const h = viewSecDone(); const m = /<div class="sumcard">([\s\S]*?)<div class="sumprog">/.exec(h); parts.push(m ? m[1] : ''); }
+    for (const i of idx) { S.cardSec = i; const h = viewSecDone(); const m = /<div class="sumcard">([\s\S]*?)<div class="sumprog">/.exec(h); parts.push(m ? m[1] : ''); }
     S.cardSec = keep;
-    return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">免費版 · 前三段整合報告</div>
-      <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}｜前三段商模健檢</h2>
-      <p class="muted" style="margin:0 0 6px">產品創新力、營運整合力、市場拓展力三段的自評結果。</p></div>
+    return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">免費版 · 已完成 ${idx.length} 段整合小結</div>
+      <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}｜商模健檢整合小結</h2>
+      <p class="muted" style="margin:0 0 6px">${idx.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}${idx.length} 段的自評結果${idx.length < FREE_SECS ? `；再完成「${esc(I.SECTIONS[[0, 1, 2].find((i) => !idx.includes(i))].title)}」，三段免費內容就全部完成` : ''}。</p></div>
       ${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}
       <div class="sumcard"><p class="sumlock">🔒 完成第 4、5 段（付費），即可取得完整商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>
       <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-lock="第 4 段：${esc(I.SECTIONS[3].title)}">升級付費，看完整報告</button><button class="btn ghost" data-go="hub">回到評估項目</button></div></div></main>`;
@@ -3731,8 +3739,8 @@ window.EKO_I18N = (function () {
         <div class="hubbtns">${lk ? `<button class="btn small ghost" data-lock="延伸評估：${esc(O.name)}">🔒 付費解鎖</button>` : d ? `<button class="btn small ghost" data-go="orgres" data-kind="${k}">看結果</button><button class="btn small ghost" data-go="orgq" data-kind="${k}">修改</button>` : `<button class="btn small primary" data-go="orgq" data-kind="${k}">開始 →</button>`}</div></div>`; }).join('')
       + EXT_SOON.map((e) => `<div class="hubc soon"><div class="hubtop"><span class="hubreq opt">即將推出</span></div><div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>依博士論文設計，題目準備中</p><div class="hubout">敬請期待</div></div>`).join('');
     const core = coreDone();
-    const f3 = !isPaid() && free3Done() ? (FREE_MODE === 'b' ? `<button class="btn primary" data-go="free3">看前三段整合報告</button>` : '') + `<span class="muted" style="margin-left:6px">前三段已完成；🔒 升級付費可填第 4、5 段並取得完整報告</span>` : '';
-    const cta = f3 ? f3 : latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
+    const f3 = !isPaid() && free3Done() ? (showMerged() ? `<button class="btn primary" data-go="free3">看前三段整合小結</button>` : '') + `<span class="muted" style="margin-left:6px">前三段已完成；🔒 升級付費可填第 4、5 段並取得完整報告</span>` : '';
+    const cta = f3 ? f3 : showMerged() ? `<button class="btn primary" data-go="free3">看已完成 ${freeDoneIdx().length} 段的整合小結</button>` : latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
     return `<main class="wrap form hub">
       <div class="eyebrow">Step 2 · 選擇評估項目</div><h2 class="page">${esc(HUB_BRAND)}</h2>
       <p class="page-sub">${esc(S.intake.profile.name || '')}${S.intake.profile.name ? '｜' : ''}每完成一段就能看到這一段的小結；完成全部 5 段即可取得商模診斷報告。可以分次填，進度會保留在這台電腦。</p>
@@ -3791,6 +3799,7 @@ window.EKO_I18N = (function () {
     const core = coreDone(), doneN = I.SECTIONS.filter(secDone).length;
     const next = I.SECTIONS.findIndex((s, j) => j !== i && !secDone(s));
     const btns = [];
+    if (showMerged() && !free3Done()) btns.push('<button class="btn primary" data-go="free3">看已完成段落的整合小結</button>');
     if (core) btns.push(latest() ? '<button class="btn primary" id="generate">更新商模診斷報告</button>' : '<button class="btn primary" id="generate">產生商模診斷報告</button>');
     if (next >= 0) btns.push(`<button class="btn ${core ? 'ghost' : 'primary'}" data-go="assess" data-sec="${next}">繼續下一段：${esc(I.SECTIONS[next].title)} →</button>`);
     btns.push('<button class="btn ghost" data-go="hub">回到評估項目</button>');
@@ -3803,7 +3812,7 @@ window.EKO_I18N = (function () {
       ${scored.length ? `<p class="sumtake">${take}</p>` : ''}
       ${secPub(sec, rows)}
       <div class="sumprog">${core ? '5 段都已完成，可以產生商模診斷報告' : `完成進度：5 段已完成 ${doneN} 段`}</div><div class="sumdots">${I.SECTIONS.map((s) => `<i class="${secDone(s) ? 'on' : ''}"></i>`).join('')}</div>
-      ${core ? '' : !isPaid() && free3Done() ? `<p class="sumlock">🔒 免費的三段已完成。升級付費、完成第 4、5 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>${FREE_MODE === 'b' ? '<div class="navrow" style="justify-content:flex-start"><button class="btn primary" data-go="free3">看前三段整合報告</button></div>' : ''}` : `<p class="sumlock">🔒 再完成 ${5 - doneN} 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向。</p>`}
+      ${core ? '' : !isPaid() && free3Done() ? `<p class="sumlock">🔒 免費的三段已完成。升級付費、完成第 4、5 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>${showMerged() ? '<div class="navrow" style="justify-content:flex-start"><button class="btn primary" data-go="free3">看前三段整合小結</button></div>' : ''}` : `<p class="sumlock">🔒 再完成 ${5 - doneN} 段，即可取得商模診斷報告：公司偏向哪一種商業模式、策略方向。</p>`}
       <div id="gen-msg"></div>
       <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap">${btns.join('')}</div>
       <p class="note">分數為您在本段的自評平均（1–5 分）：4 分以上「強」、3 分以上「具備」、2 分以下「偏低」，其餘為「不足」。</p>
@@ -4858,6 +4867,7 @@ window.EKO_I18N = (function () {
       const fq = /^facts\.(Q\d+)$/.test(t.dataset.multi) && window.ENGINE.QUESTIONS.find((q) => 'facts.' + q.id === t.dataset.multi);   // 11/26 補充題的「其他」：勾了才出現填寫欄
       if (fq && fq.fact && fq.fact.other && t.value === fq.fact.other) { if (!t.checked) S.intake.facts[fq.id + '_other'] = ''; save(); const y = window.scrollY; render(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; }
     }
+    else if (t.type === 'checkbox' && t.name === 'profile.focusSet') { const set = [...document.querySelectorAll('input[name="profile.focusSet"]:checked')].map((x) => x.value); S.intake.profile.focusSet = set; S.intake.profile.focus = set.length === 1 ? set[0] : set.length > 1 ? 'unsure' : ''; }
     else if (t.type === 'radio' && t.name.startsWith('ans.')) { S.intake.answers[t.name.slice(4)] = Number(t.value); updateLive(); }
     else if (t.type === 'radio' && t.name.startsWith('sig.')) { const [, k, f] = t.name.split('.'); S.intake.signals[k][f] = t.value; }
     else if (t.type === 'radio' && t.name.startsWith('fb.')) { S.fb = Object.assign({}, S.fb, { [t.name.slice(3)]: t.value }); save(); syncSubmit(); return; }
