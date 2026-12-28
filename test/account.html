@@ -110,7 +110,7 @@ section.view{padding:36px 0 64px}
       <p class="tagline">內容和月繳相同，一次付一年比較划算。</p>
       <div class="price num"><span id="yearly-price">—</span><small>／年</small></div>
       <div class="price-note" id="yearly-note">每年自動續約，可隨時取消</div>
-      <ul><li>月繳方案的全部內容</li><li>一年只扣款一次</li><li>開立公司統編發票</li></ul>
+      <ul><li id="yearly-save-li"><b>比月繳省 17%</b>，一年只扣款一次</li><li>商模五力全部 5 段</li><li>碳資產、組織架構、組織文化評估</li><li>完整診斷報告與下一步建議</li><li>不限次數重新評估與版本比較</li><li>開立公司統編發票</li></ul>
       <button class="btn" type="button" id="yearly-cta" data-plan="pro_yearly">訂閱年繳</button>
     </article>
     <article class="plan" data-one-time hidden>
@@ -351,7 +351,7 @@ function backUrl() {
   } catch (_) {}
   return location.pathname.replace(/test\/account\.html$/, '問卷分段評估_試用.html');
 }
-const BACK_URL = backUrl();
+const BACK_URL = (() => { const u = backUrl().replace(/#.*$/, ''); return u + '#hub'; })();   // 12/28 Maggie：回到問卷要回到問卷總頁，不是首頁（沒登入的話問卷那邊會改回首頁）
 
 const $ = (id) => document.getElementById(id);
 // 金額顯示。方案、訂單、扣款紀錄沒有標幣別時一律當成新台幣（後端目前只有新台幣）。
@@ -495,7 +495,8 @@ function demoApi() {
         entitlement: {
           tier: s ? 'pro' : 'free', tier_name: s ? '專業版' : '免費', report_credits: db().credits,
           subscription: s && { plan_id: s.plan_id, plan_name: plan(s.plan_id).name, status: s.status, auto_renew: s.auto_renew && s.status !== 'canceled',
-            current_period_end: s.current_period_end, last_fail_reason: s.status === 'past_due' ? s.last_fail_reason : null },
+            current_period_end: s.current_period_end, last_fail_reason: s.status === 'past_due' ? s.last_fail_reason : null,
+            switched_from: s.switched_from || null },
         },
         orders: db().orders.slice().reverse(),
         payments: db().payments.slice().reverse(),
@@ -510,7 +511,8 @@ function demoApi() {
       const inv = body.invoice || {};
       if (inv.type === 'b2b' && !isValidTaxId(inv.tax_id || '')) return fail(400, '統一編號不正確，請再確認 8 碼數字');
       if (inv.type === 'b2b' && !(inv.title || '').trim()) return fail(400, '請填寫發票抬頭（公司名稱）');
-      if (p.tier && liveSub()) return fail(409, '目前已有使用中的方案。如要更換，請先取消自動續約，等到期後再選新方案。');
+      const cur = liveSub(), sw = cur && cur.plan_id === 'pro_monthly' && p.id === 'pro_yearly';   // 12/28 月繳可以改年繳
+      if (p.tier && cur && !sw) return fail(409, cur.plan_id === p.id ? `你已經是${plan(cur.plan_id).name}會員了。` : '年繳會員不能改成月繳；如要更換，請先取消自動續約，等到期後再選新方案。');
       // 歸屬規則比照後端：這次有填代碼就用它；沒填但之前是某夥伴介紹的，仍歸原夥伴
       const typed = String(body.partner_code || '').trim();
       if (typed && !partner(typed)) return fail(400, '找不到這組推薦代碼，請確認後再試，或清空這個欄位');
@@ -553,7 +555,9 @@ function demoApi() {
       if (o.partner_code && !db().referred_by) db().referred_by = o.partner_code;
       db().payments.push({ trade_no: no, kind: p.kind === 'subscription' ? 'first' : 'one_time', plan_name: p.name, amount: o.amount, currency: o.currency, status: 'paid', processed_at: now, invoice_no: null });
       const period = p.kind === 'subscription' ? p.period : p.grants && p.grants.tier_period;
-      if (period) db().sub = { plan_id: p.id, trade_no: no, auto_renew: p.kind === 'subscription', status: 'active', current_period_end: addPeriod(now, period) };
+      const old = liveSub(), sw = old && old.plan_id === 'pro_monthly' && p.id === 'pro_yearly';   // 12/28 月繳改年繳：月繳用到本期結束、不再扣；年繳從月繳到期日起算
+      if (period) db().sub = { plan_id: p.id, trade_no: no, auto_renew: p.kind === 'subscription', status: 'active', current_period_end: addPeriod(sw ? old.current_period_end : now, period),
+        switched_from: sw ? { plan_name: plan(old.plan_id).name, until: old.current_period_end } : null };
       if (p.grants && p.grants.report_credits) db().credits += p.grants.report_credits;
       persist(); return wait(o);
     },
@@ -625,6 +629,7 @@ function renderPlans() {
   if (m && y) {
     const off = Math.round((1 - y.amount / (m.amount * 12)) * 100);
     $('yearly-save').textContent = off > 0 ? `省 ${off}%` : ''; show($('yearly-save'), off > 0);
+    $('yearly-save-li').innerHTML = off > 0 ? `<b>比月繳省 ${off}%</b>，一年只扣款一次` : '一年只扣款一次';   // 12/28 Maggie：年繳跟月繳的差別放第一項
     const perMonth = y.currency === 'GBP' ? Math.round(y.amount / 12 * 100) / 100 : Math.round(y.amount / 12);
     $('yearly-note').textContent = `相當於每月 ${money(perMonth, y.currency)}，每年自動續約，可隨時取消`;
   }
@@ -634,8 +639,11 @@ function renderPlans() {
   $('plans-grid').classList.toggle('four', SHOW_ONE_TIME_PLANS);
   const sub = account && account.entitlement.subscription;
   document.querySelectorAll('[data-current]').forEach((el) => show(el, Boolean(sub) && sub.plan_id === el.dataset.current));
-  $('monthly-cta').textContent = sub ? '查看我的會員' : '訂閱月繳';
-  $('yearly-cta').textContent = sub ? '查看我的會員' : '訂閱年繳';
+  // 12/28 Maggie：正在用的那張寫「使用中」；月繳會員在年繳卡上可以「改成年繳」；年繳會員的月繳卡不能按
+  const isM = sub && sub.plan_id === 'pro_monthly', isY = sub && sub.plan_id === 'pro_yearly';
+  $('monthly-cta').textContent = isM ? '使用中・查看我的會員' : isY ? '你已是年繳會員' : sub ? '查看我的會員' : '訂閱月繳';
+  $('monthly-cta').disabled = Boolean(isY);
+  $('yearly-cta').textContent = isY ? '使用中・查看我的會員' : isM ? '改成年繳' : sub ? '查看我的會員' : '訂閱年繳';
   $('free-cta').textContent = account ? (sub ? '查看我的會員' : '目前方案') : '免費開始';
 }
 document.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => { pickCard(b.dataset.plan); choosePlan(b.dataset.plan); }));
@@ -652,7 +660,8 @@ function choosePlan(id) {
   if (!p) return;
   setError($('plans-error'), '');
   if (!account) return openLogin(id);
-  if (p.tier && account.entitlement.subscription) return go('account');
+  const cur = account.entitlement.subscription;
+  if (p.tier && cur && !(cur.plan_id === 'pro_monthly' && id === 'pro_yearly')) return go('account');   // 12/28：月繳改年繳照常結帳
   state.planId = id;
   state.form.pay_method = p.pay_methods.includes(state.form.pay_method) ? state.form.pay_method : p.pay_methods[0];
   if (id === 'pro_yearly_once') state.form.pay_method = 'atm';
@@ -680,7 +689,11 @@ function renderCheckout() {
   if (!f.partner_code) { f.partner_code = storedRef() || account.member.referred_by || account.member.signup_ref || ''; partnerAuto = Boolean(f.partner_code); }
   $('partner-code').value = f.partner_code; show($('partner-demo-hint'), api.demo); checkPartner();
   $('tax-id').value = f.tax_id; $('inv-title').value = f.title; $('inv-email').value = f.inv_email; $('agree').checked = f.agree;
-  $('agree-text').textContent = p.kind === 'subscription'
+  const swFrom = account.entitlement.subscription && account.entitlement.subscription.plan_id === 'pro_monthly' && p.id === 'pro_yearly' ? account.entitlement.subscription : null;
+  if (swFrom) $('sum-cycle').textContent = `月繳用到 ${fmtDate(swFrom.current_period_end)}，之後接年繳、每年自動扣款`;
+  $('agree-text').textContent = swFrom
+    ? `我了解這是改成年繳：今天扣款 ${money(p.amount, p.currency)}；目前的月繳用到 ${fmtDate(swFrom.current_period_end)} 為止，之後不再扣月繳；年繳的一年從 ${fmtDate(swFrom.current_period_end)} 開始算，之後每年從同一張信用卡扣款，直到我在「我的會員」取消為止；並同意服務條款與隱私權政策。`
+    : p.kind === 'subscription'
     ? `我了解這是自動續約方案：${p.period.type === 'Y' ? '每年' : '每月'}會從同一張信用卡扣款 ${money(p.amount, p.currency)}，直到我在「我的會員」取消為止；並同意服務條款與隱私權政策。`
     : '我已閱讀並同意服務條款與隱私權政策。';
   $('pay-btn').textContent = api.demo ? '前往付款（示範）' : '前往付款';
@@ -851,7 +864,8 @@ async function renderAccount() {
   $('ac-plan').textContent = sub ? sub.plan_name : '免費';
   $('ac-status').textContent = label; $('ac-status').className = 'chip ' + cls;
   const rows = [];
-  if (sub && sub.auto_renew && sub.status === 'active') rows.push(['下次扣款日', fmtDate(sub.current_period_end)]);
+  if (sub && sub.switched_from) rows.push(['月繳可用到', `${fmtDate(sub.switched_from.until)}（之後不再扣月繳）`], ['年繳開始', fmtDate(sub.switched_from.until)]);   // 12/28 月繳改年繳
+  if (sub && sub.auto_renew && sub.status === 'active') rows.push([sub.switched_from ? '年繳到期／下次扣款日' : '下次扣款日', fmtDate(sub.current_period_end)]);
   if (sub && !sub.auto_renew) rows.push(['可使用到', fmtDate(sub.current_period_end)], ['自動續約', '否，到期後不會扣款']);
   rows.push(['會員帳號', account.member.email]);
   if (account.member.tax_id) rows.push(['發票統編', `${account.member.tax_id}　${account.member.company_name}`]);

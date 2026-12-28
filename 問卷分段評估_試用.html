@@ -1826,6 +1826,7 @@ window.EKO_I18N = (function () {
     }, 1500);
   }
   // 12/28 Maggie：網頁記得「已登入」但畫面是空的（重新整理、從收費頁回來）→ 用登入憑證把上次的進度拿回來；順便重查付費狀態
+  let BACK_HUB = false;   // 12/28 從收費頁按「回到問卷」回來（網址 #hub）
   async function acctBoot() {
     const a = acctGet(); if (!a || !a.token) return;
     paidCheck(a.token);
@@ -1843,7 +1844,8 @@ window.EKO_I18N = (function () {
     const dest = I.missing(S.intake).some((m) => m[0] === 'profile') ? 'profile' : 'hub';
     S.resumeView = dest; save();
     try { window.EKO_LOG.tap('會員：已登入，自動接回進度', S); } catch (_) {}
-    if (S.view === 'welcome') return render();   // 在首頁：按開始就會接著填
+    if (S.view === 'welcome' && !BACK_HUB) return render();   // 在首頁：按開始就會接著填
+    BACK_HUB = false;   // 12/28 從收費頁回來：直接到問卷總頁
     return go(dest);
   }
   async function acctEnter(target) {
@@ -5211,6 +5213,7 @@ window.EKO_I18N = (function () {
     const rs = /^reset=([A-Za-z0-9+/]+)\.(\d{6})$/.exec(h);   // 12/24 從重設密碼信的連結進來：Email、驗證碼自動帶好，只要設新密碼
     if (rs) { try { const em = atob(rs[1]); S.intake.contact = Object.assign({}, S.intake.contact, { email: em }); FP = { step: 2, msg: '', ok: '', code: rs[2], pw: '' }; h = 'reset'; } catch (_) { h = ''; } history.replaceState(null, '', location.pathname + location.search); }
     S.view = h === 'reset' && FP.step === 2 ? 'reset' : (JOURNEY.some((j) => j[0] === h) || FORM_STEPS.includes(h)) ? h : 'welcome'; // 從連結進入一律先看到封面；草稿以「繼續評估」接續
+    if (S.view === 'hub') { const a0 = acctGet(); BACK_HUB = !!(a0 && a0.token); S.view = 'welcome'; history.replaceState(null, '', location.pathname + location.search); }   /* 12/28 Maggie：從收費頁按「回到問卷」（#hub）且還在登入：直接回問卷總頁，進度由 acctBoot 接回；沒登入就回首頁 */
     document.addEventListener('change', onChange);
     document.addEventListener('input', (e) => { if (e.target.matches('input[type=text], textarea, input[type=number]')) onChange(e); });
     document.addEventListener('compositionend', (e) => { if (e.target.dataset && (e.target.dataset.bind === 'profile.taxId' || e.target.dataset.bind === 'profile.name')) onChange({ target: e.target, isComposing: false }); });   // 11/26 中文輸入法打完字才查公司名稱
