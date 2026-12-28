@@ -3871,8 +3871,8 @@ window.EKO_I18N = (function () {
       <p class="muted" style="margin:0 0 6px">${idx.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}${idx.length} 段的自評結果${paid ? (left.length ? `；再完成${left.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}，就能取得商模診斷報告` : '') : idx.length < FREE_SECS ? `；再完成「${esc(I.SECTIONS[[0, 1, 2].find((i) => !idx.includes(i))].title)}」，三段免費內容就全部完成` : ''}。</p></div>
       ${mergedCard(idx)}
       <details class="f3more"><summary>看各段的小結</summary>${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}</details>
-      ${paid && !left.length ? `<div class="sumcard" style="text-align:center;width:100%;box-sizing:border-box"><button class="btn primary payup" style="max-width:360px;margin:4px auto 10px" ${latest() ? 'data-go="dash"' : 'id="generate"'}>看完整報告</button><p style="margin:0"><button class="linkbtn" data-go="hub">回到問卷總頁</button></p></div>`
-      : paid ? `<div class="sumcard"><div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-go="assess" data-sec="${left[0]}">繼續下一段：${esc(I.SECTIONS[left[0]].title)} →</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></div>`
+      ${paid && !left.length ? `<div style="text-align:center;margin:18px 0 8px"><button class="btn primary payup" style="max-width:360px;margin:4px auto 10px" ${latest() ? 'data-go="dash"' : 'id="generate"'}>看完整報告</button><p style="margin:0"><button class="linkbtn" data-go="hub">回到問卷總頁</button></p></div>`
+      : paid ? `<div><div class="navrow" style="justify-content:flex-start;flex-wrap:wrap;margin:18px 0 8px"><button class="btn primary" data-go="assess" data-sec="${left[0]}">繼續下一段：${esc(I.SECTIONS[left[0]].title)} →</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></div>`
       : `<div class="sumcard"><p class="sumlock">🔒 完成第 4、5 段（付費），即可取得完整商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>
       <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-lock="第 4 段：${esc(I.SECTIONS[3].title)}">升級付費，看完整報告</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></div>`}</main>`;
   }
@@ -3912,16 +3912,16 @@ window.EKO_I18N = (function () {
     const secs = I.SECTIONS.map((s, i) => {
       const a = secAnswered(s), t = I.sectionQuestions(s).length, done = a === t, opt = false, lk = secLocked(i);
       const out = i === 4 ? '本段小結卡＋解鎖「診斷總覽」「策略方向」' : '本段小結卡';
-      return `<div class="hubc${done ? ' done' : ''}"><div class="hubtop"><span class="hubn">${done ? '✓' : i + 1}</span>${lk ? '<span class="hubreq pay">🔒 付費</span>' : i >= FREE_SECS ? '<span class="hubreq">付費會員</span>' : '<span class="hubreq">免費</span>'}<span class="hubq">${done ? '已完成' : a ? `${a}/${t} 題` : `${t} 題`}</span></div>
+      return `<div class="hubc${done ? ' done' : ''}"><div class="hubtop"><span class="hubn">${done ? '✓' : i + 1}</span>${lk ? '<span class="hubreq pay">🔒 付費</span>' : i >= FREE_SECS ? '<span class="hubreq">🔓 付費會員</span>' : '<span class="hubreq">免費</span>'}<span class="hubq">${done ? '已完成' : a ? `${a}/${t} 題` : `${t} 題`}</span></div>
         <div class="hubhook">${esc(s.hook)}</div><h3>${esc(s.title)}</h3><p>${esc(s.orig)}</p><div class="hubout">填完得到：${out}</div>
         <div class="hubbtns">${done ? `<button class="btn small ghost" data-go="secdone" data-card="${i}">看小結</button><button class="btn small ghost" data-go="assess" data-sec="${i}">修改</button>` : lk ? `<button class="btn small ghost" data-lock="第 ${i + 1} 段：${esc(s.title)}">🔒 付費解鎖</button>` : `<button class="btn small primary" data-go="assess" data-sec="${i}">${a ? '繼續' : '開始'} →</button>`}</div></div>`;
     }).join('');
     const ext = EXT.map((e) => { const d = extIsDone(e.k), lk = extLocked();
-      return `<div class="hubc${d ? ' done' : ''}"><div class="hubtop"><span class="hubreq opt${lk ? ' pay' : ''}">${d ? '✓ 已完成' : lk ? '🔒 付費' : '付費會員'}</span></div>
+      return `<div class="hubc${d ? ' done' : ''}"><div class="hubtop"><span class="hubreq opt${lk ? ' pay' : ''}">${d ? '✓ 已完成' : lk ? '🔒 付費' : '🔓 付費會員'}</span></div>
         <div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>${esc(e.sub)}</p><div class="hubout">填完解鎖：「${esc(e.unlock)}」</div>
         <div class="hubbtns">${lk ? `<button class="btn small ghost" data-lock="延伸評估：${esc(e.name)}">🔒 付費解鎖</button>` : `<button class="btn small ${d ? 'ghost' : 'primary'}" data-go="${e.k}">${d ? '修改' : '開始 →'}</button>`}</div></div>`; }).join('')
       + ['orgs', 'orgc'].map((k) => { const O = ORG[k], r = orgScores(k), d = r.total != null, lk = extLocked();
-        return `<div class="hubc${d ? ' done' : ''}"><div class="hubtop"><span class="hubreq opt${lk ? ' pay' : ''}">${d ? '✓ 已完成' : lk ? '🔒 付費' : '付費會員'}</span><span class="hubq">${orgItems(k).length} 題</span></div>
+        return `<div class="hubc${d ? ' done' : ''}"><div class="hubtop"><span class="hubreq opt${lk ? ' pay' : ''}">${d ? '✓ 已完成' : lk ? '🔒 付費' : '🔓 付費會員'}</span><span class="hubq">${orgItems(k).length} 題</span></div>
         <div class="hubhook">${esc(O.hook)}</div><h3>${esc(O.name)}</h3><p>${esc(O.sub)}</p><div class="hubout">填完得到：「${esc(O.unlock)}」</div>
         <div class="hubbtns">${lk ? `<button class="btn small ghost" data-lock="延伸評估：${esc(O.name)}">🔒 付費解鎖</button>` : d ? `<button class="btn small ghost" data-go="orgres" data-kind="${k}">看結果</button><button class="btn small ghost" data-go="orgq" data-kind="${k}">修改</button>` : `<button class="btn small primary" data-go="orgq" data-kind="${k}">開始 →</button>`}</div></div>`; }).join('')
       + EXT_SOON.map((e) => `<div class="hubc soon"><div class="hubtop"><span class="hubreq opt">即將推出</span></div><div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>依博士論文設計，題目準備中</p><div class="hubout">敬請期待</div></div>`).join('');
