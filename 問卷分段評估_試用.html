@@ -1823,6 +1823,26 @@ window.EKO_I18N = (function () {
       fetch(acctApi() + '/v1/account/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).then((r) => { if (r.status === 401) acctSet(null); }).catch(() => { /* 下次存檔再試 */ });
     }, 1500);
   }
+  // 12/28 Maggie：網頁記得「已登入」但畫面是空的（重新整理、從收費頁回來）→ 用登入憑證把上次的進度拿回來；順便重查付費狀態
+  async function acctBoot() {
+    const a = acctGet(); if (!a || !a.token) return;
+    paidCheck(a.token);
+    const P = (S.intake && S.intake.profile) || {};
+    if (P.name || P.taxId || Object.keys((S.intake && S.intake.answers) || {}).length) return;   // 畫面上已經有資料：不覆蓋
+    let r = null;
+    try { const res = await fetch(acctApi() + '/v1/account/load', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: a.token }) }); r = await res.json(); } catch (_) { return; }
+    if (!r) return;
+    if (r.status === 'no_session') { acctSet(null); return render(); }   // 登入過期：回到要輸入密碼的狀態
+    const sv = r.saved; if (r.status !== 'ok' || !sv || !sv.intake) return;
+    const keep = { contact: (S.intake.contact && S.intake.contact.email) ? S.intake.contact : (sv.intake.contact || { email: a.email }), consent: consented() ? S.intake.consent : sv.intake.consent };
+    S.intake = Object.assign(I.blankIntake(), sv.intake, keep); if (!S.intake.sustain) S.intake.sustain = BI.blank();
+    if (sv.lang) S.lang = sv.lang;
+    const dest = I.missing(S.intake).some((m) => m[0] === 'profile') ? 'profile' : 'hub';
+    S.resumeView = dest; save();
+    try { window.EKO_LOG.tap('會員：已登入，自動接回進度', S); } catch (_) {}
+    if (S.view === 'welcome') return render();   // 在首頁：按開始就會接著填
+    return go(dest);
+  }
   async function acctEnter(target) {
     const en = S.lang === 'en';
     if (!hasEmail() || !consented()) return go(target);   // 沒填 Email 或沒勾同意：照原本的提示
@@ -5181,7 +5201,7 @@ window.EKO_I18N = (function () {
   function langQS() { const cur = S.lang === 'en' ? 'en' : 'zh'; return (cur === browserLang() && cur === 'zh' ? [] : ['lang=' + cur]).concat(/[?&]free=a(&|$)/.test(location.search) ? ['free=a'] : []); }   // 12/28：預設 B 版；A 版重新整理也保持 A 版
   function init() {
     const qLang = (/[?&]lang=(en|zh)\b/.exec(location.search) || [])[1];   // 12/04 英文版連結 v3_dashboard.html?lang=en
-    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); acctSet(null);   /* 12/24 重新整理＝登出：不然清空後的空白進度會自動存回去，蓋掉已存的答案；要接續就再登入一次 */ S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
+    if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal();   /* 12/28：重新整理不再登出——空白進度本來就不會存回去（acctSave 有擋），已登入的人由 acctBoot 從會員服務接回進度 */ S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
     const fl = document.querySelector('link[data-fonts]'); if (fl) fl.media = 'all';
     let h = (location.hash || '').slice(1);
     const rs = /^reset=([A-Za-z0-9+/]+)\.(\d{6})$/.exec(h);   // 12/24 從重設密碼信的連結進來：Email、驗證碼自動帶好，只要設新密碼
@@ -5209,6 +5229,7 @@ window.EKO_I18N = (function () {
     // 勾同意時焦點留在勾選框，再按 Enter 也能開始
     document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && (e.target.id === 'consent-start' || e.target === document.body) && S.view === 'welcome' && consented()) { e.preventDefault(); const b = $('#start'); if (b && !b.disabled) b.click(); } });
     render();
+    acctBoot();   // 12/28：已登入就接回進度、重查付費
   }
   document.addEventListener('DOMContentLoaded', init);
 })();
