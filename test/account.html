@@ -49,6 +49,7 @@ section.view{padding:36px 0 64px}
     <nav aria-label="頁面">
       <a href="#plans" data-nav="plans">方案</a>
       <a href="#account" data-nav="account">我的會員</a>
+      <a class="btn sm" id="nav-back" hidden>← 回到問卷</a>
       <span id="who" hidden></span>
       <button class="btn sm" id="btn-login">登入</button>
       <button class="btn sm text" id="btn-logout" hidden>登出</button>
@@ -219,7 +220,7 @@ section.view{padding:36px 0 64px}
     <h1 id="res-title">正在確認付款結果</h1>
     <p id="res-text">通常幾秒鐘內會完成，請不要關閉這個頁面。</p>
     <p class="small muted num" id="res-no"></p>
-    <div class="actions"><a class="btn primary" href="#account" id="res-primary">查看我的會員</a><a class="btn" href="#plans" id="res-secondary" hidden>重新選擇方案</a></div>
+    <div class="actions"><a class="btn primary" href="#account" id="res-primary">查看我的會員</a><a class="btn" href="#plans" id="res-secondary" hidden>重新選擇方案</a><a class="btn" id="res-back" hidden>回到問卷</a></div>
   </div>
 </section>
 
@@ -251,6 +252,7 @@ dialog h2{font-size:20px;margin-bottom:6px} dialog .actions{display:flex;gap:10p
         <dl class="kv" id="ac-kv"></dl>
         <div class="notice mid" id="ac-warn" hidden></div>
         <div class="actions">
+          <a class="btn" id="ac-back" hidden>回到問卷</a>
           <a class="btn primary" href="#plans" id="ac-upgrade">查看方案</a>
           <button class="btn danger" type="button" id="ac-cancel" hidden>取消自動續約</button>
         </div>
@@ -335,6 +337,19 @@ if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
 // 各方案在頁面上的說明文字（價格由後端 config.js 提供，不寫在這裡）
 // 一次付清的方案（單次完整報告、ATM 一年方案）在新定價下還沒有價格，先不顯示。要恢復改成 true。
 const SHOW_ONE_TIME_PLANS = false;
+
+// 12/28 Maggie：付完要能回到問卷接著填。問卷開這頁時帶 ?back=問卷的網址（只收本站的路徑），記在這台瀏覽器
+const BACK_KEY = 'eko-back';
+function backUrl() {
+  try {
+    const q = new URLSearchParams(location.search).get('back');
+    if (q && /^\/(?!\/)/.test(q)) localStorage.setItem(BACK_KEY, q);
+    const v = localStorage.getItem(BACK_KEY);
+    if (v && /^\/(?!\/)/.test(v)) return v;
+  } catch (_) {}
+  return location.pathname.replace(/test\/account\.html$/, '問卷分段評估_試用.html');
+}
+const BACK_URL = backUrl();
 
 const $ = (id) => document.getElementById(id);
 // 金額顯示。方案、訂單、扣款紀錄沒有標幣別時一律當成新台幣（後端目前只有新台幣）。
@@ -575,6 +590,8 @@ function currentView() {
   return VIEWS.includes(h) ? h : 'plans';
 }
 function render(view) {
+  const hasBack = BACK_URL !== location.pathname;
+  for (const id of ['nav-back', 'res-back', 'ac-back']) { const el = $(id); if (el) { el.href = BACK_URL; show(el, hasBack); } }
   if (view === 'checkout' && (!state.planId || !account)) view = 'plans';
   if (view === 'pay' && !(api.demo && state.orderNo)) view = 'plans';
   if (view === 'result' && !state.orderNo) view = 'account';

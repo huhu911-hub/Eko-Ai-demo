@@ -3683,7 +3683,7 @@ window.EKO_I18N = (function () {
   const FREE_SECS = 3;
   const secLocked = (i) => i >= FREE_SECS && !isPaid();
   const extLocked = () => !isPaid();
-  const PAY_URL = () => /\/test\//.test(location.pathname) ? 'account.html' : 'test/account.html';
+  const PAY_URL = () => (/\/test\//.test(location.pathname) ? 'account.html' : 'test/account.html') + '?back=' + encodeURIComponent(location.pathname + location.search);   // 12/28：帶問卷網址過去，收費頁才有「回到問卷」
   function showPay(what) {
     if (document.getElementById('pay-ov')) return;
     const ov = document.createElement('div'); ov.id = 'pay-ov';
