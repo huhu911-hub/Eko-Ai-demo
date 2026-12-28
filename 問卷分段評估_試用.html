@@ -1799,7 +1799,7 @@ window.EKO_I18N = (function () {
     if (!hasEmail()) { FP.msg = en ? 'Please fill in your email above first.' : '請先在上面填 Email。'; return render(); }
     if (id === 'fp-send') {
       let st = 0, r = null; try { const res = await fetch(acctApi() + '/v1/account/forgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, lang: S.lang, page: location.origin + location.pathname + location.search }) }); st = res.status; r = await res.json(); } catch (_) {}
-      if (r && r.status === 'sent') { FP.step = 2; FP.ok = en ? `If this email has an account, a code has been sent to ${email}. Please check your inbox (and spam folder).` : `如果這個 Email 有註冊過，驗證碼已寄到 ${email}，請到信箱收信（也看一下垃圾郵件）。`; }
+      if (r && r.status === 'sent') { FP.step = 2; FP.ok = en ? `If ${email} has an EKO AI account, a code has been sent there. Please check your inbox (and spam folder). If nothing arrives, check that this is the email you signed up with.` : `如果 ${email} 有註冊過 EKO AI，驗證碼已經寄過去了，請到信箱收信（也看一下垃圾郵件）。沒收到的話，請確認這是不是當初註冊用的 Email。`; }
       else FP.msg = r && r.status === 'wait' ? (en ? 'Please wait a minute before sending again.' : '請等 1 分鐘再重新寄送。') : r && r.status === 'too_many' ? (en ? 'Too many requests today. Please try tomorrow.' : '今天寄太多次了，請明天再試。') : (en ? 'The email could not be sent right now. Please try again later.' : '驗證信暫時寄不出去，請稍後再試。');
       try { window.EKO_LOG.tap('會員：忘記密碼寄驗證碼', S); } catch (_) {}
       return render();
