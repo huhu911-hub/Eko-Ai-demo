@@ -168,7 +168,8 @@ html.home-new .hero .contact-line, html.home-new .hero .consent-line { max-width
 .steps-intro span { font-size: 13px; color: var(--muted); }
 .fineprint { color: var(--faint); font-size: 12px; padding-block: 16px 40px; }
 /* 11/20 Maggie：13 吋筆電一進首頁，一個畫面看完標題、說明、告知同意、按鈕與四個步驟；「只要調間距」，字級不動（只在螢幕高度 ≤ 1000px 的電腦套用；大螢幕不變） */
-.hero .consent-line { margin: 0; color: var(--faint); font-size: 12px; } /* 11/20 Maggie：字級跟頁尾「這是初步評估…」一樣 */
+.hero .consent-line { margin: 0; color: var(--faint); font-size: 12px; }
+.hero .consent-line.needc { border: 2px solid #f0a040; border-radius: 10px; padding: 8px 10px; box-shadow: 0 0 0 4px rgba(240, 160, 64, .22); animation: ekoMailPulse 1.2s ease-in-out 2; } .hero .consent-line.needc label { color: #f6c27a; font-weight: 600; }   /* 12/28 沒勾同意就按 Enter：橘色框提醒 */ /* 11/20 Maggie：字級跟頁尾「這是初步評估…」一樣 */
 .hero .consent-line p { margin: 0 0 6px; max-width: calc(50vw - 90px); } /* 11/20 Maggie 改寫文字（拿掉括號），一行顯示；螢幕較窄時才換行，避免壓到右邊綠色球體 */
 .hero .consent-line label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .hero .consent-line .need { color: var(--bad); margin: 6px 0 0; }
@@ -1681,7 +1682,7 @@ window.EKO_I18N = (function () {
   const consented = () => !!(S.intake.consent && S.intake.consent.agreed);
   function consentBox() {
     const L = S.lang === 'en' ? 'en' : 'zh';
-    return `<div class="consent-line"><p>${esc(START_CONSENT[L])}</p>
+    return `<div class="consent-line${S.needConsent && !consented() ? ' needc' : ''}"><p>${esc(START_CONSENT[L])}</p>
       <label><input type="checkbox" id="consent-start"${consented() ? ' checked' : ''}>${esc(START_CONSENT_OK[L])}</label>${S.needConsent && !consented() ? `<p class="need">${L === 'en' ? 'Please tick the box above to start.' : '請先勾選上面的同意，才能開始填寫。'}</p>` : ''}</div>`;
   }
   // 12/04 Howard／Maggie：首頁先放可以留 Email 的欄位（12/04 下午改必填；Howard 還沒定獎勵，寫「日後會收到」，免得以為填完馬上收到；文字 Maggie 12/04 定），要請朋友、高階主管、決策者測試，之後寄測試獎勵。
@@ -5172,6 +5173,20 @@ window.EKO_I18N = (function () {
     document.addEventListener('compositionend', (e) => { if (e.target.dataset && (e.target.dataset.bind === 'profile.taxId' || e.target.dataset.bind === 'profile.name')) onChange({ target: e.target, isComposing: false }); });   // 11/26 中文輸入法打完字才查公司名稱
     document.addEventListener('input', (e) => { if (e.target.id === 'acct-pw') { ACCT_PW = e.target.value; if (ACCT_MSG) { ACCT_MSG = ''; const n = e.target.parentElement.querySelector('.need'); if (n) n.remove(); } } });   // 12/23
     document.addEventListener('click', onClick);
+    // 12/28 Maggie：首頁填完 Email／密碼直接按 Enter——還沒勾同意就把同意框標橘色提醒；勾了就等於按「找出我的永續商機」
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || S.view !== 'welcome' || !['contact-email', 'acct-pw'].includes(e.target.id)) return;
+      e.preventDefault();
+      const em = $('#contact-email'); if (em) onChange({ target: em });
+      if (!consented()) {
+        S.needConsent = true; render();
+        const cb = $('#consent-start'); if (cb) { cb.scrollIntoView({ block: 'center', behavior: 'smooth' }); cb.focus({ preventScroll: true }); }
+        return;
+      }
+      const b = $('#start'); if (b && !b.disabled) b.click();
+    });
+    // 勾同意時焦點留在勾選框，再按 Enter 也能開始
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && (e.target.id === 'consent-start' || e.target === document.body) && S.view === 'welcome' && consented()) { e.preventDefault(); const b = $('#start'); if (b && !b.disabled) b.click(); } });
     render();
   }
   document.addEventListener('DOMContentLoaded', init);
