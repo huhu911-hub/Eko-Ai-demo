@@ -115,6 +115,15 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .brand b { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
 .brand:hover { border-color: var(--accent); }
 .site-nav { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.acctnav { position: relative; margin-left: 4px; display: flex; gap: 8px; } .acctnav[hidden] { display: none; } .acctnav .mbtn.out { color: var(--muted); } .site-nav:not([hidden]) + .acctnav { margin-left: 0; }
+.acctnav .mbtn { display: flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 14px; padding: 6px 14px; cursor: pointer; }
+.acctnav .mbtn:hover, .acctnav .mbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.acctnav .mbtn .tier { font-size: 11px; border: 1px solid currentColor; border-radius: 999px; padding: 0 7px; color: var(--accent); }
+.mmenu { position: absolute; right: 0; top: calc(100% + 8px); width: 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); z-index: 20; }
+.mmenu .mrow { font-size: 13px; color: var(--muted); margin: 0 0 4px; } .mmenu .mrow b { color: var(--ink); font-weight: 600; word-break: break-all; }
+.mmenu .mact { display: grid; gap: 8px; margin-top: 12px; } .mmenu .mact .btn { width: 100%; text-align: center; text-decoration: none; }
+.mmenu label { display: block; font-size: 13px; margin: 8px 0 4px; } .mmenu input { width: 100%; box-sizing: border-box; }
+.mmenu .need, .mmenu .acct-ok { font-size: 13px; margin: 8px 0 0; }
 .site-nav .lang { background: none; border: 0; color: var(--muted); font-size: 14px; padding: 4px 6px; }
 .site-nav .lang b { color: var(--ink); }
 .site-nav .nav-btn { padding: 7px 18px; font-size: 14px; }
@@ -622,6 +631,7 @@ details.gov > summary { font-size: 12px; color: var(--faint); }
   <button class="brand" id="go-home" type="button"><img alt="EKO AI" src="data:image/jpeg;base64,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"><b>Business Model Intelligence</b><span class="preview-tag">Preview V6.3</span></button>
   <ol class="journey" id="journey"></ol>
   <nav class="site-nav" id="site-nav" aria-label="網站" hidden></nav>
+  <div class="acctnav" id="acct-nav" hidden></div>
 </div></header>
 <div id="app"></div>
 <footer class="site"><div class="wrap">EKO AI 初步評估 Demo｜EcoStrategy。</div></footer>
@@ -1639,7 +1649,65 @@ window.EKO_I18N = (function () {
     $('#site-nav').hidden = !cover;
     $('#site-nav').innerHTML = cover ? `${HOME_OLD ? '' : `<button type="button" class="btn small ghost nav-btn" id="about-btn">${(en ? COVER.en : COVER.zh).more}</button>
 `}<button type="button" class="lang" id="lang">${en ? '<b>English</b> / 中文' : 'English / <b>中文</b>'}</button>` : '';   // 12/04 Maggie：測試階段沒有註冊、登入，右上角「註冊」「登入」先拿掉
+    acctNav();
   }
+  // 12/28 Maggie：「右上角應該會有會員的項目」——登入後右上角有「會員」，點開看帳號、是免費還是哪一種付費會員、修改密碼、我的會員、登出
+  let PLAN_NAME = '';
+  function acctNav() {
+    const box = document.getElementById('acct-nav'), a = acctGet(); if (!box) return;
+    const open = !!document.getElementById('mmenu');
+    if (open && a && a.token) return;   // 選單開著時不重畫（裡面可能正在打密碼）
+    if (!a || !a.token) { box.hidden = false; box.innerHTML = `<button type="button" class="mbtn" id="mm-in">${S.lang === 'en' ? 'Sign in' : '登入'}</button>`; return; }   // 12/28 Maggie：沒登入時右上角是「登入」
+    const en = S.lang === 'en';
+    box.hidden = false;
+    box.innerHTML = `<button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="false">${en ? 'Account' : '會員'}<span class="tier">${isPaid() ? (en ? 'Pro' : '付費') : (en ? 'Free' : '免費')}</span><span aria-hidden="true">▾</span></button><button type="button" class="mbtn out" id="mm-out2">${en ? 'Sign out' : '登出'}</button>`;   // 12/28 Maggie：登入狀態右上角要有「登出」
+  }
+  function planLabel() { const en = S.lang === 'en'; return isPaid() ? (PLAN_NAME || (en ? 'Pro' : '專業版')) : (en ? 'Free member' : '免費會員'); }
+  function menuHtml(mode, msg, ok) {
+    const en = S.lang === 'en', a = acctGet() || {};
+    const info = `<p class="mrow">${en ? 'Account' : '帳號'}：<b>${esc(a.email || '')}</b></p><p class="mrow">${en ? 'Plan' : '方案'}：<b>${esc(planLabel())}</b></p>`;
+    const m = msg ? `<p class="need">${esc(msg)}</p>` : '', k = ok ? `<p class="cnote acct-ok">${esc(ok)}</p>` : '';
+    if (mode === 'pw') return info + `<label for="mm-old">${en ? 'Current password' : '目前的密碼'}</label><input type="password" id="mm-old" autocomplete="current-password" maxlength="200">
+      <label for="mm-new">${en ? 'New password (at least 8 characters)' : '新密碼（至少 8 碼）'}</label><input type="password" id="mm-new" autocomplete="new-password" maxlength="200">
+      <label for="mm-new2">${en ? 'New password again' : '再輸入一次新密碼'}</label><input type="password" id="mm-new2" autocomplete="new-password" maxlength="200">${m}
+      <div class="mact"><button type="button" class="btn primary small" id="mm-pwsave">${en ? 'Change password' : '確定修改'}</button><button type="button" class="btn ghost small" id="mm-back">${en ? 'Back' : '返回'}</button></div>`;
+    return info + m + k + `<div class="mact"><a class="btn small ${isPaid() ? 'ghost' : 'primary'}" href="${PAY_URL()}#${isPaid() ? 'account' : 'plans'}">${isPaid() ? (en ? 'My membership' : '查看我的會員') : (en ? 'Upgrade' : '升級付費')}</a>${isPaid() ? '' : `<a class="btn small ghost" href="${PAY_URL()}#account">${en ? 'My membership' : '查看我的會員'}</a>`}
+      <button type="button" class="btn ghost small" id="mm-pw">${en ? 'Change password' : '修改密碼'}</button><button type="button" class="btn ghost small" id="mm-out">${en ? 'Sign out' : '登出'}</button></div>`;
+  }
+  function menuClose() { const m = document.getElementById('mmenu'); if (m) m.remove(); const b = document.getElementById('mbtn'); if (b) b.setAttribute('aria-expanded', 'false'); acctNav(); }
+  function menuOpen(mode, msg, ok) {
+    let m = document.getElementById('mmenu'); const box = document.getElementById('acct-nav'); if (!box) return;
+    if (!m) { m = document.createElement('div'); m.id = 'mmenu'; m.className = 'mmenu'; m.setAttribute('role', 'dialog'); box.appendChild(m); }
+    m.innerHTML = menuHtml(mode, msg, ok); const b = document.getElementById('mbtn'); if (b) b.setAttribute('aria-expanded', 'true');
+    if (mode === 'pw') { const o = document.getElementById('mm-old'); if (o) o.focus(); }
+  }
+  async function menuAct(id) {
+    const en = S.lang === 'en';
+    if (id === 'mbtn') return document.getElementById('mmenu') ? menuClose() : menuOpen('');
+    if (id === 'mm-pw') return menuOpen('pw');
+    if (id === 'mm-in') { if (S.view !== 'welcome') go('welcome'); const e = $('#contact-email'), p = $('#acct-pw'); const t = e && !e.value ? e : (p || e); if (t) { try { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } catch (_) {} } return; }   // 登入＝回首頁填 Email＋密碼
+    if (id === 'mm-back') return menuOpen('');
+    if (id === 'mm-out' || id === 'mm-out2') { menuClose(); acctSet(null); clearAllLocal(); S.intake = I.blankIntake(); ACCT_PW = ''; ACCT_MSG = ''; PAID = false; PLAN_NAME = ''; save(); return go('welcome'); }
+    if (id === 'mm-pwsave') {
+      const g = (x) => (document.getElementById(x) || {}).value || '', old = g('mm-old'), pw = g('mm-new'), pw2 = g('mm-new2');
+      const again = (t) => { menuOpen('pw', t); };
+      if (!old) return again(en ? 'Please enter your current password.' : '請輸入目前的密碼。');
+      if (pw.length < 8) return again(en ? 'The new password needs at least 8 characters.' : '新密碼至少要 8 碼。');
+      if (pw !== pw2) return again(en ? 'The two new passwords do not match.' : '兩次輸入的新密碼不一樣。');
+      const a = acctGet(); if (!a || !a.token) return menuClose();
+      const btn = document.getElementById('mm-pwsave'); if (btn) { btn.disabled = true; btn.textContent = en ? 'Saving…' : '修改中…'; }
+      let r = null; try { r = await acctPost('/v1/account/password', { token: a.token, old, password: pw }); } catch (_) { /* 下面處理 */ }
+      if (r && r.status === 'ok' && r.token) { acctSet(Object.assign({}, a, { token: r.token })); return menuOpen('', '', en ? 'Password changed. Use the new password next time you sign in.' : '密碼已修改，下次登入請用新密碼。'); }
+      if (r && r.status === 'no_session') { menuClose(); acctSet(null); return go('welcome'); }
+      return again(!r ? (en ? 'Could not connect. Please try again later.' : '暫時連不上，請稍後再試。') : r.status === 'wrong_password' ? (en ? `The current password is wrong (${r.left} tries left).` : `目前的密碼不對（還可以試 ${r.left} 次）。`) : r.status === 'locked' ? (en ? 'Too many wrong tries. Please wait 15 minutes.' : '錯太多次了，請 15 分鐘後再試。') : r.status === 'bad_password' ? (en ? 'The new password needs at least 8 characters.' : '新密碼至少要 8 碼。') : (en ? 'Could not change the password. Please try again later.' : '暫時改不了，請稍後再試。'));
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest && e.target.closest('#mbtn, #mm-in, #mm-pw, #mm-back, #mm-out, #mm-out2, #mm-pwsave');
+    if (t) { e.preventDefault(); e.stopPropagation(); return menuAct(t.id); }
+    if (document.getElementById('mmenu') && !e.target.closest('#acct-nav')) menuClose();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('mmenu')) menuClose(); if (e.key === 'Enter' && e.target && /^mm-(old|new|new2)$/.test(e.target.id)) { e.preventDefault(); menuAct('mm-pwsave'); } });
   function go(view, opts = {}) {
     if ((FORM_STEPS.includes(view) || ['dash', 'report', 'diagnosis', 'advice', 'midresult', 'answers'].includes(view)) && !consented()) { S.needConsent = true; view = 'welcome'; opts = {}; } // 11/20 告知同意
     // 12/04 Maggie：Email 改必填——「如果沒填寫，也不給過…亮這個 EMAIL 框框，讓他們知道要填寫」
@@ -1721,7 +1789,7 @@ window.EKO_I18N = (function () {
   const isPaid = () => PAID;
   async function paidCheck(token) {
     try { const r = await fetch(BILL_API + '/v1/me', { headers: { Authorization: 'Bearer ' + token } }); const j = r.ok ? await r.json() : null;
-      const was = PAID; PAID = !!(j && j.entitlement && j.entitlement.tier && j.entitlement.tier !== 'free'); if (was !== PAID) render(); } catch (_) { PAID = false; }
+      const was = PAID, wasN = PLAN_NAME; PAID = !!(j && j.entitlement && j.entitlement.tier && j.entitlement.tier !== 'free'); PLAN_NAME = PAID && j.entitlement.subscription ? String(j.entitlement.subscription.plan_name || '') : ''; if (was !== PAID || wasN !== PLAN_NAME) render(); } catch (_) { PAID = false; }
   }
   const acctGet = () => { try { return JSON.parse(sessionStorage.getItem(ACCT_KEY)); } catch (_) { return null; } };
   const acctSet = (v) => { try { v ? sessionStorage.setItem(ACCT_KEY, JSON.stringify(v)) : sessionStorage.removeItem(ACCT_KEY); } catch (_) { /* 無法儲存時不記住登入 */ } };
@@ -3128,7 +3196,7 @@ window.EKO_I18N = (function () {
   // 內容沿用既有計算與段落，只重新編排，不改任何計算。Howard 兩套規則打架時的取捨（Maggie：「你都做完」）：
   // 「現在先做什麼」的先後用策略前瞻的排序（會看期限與公司自己的需求）；碳相關清單合成一份，分「需要什麼／可以怎麼做／還缺什麼／可以用什麼方案」。
   // 12/03 Maggie：中小企業自評處處加「非同業比較」像在強調缺點；已寫「您的自評」就好，6 處都拿掉
-  const RPG = [['r1', '診斷總覽'], ['r2', '策略方向'], ['r3', '轉型動因'], ['r4', '外部要求分析'], ['r5', '可行性評估'], ['r6', '行動優先順序'], ['r7', '方法與依據']];   // 11/25 Maggie 核可：改用較專業的頁名
+  const RPG = [['r1', '診斷總覽'], ['r2', '策略方向'], ['r3', '轉型動因'], ['r4', '外部要求分析'], ['r5', '可行性評估'], ['r6', '行動優先順序'], ['r8', '五力整合小結'], ['r7', '方法與依據']];   // 12/28 Maggie：整合小結放進報告當一個分頁，不跟報告並列   // 11/25 Maggie 核可：改用較專業的頁名
   const RFROM = { r1: '公司資料、37 題', r2: '37 題、創新目標', r3: '創新目標與市場變化、公司自己的需求與營運問題', r4: '永續與能源相關條件，以及政府公開資料', r5: '補充的能力與預算、永續與能源相關條件', r6: '以上全部' };
   const RCSS = `<style>.rsrc{font-size:13px;color:var(--muted);margin:-4px 0 14px}.rhead{margin:6px 0 12px}.rhead h3{font-size:20px;margin:0 0 2px}.rlead{font-size:16px;line-height:1.7;background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin:0 0 16px}
     .rsum{display:grid;gap:10px;margin:12px 0}.rsum .ri{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.rsum .ri h4{margin:0 0 4px;font-size:15px}.rsum .ri p{margin:0 0 6px}
@@ -3644,21 +3712,21 @@ window.EKO_I18N = (function () {
     // 12/01 Howard：每一頁先出現圖，再一段簡短結論，最後才是文字細節（「有幾項沒有填寫」移到頁面最下面，見 viewDash）
     // 診斷總覽：同業位置到自評落差的圖放最上面，接著結論與「最急的事／要先查清楚的事／方向的第一步」
     const [vis, rest] = page === 'r1' ? [dashP1(x, 'vis') + dashP2(x, 'vis'), rptCards(x, d) + dashP1(x, 'txt') + rptDiff() + dashP2(x, 'txt') + rptFacts()]
-      : page === 'r2' ? rptR2(x, d) : page === 'r3' ? rptR3(x, d) : page === 'r4' ? rptR4(x, d) : page === 'r5' ? rptR5(x, d) : page === 'r6' ? rptR6(x, d) : ['', rptR7(x, d)];
+      : page === 'r2' ? rptR2(x, d) : page === 'r3' ? rptR3(x, d) : page === 'r4' ? rptR4(x, d) : page === 'r5' ? rptR5(x, d) : page === 'r6' ? rptR6(x, d) : page === 'r8' ? ['', `<div><p class="dh" style="margin:0 0 12px">把 37 題五段的自評放在一起看：各段平均、比較有把握與最需要加強的項目。這一頁只看您自己的自評，沒有跟同業比。</p></div>${mergedCard(I.SECTIONS.map((_, i) => i))}`] : ['', rptR7(x, d)];
     return RCSS + rHead(page, x) + vis + (page === 'r7' ? '' : lead) + rest;
   }
   function viewDash() {
     const REQ = window.ENGINE.QUESTIONS, nQ = REQ.length, done = REQ.filter((q) => S.intake.answers[q.id] != null).length;
     if (done < nQ) { const sec = I.SECTIONS.findIndex((s) => I.sectionQuestions(s).some((q) => S.intake.answers[q.id] == null));
       return `<main class="wrap form"><h2 class="page">還差 ${nQ - done} 題</h2><p class="page-sub">完成全部 5 段就能產生商模診斷報告。</p><div class="navrow"><button class="btn primary" data-go="assess" data-sec="${Math.max(0, sec)}">回到問卷</button></div></main>`; }
-    if (!latest()) return `<main class="wrap form"><h2 class="page">還沒有報告</h2><p class="page-sub">5 段都已經答完，可以產生商模診斷報告。</p><div class="navrow"><button class="btn primary" id="generate">產生商模診斷報告</button><button class="btn ghost" data-go="hub">回到評估項目</button></div></main>`;
-    const x = dashCtx(), page = /^r[1-7]$/.test(S.page) && !HIDE_PG.includes(S.page) ? S.page : 'r1';   // 11/25 Maggie：拿掉一頁結論，一進來就是「現在在哪裡」（舊的 r0、d1–d4 一律回到這頁）
+    if (!latest()) return `<main class="wrap form"><h2 class="page">還沒有報告</h2><p class="page-sub">5 段都已經答完，可以產生商模診斷報告。</p><div class="navrow"><button class="btn primary" id="generate">產生商模診斷報告</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></main>`;
+    const x = dashCtx(), page = /^r[1-8]$/.test(S.page) && !HIDE_PG.includes(S.page) ? S.page : 'r1';   // 11/25 Maggie：拿掉一頁結論，一進來就是「現在在哪裡」（舊的 r0、d1–d4 一律回到這頁）
     const body = lockBox(page) || dashRpt(x, page);
     return `<main class="wrap dash"><p class="dsub" style="margin:0">EKO Business-Model Diagnosis</p><h2 class="dt">${esc(x.name)}｜商業模式診斷報告</h2>
       <p class="dsub">${x.pub ? `${esc(x.pub.ind)}・股票代號 ${esc(x.code)}・` : ''}${x.pub ? '公開資料＋您的問卷自評' : '您的問卷自評'}</p>
       ${x.code === '9999' ? '<div class="warnbox" style="margin:10px 0">這是虛構的示範公司，不是真的上市櫃公司。財務、碳排、專利等數字都取自「次組件」產業 348 家的中位數，只用來展示報告長什麼樣子；同業名次與級距是拿這組數字跟真實公司比出來的。</div>' : ''}
       <nav class="dtabs" aria-label="報告目錄">${RPG.filter(([k]) => !HIDE_PG.includes(k)).map(([k, zh]) => `<button type="button" data-dpage="${k}" class="${k === page ? 'on' : ''}">${lockNeed(k).length ? '🔒 ' : ''}${zh}</button>`).join('')}</nav>
-      <div class="ptools" style="margin-bottom:14px"><button class="btn small ghost" data-go="hub">回到評估項目</button><button class="btn small ghost" data-go="assess" data-sec="0">修改問卷答案</button><button class="btn small ghost" id="new">評估另一家公司</button></div>
+      <div class="ptools" style="margin-bottom:14px"><button class="btn small ghost" data-go="hub">回到問卷總頁</button><button class="btn small ghost" data-go="assess" data-sec="0">修改問卷答案</button><button class="btn small ghost" id="new">評估另一家公司</button></div>
       ${body}
       ${gapBox()}
       ${shareBox()}
@@ -3708,7 +3776,7 @@ window.EKO_I18N = (function () {
     return `<main class="wrap form"><div class="eyebrow">延伸評估 · ${esc(O.name)}</div><h2 class="page">${esc(O.name)}</h2>
       <p class="page-sub">${esc(O.hook)}這一段共 ${its.length} 題，約 3 分鐘。請依貴公司推出新產品、新服務時的實際情況，選擇每一項的重要程度（1＝非常不重要、5＝非常重要）。題目出自博士論文的研究問卷。</p>
       ${body}<div id="gen-msg"></div>
-      <div class="navrow"><button class="btn ghost" data-go="hub">回到評估項目</button><button class="btn primary" id="org-done" data-kind="${kind}">完成，看結果（${n}/${its.length}）</button></div></main>`;
+      <div class="navrow"><button class="btn ghost" data-go="hub">回到問卷總頁</button><button class="btn primary" id="org-done" data-kind="${kind}">完成，看結果（${n}/${its.length}）</button></div></main>`;
   }
   function viewOrgRes() {
     const kind = S.orgKind || 'orgc', O = ORG[kind], r = orgScores(kind);
@@ -3722,7 +3790,7 @@ window.EKO_I18N = (function () {
       ${rows}
       <p class="note" style="margin-top:14px">${finding}</p>
       <p class="note">以上為您的自評，不跟其他公司比較。分數 4 分以上「重視」、3 分以上「普通」，其餘「較不重視」。</p>
-      <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" data-go="orgq" data-kind="${kind}">修改答案</button><button class="btn primary" data-go="hub">回到評估項目</button></div></div></main>`;
+      <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" data-go="orgq" data-kind="${kind}">修改答案</button><button class="btn primary" data-go="hub">回到問卷總頁</button></div></div></main>`;
   }
 
   // 12/24 Maggie：付費範圍——商模五力第 1–3 段免費；第 4、5 段與延伸評估三塊（碳資產、組織架構、組織文化）付費
@@ -3748,7 +3816,9 @@ window.EKO_I18N = (function () {
   const FREE_MODE = (() => { try { return new URLSearchParams(location.search).get('free') === 'a' ? 'a' : 'b'; } catch (_) { return 'b'; } })();
   const free3Done = () => I.SECTIONS.slice(0, FREE_SECS).every(secDone);
   const freeDoneIdx = () => I.SECTIONS.slice(0, FREE_SECS).map((s, i) => secDone(s) ? i : -1).filter((i) => i >= 0);
-  const showMerged = () => FREE_MODE === 'b' && !isPaid() && freeDoneIdx().length >= 2;   // 12/24 Maggie：免費三段做完兩段，就能看已完成段落的整合小結
+  // 12/28 Maggie：付費會員也要有整合小結——已完成的段落（五段裡任兩段以上、還沒全部做完）合成一張；全部做完就看完整報告
+  const doneIdx = () => isPaid() ? I.SECTIONS.map((s, i) => secDone(s) ? i : -1).filter((i) => i >= 0) : freeDoneIdx();
+  const showMerged = () => FREE_MODE === 'b' && doneIdx().length >= 2 && !(isPaid() && coreDone());   // 12/24 Maggie：免費三段做完兩段，就能看已完成段落的整合小結
   // 12/24 Maggie：「這是總結兩段的小卡？」→ 已完成的段落要合成一張卡：各段平均、整體最強／最弱、一句總結
   function secScores(i) {
     const sec = I.SECTIONS[i], ans = S.intake.answers, out = [];
@@ -3769,7 +3839,7 @@ window.EKO_I18N = (function () {
       <div class="sumdots" style="margin:4px 0 12px">${I.SECTIONS.map((x) => `<i class="${secDone(x) ? 'on' : ''}"></i>`).join('')}</div>
       <p style="margin:0 0 8px">用您目前的答案拼出來的「三種競爭方式」相對配置：</p>
       ${ts.map((t) => { const [g, n] = cov(t); return `<div class="sumrow"><div class="sumrt"><b>${esc(name(t))}</b><span class="sumsc">${mix[t].toFixed(1)} / 5</span></div><div class="sumbar"><span style="width:${Math.round(mix[t] / 5 * 100)}%;background:${t === top ? '#7fd1c7' : '#5f7f7a'}"></span></div><p class="muted sumdef">已看到 ${g} / ${n} 個相關要素${g < n ? '，還有 ' + (n - g) + ' 個沒拼上' : '，這一塊已經完整'}</p></div>`; }).join('')}${D.TYPE_ORDER.filter((t) => mix[t] == null).map((t) => `<div class="sumrow"><div class="sumrt"><b>${esc(name(t))}</b><span class="sumsc muted">還沒拼上</span></div><div class="sumbar"><span style="width:0"></span></div><p class="muted sumdef">已看到 0 / ${cov(t)[1]} 個相關要素</p></div>`).join('')}
-      <p class="sumtake">以目前拼好的部分來看，貴公司比較偏向「${esc(name(top))}」${vs}${!nextSec ? '' : I.SECTIONS.indexOf(nextSec) < FREE_SECS ? `再完成「${esc(nextSec.title)}」，這張圖會更清楚。` : `剩下的「${esc(I.SECTIONS[3].title)}」「${esc(I.SECTIONS[4].title)}」兩塊（付費），可以把整張圖補齊，並產生完整的商模診斷報告。`}</p></div>`;
+      <p class="sumtake">${nextSec ? '以目前拼好的部分來看' : '五塊都拼好了，整體來看'}，貴公司比較偏向「${esc(name(top))}」${vs}${!nextSec ? '' : (isPaid() || I.SECTIONS.indexOf(nextSec) < FREE_SECS) ? `再完成「${esc(nextSec.title)}」，這張圖會更清楚。` : `剩下的「${esc(I.SECTIONS[3].title)}」「${esc(I.SECTIONS[4].title)}」兩塊（付費），可以把整張圖補齊，並產生完整的商模診斷報告。`}</p></div>`;
   }
   function mergedCard(idx) {
     const st = (v) => v >= 4 ? '強' : v >= 3 ? '具備' : v <= 2 ? '偏低' : '不足';
@@ -3791,17 +3861,20 @@ window.EKO_I18N = (function () {
       <div><div class="qtitle" style="font-size:15px">最需要加強的</div>${low.length ? `<ul>${low.map(li).join('')}</ul>` : '<p class="muted">各項自評都在 3 分以上。</p>'}</div></div></div>`;
   }
   function viewFree3() {
-    const idx = freeDoneIdx(); if (idx.length < 2) return viewHub();
+    const idx = doneIdx(), paid = isPaid(); if (idx.length < 2) return viewHub();
+    const left = I.SECTIONS.map((s, i) => i).filter((i) => !idx.includes(i));
     const keep = S.cardSec; const parts = [];
     for (const i of idx) { S.cardSec = i; const h = viewSecDone(); const m = /<div class="sumcard">([\s\S]*?)<div class="sumprog">/.exec(h); parts.push(m ? m[1] : ''); }
     S.cardSec = keep;
-    return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">免費版 · 已完成 ${idx.length} 段整合小結</div>
+    return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">${paid && !left.length ? '商模五力 5 段全部完成 · 整合小結' : (paid ? '' : '免費版 · ') + `已完成 ${idx.length} 段整合小結`}</div>
       <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}<br><span style="color:var(--accent)">商模健檢整合小結</span></h2>
-      <p class="muted" style="margin:0 0 6px">${idx.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}${idx.length} 段的自評結果${idx.length < FREE_SECS ? `；再完成「${esc(I.SECTIONS[[0, 1, 2].find((i) => !idx.includes(i))].title)}」，三段免費內容就全部完成` : ''}。</p></div>
+      <p class="muted" style="margin:0 0 6px">${idx.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}${idx.length} 段的自評結果${paid ? (left.length ? `；再完成${left.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}，就能取得商模診斷報告` : '') : idx.length < FREE_SECS ? `；再完成「${esc(I.SECTIONS[[0, 1, 2].find((i) => !idx.includes(i))].title)}」，三段免費內容就全部完成` : ''}。</p></div>
       ${mergedCard(idx)}
       <details class="f3more"><summary>看各段的小結</summary>${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}</details>
-      <div class="sumcard"><p class="sumlock">🔒 完成第 4、5 段（付費），即可取得完整商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>
-      <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-lock="第 4 段：${esc(I.SECTIONS[3].title)}">升級付費，看完整報告</button><button class="btn ghost" data-go="hub">回到評估項目</button></div></div></main>`;
+      ${paid && !left.length ? `<div class="sumcard" style="text-align:center;width:100%;box-sizing:border-box"><button class="btn primary payup" style="max-width:360px;margin:4px auto 10px" ${latest() ? 'data-go="dash"' : 'id="generate"'}>看完整報告</button><p style="margin:0"><button class="linkbtn" data-go="hub">回到問卷總頁</button></p></div>`
+      : paid ? `<div class="sumcard"><div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-go="assess" data-sec="${left[0]}">繼續下一段：${esc(I.SECTIONS[left[0]].title)} →</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></div>`
+      : `<div class="sumcard"><p class="sumlock">🔒 完成第 4、5 段（付費），即可取得完整商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>
+      <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-lock="第 4 段：${esc(I.SECTIONS[3].title)}">升級付費，看完整報告</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></div>`}</main>`;
   }
   const HIDE_PG = ['r3', 'r5', 'r6'];
   const LOCK_NEED = { r4: ['sustain'] };
@@ -3854,7 +3927,7 @@ window.EKO_I18N = (function () {
       + EXT_SOON.map((e) => `<div class="hubc soon"><div class="hubtop"><span class="hubreq opt">即將推出</span></div><div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>依博士論文設計，題目準備中</p><div class="hubout">敬請期待</div></div>`).join('');
     const core = coreDone();
     const f3 = !isPaid() && free3Done() ? (showMerged() ? `<button class="btn primary" data-go="free3">看前三段整合小結</button>` : '') + `<span class="muted" style="margin-left:6px">前三段已完成；🔒 升級付費可填第 4、5 段並取得完整報告</span>` : '';
-    const cta = f3 ? f3 : showMerged() ? `<button class="btn primary" data-go="free3">看「${freeDoneIdx().map((i) => esc(I.SECTIONS[i].title)).join('」＋「')}」的整合小結</button>` : latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
+    const cta = f3 ? f3 : showMerged() ? `<button class="btn primary" data-go="free3">看「${doneIdx().map((i) => esc(I.SECTIONS[i].title)).join('」＋「')}」的整合小結</button>` : latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
     return `<main class="wrap form hub">
       <div class="eyebrow">Step 2 · 選擇評估項目</div><h2 class="page">${esc(HUB_BRAND)}</h2>${hubTop()}
       <p class="page-sub">每完成一段就能看到這一段的小結；完成全部 5 段即可取得商模診斷報告。可以分次填，進度會自動保存。</p>
@@ -3912,10 +3985,10 @@ window.EKO_I18N = (function () {
     const core = coreDone(), doneN = I.SECTIONS.filter(secDone).length;
     const next = I.SECTIONS.findIndex((s, j) => j !== i && !secDone(s));
     const btns = [];
-    if (showMerged() && !free3Done()) btns.push('<button class="btn primary" data-go="free3">看已完成段落的整合小結</button>');
+    if (showMerged() && (isPaid() || !free3Done())) btns.push('<button class="btn primary" data-go="free3">看已完成段落的整合小結</button>');
     if (core) btns.push(latest() ? '<button class="btn primary" id="generate">更新商模診斷報告</button>' : '<button class="btn primary" id="generate">產生商模診斷報告</button>');
     if (next >= 0) btns.push(`<button class="btn ${core ? 'ghost' : 'primary'}" data-go="assess" data-sec="${next}">繼續下一段：${esc(I.SECTIONS[next].title)} →</button>`);
-    btns.push('<button class="btn ghost" data-go="hub">回到評估項目</button>');
+    btns.push('<button class="btn ghost" data-go="hub">回到問卷總頁</button>');
     return `<main class="wrap form"><div class="sumcard">
       <div class="eyebrow">Section ${i + 1} / ${I.SECTIONS.length} · 小結</div>
       <h2 class="page" style="margin:4px 0 2px">${esc(sec.title)}</h2><p class="muted" style="margin:0 0 6px">${esc(sec.hook)}｜${esc(sec.orig)}</p>
@@ -3947,7 +4020,7 @@ window.EKO_I18N = (function () {
           <div class="choices">${keys.map((k) => `<label class="choice"><input type="radio" name="ans.${q.id}" value="${k}"${String(S.intake.answers[q.id]) === k ? ' checked' : ''}><span><span class="lvl">${k}</span>${esc(q.opts[k])}</span></label>`).join('')}${UNKQ.includes(q.id) ? `<label class="choice"><input type="radio" name="ans.${q.id}" value="0"${String(S.intake.answers[q.id]) === '0' ? ' checked' : ''}><span><span class="lvl">?</span>不知道</span></label>` : ''}</div>${q.fact && q.fact.before ? '' : factBlock(q)}</div>`;
       }).join('')}</div>
       ${S.showMissing && !done(sec) ? '<div class="notice warn">這一段還有題目未回答，已在上面用橘色框標出。</div>' : ''}
-      <div class="navrow"><button class="btn ghost" id="prev-sec">回到評估項目</button><button class="btn primary" id="next-sec">完成本段，看小結</button></div>
+      <div class="navrow"><button class="btn ghost" id="prev-sec">回到問卷總頁</button><button class="btn primary" id="next-sec">完成本段，看小結</button></div>
       </div><aside id="live-panel">${liveHTML()}</aside></div>
     </main>`;
   }
@@ -3974,7 +4047,7 @@ window.EKO_I18N = (function () {
         <p class="small muted">沒有勾選任何變化也可以繼續；報告會說明缺少市場資訊時能判斷到什麼程度。</p></div>
       ${miss ? '<div class="notice warn">請選擇最優先的創新成果。</div>' : ''}
       ${gapNotice('goals')}
-      <div class="navrow"><button class="btn ghost" id="prev-goals">回到評估項目</button><button class="btn primary" id="next-goals">完成本項</button></div>
+      <div class="navrow"><button class="btn ghost" id="prev-goals">回到問卷總頁</button><button class="btn primary" id="next-goals">完成本項</button></div>
     </main>`;
   }
   // 11/26 Howard：「發生了什麼？下面不要開放性選項…提供幾個可勾選的選項，再加上一個其他＿＿」；「建議備註，可以填寫也可以不填寫」
@@ -4055,7 +4128,7 @@ window.EKO_I18N = (function () {
         ${BI.PROFILE.map(([k, l]) => `<div class="field"><span>${esc(l)}</span>${ynu('sustain.profile.' + k, su.profile[k])}</div>`).join('')}</div>`
         : '<p class="small muted">勾選任一項外部要求或壓力後，才需要填寫相關資源與營運條件。</p>'}
       ${gapNotice('sustain')}
-      <div class="navrow"><button class="btn ghost" id="prev-sustain">回到評估項目</button><button class="btn primary" id="next-sustain">完成本項</button></div>
+      <div class="navrow"><button class="btn ghost" id="prev-sustain">回到問卷總頁</button><button class="btn primary" id="next-sustain">完成本項</button></div>
     </main>`;
   }
 
@@ -4109,7 +4182,7 @@ window.EKO_I18N = (function () {
       ${scs.length ? `<div class="card"><div class="qtitle">上一頁勾選的外部要求，適用範圍是？</div><p class="small muted">用來判斷要求落在哪裡、有沒有跟其他需求重複。不知道可以留白。</p>${scs.map(scopeBox).join('')}</div>` : ''}
       ${latest() ? '' : '<div id="gen-msg"></div>'}
       ${gapNotice('needs')}
-      <div class="navrow"><button class="btn ghost" id="prev-needs">回到評估項目</button><button class="btn primary" id="next-needs">完成本項</button></div>
+      <div class="navrow"><button class="btn ghost" id="prev-needs">回到問卷總頁</button><button class="btn primary" id="next-needs">完成本項</button></div>
     </main>`;
   }
 
@@ -4126,7 +4199,7 @@ window.EKO_I18N = (function () {
       </div>
       ${latest() ? '' : '<div id="gen-msg"></div>'}
       ${gapNotice('cra')}
-      <div class="navrow"><button class="btn ghost" id="prev-cra">回到評估項目</button><button class="btn primary" id="cra-done">完成本項</button></div>
+      <div class="navrow"><button class="btn ghost" id="prev-cra">回到問卷總頁</button><button class="btn primary" id="cra-done">完成本項</button></div>
     </main>`;
   }
 
@@ -5157,7 +5230,9 @@ window.EKO_I18N = (function () {
         const sec = I.SECTIONS[S.sec];
         const open = I.sectionQuestions(sec).filter((q) => S.intake.answers[q.id] == null);
         if (open.length) { S.showMissing = true; render(); const el = document.getElementById('q-' + open[0].id); if (el) el.scrollIntoView({ block: 'center' }); return; }
-        S.showMissing = false; S.cardSec = S.sec; return go('secdone');
+        S.showMissing = false; S.cardSec = S.sec;
+        if (FREE_MODE === 'b' && coreDone() && !latest()) return go('free3');   // 12/28 Maggie：做完第 5 段，先看一次整合小結（拼圖 5/5），下面只有「看完整報告」
+        return go('secdone');
       }
       case 'prev-mid': return go('assess', { sec: I.SECTIONS.length - 1 });
       case 'next-mid': { return go('goals');
