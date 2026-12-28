@@ -1768,7 +1768,7 @@ window.EKO_I18N = (function () {
     const en = S.lang === 'en';
     if (!FP.step) return `<p class="cnote"><button type="button" class="linkbtn" id="fp-open">${en ? 'Forgot password?' : '忘記密碼？'}</button></p>`;
     const msg = (FP.msg ? `<p class="need">${esc(FP.msg)}</p>` : '') + (FP.ok ? `<p class="cnote acct-ok">${esc(FP.ok)}</p>` : '');
-    if (FP.step === 1) return `<div class="fpbox"><p class="cnote">${en ? 'We will send a 6-digit code to the email above.' : '我們會寄一組 6 位數驗證碼到上面填的 Email。'}</p>
+    if (FP.step === 1) return `<div class="fpbox"><p class="cnote">${en ? 'Please enter the email you signed up with. We will send a 6-digit code to it.' : '請填當初註冊用的 Email，我們會寄一組 6 位數驗證碼過去。'}</p>
       <div class="navrow" style="justify-content:flex-start;margin:6px 0"><button type="button" class="btn small primary" id="fp-send">${en ? 'Send code' : '寄驗證碼'}</button><button type="button" class="btn small ghost" id="fp-cancel">${en ? 'Cancel' : '取消'}</button></div>${msg}</div>`;
     return `<div class="fpbox"><p class="cnote">${en ? 'Enter the code from the email and a new password (at least 8 characters).' : '請輸入信裡的驗證碼，再設定新密碼（至少 8 碼）。'}</p>
       <input id="fp-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="${en ? '6-digit code' : '6 位數驗證碼'}" style="margin:4px 0">
@@ -1799,7 +1799,8 @@ window.EKO_I18N = (function () {
     if (!hasEmail()) { FP.msg = en ? 'Please fill in your email above first.' : '請先在上面填 Email。'; return render(); }
     if (id === 'fp-send') {
       let st = 0, r = null; try { const res = await fetch(acctApi() + '/v1/account/forgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, lang: S.lang, page: location.origin + location.pathname + location.search }) }); st = res.status; r = await res.json(); } catch (_) {}
-      if (r && r.status === 'sent') { FP.step = 2; FP.ok = en ? `If ${email} has an EKO AI account, a code has been sent there. Please check your inbox (and spam folder). If nothing arrives, check that this is the email you signed up with.` : `如果 ${email} 有註冊過 EKO AI，驗證碼已經寄過去了，請到信箱收信（也看一下垃圾郵件）。沒收到的話，請確認這是不是當初註冊用的 Email。`; }
+      if (r && r.status === 'sent') { FP.step = 2; FP.ok = en ? `A code has been sent to ${email}. Please check your inbox (and spam folder).` : `驗證碼已經寄到 ${email}，請到信箱收信（也看一下垃圾郵件）。`; }
+      else if (r && r.status === 'no_account') FP.msg = en ? `${email} has no EKO AI account yet. Please use the email you signed up with.` : `${email} 還沒有註冊過 EKO AI，請改用當初註冊的 Email。`;   // 12/28 Maggie：打錯 Email 直接講，不讓人空等
       else FP.msg = r && r.status === 'wait' ? (en ? 'Please wait a minute before sending again.' : '請等 1 分鐘再重新寄送。') : r && r.status === 'too_many' ? (en ? 'Too many requests today. Please try tomorrow.' : '今天寄太多次了，請明天再試。') : (en ? 'The email could not be sent right now. Please try again later.' : '驗證信暫時寄不出去，請稍後再試。');
       try { window.EKO_LOG.tap('會員：忘記密碼寄驗證碼', S); } catch (_) {}
       return render();
