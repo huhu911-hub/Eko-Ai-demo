@@ -1281,6 +1281,21 @@ if (typeof module !== 'undefined') module.exports = DATA; else window.DATA = DAT
 // ---- m1-ui.js ----（11/27：M1 計算已搬到 EKO 規則服務；網頁只留選項名稱）
 window.M1 = {"KIND": [["cost", "降低成本"], ["efficiency", "提高生產或能源效率"], ["competitiveness", "提升競爭力"], ["bm_innovation", "商業模式創新"]], "RCLASS": [["GEN", "發電、電力來源或綠電不足", "F1"], ["EFF", "設備或製程能源效率不佳", "F4"], ["STOR", "缺少儲能或備援電力", "F5"], ["DIST", "廠內配電設備不足", "F2"], ["GRID", "併網或轉供受限", "F3"]], "FN": {"F1": "自有或簽約的發電來源", "F2": "廠區內配電或微電網", "F3": "併網或轉供安排", "F4": "節能設備或能源效率改善", "F5": "儲能、備援電力或需量反應", "F6": "再生能源憑證或綠電環境屬性", "F7a": "減排措施（製程、燃料或產品設計）", "F7b": "碳移除專案", "F7c": "碳信用（碳權）", "F8": "排放與能源數據的盤查、計算或查證"}, "SC_LABEL": {"SC1": "能源或碳相關成本上升", "SC2": "客戶或供應鏈的永續要求", "SC3": "法規或市場進入的要求", "SC4": "低碳產品或服務的市場機會", "SC5": "供電穩定或電價波動的風險", "SC6": "銀行、投資人或融資條件的永續要求", "SC7": "對外宣稱或揭露的義務"}};
 </script>
+<script id="eko-copy-guard">
+// 12/28 Maggie：別人另存的副本，頁面最上面寫清楚哪些功能不能用（不是隱藏功能，是明講）
+(function () {
+  var h = location.hostname, local = /^(127\.0\.0\.1|localhost)$/.test(h);
+  if (h === 'huhu911-hub.github.io' || (local && !/[?&]copytest=1/.test(location.search))) return;
+  function add() {
+    if (document.getElementById('eko-copy-bar')) return;
+    var d = document.createElement('div'); d.id = 'eko-copy-bar';
+    d.style.cssText = 'position:sticky;top:0;z-index:10000;background:#5a3b10;color:#ffd79a;border-bottom:2px solid #f0a040;padding:8px 16px;font:600 14px/1.5 system-ui,sans-serif;text-align:center';
+    d.textContent = '這是副本，不是 EKO AI 正式試用版：不會儲存進度、不會送出填寫紀錄，也無法登入會員或產生報告。';
+    document.body.insertBefore(d, document.body.firstChild);
+  }
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
+</script>
 <script id="eko-log">
 window.EKO_LOG = (function () {
   var URL = "https://script.google.com/macros/s/AKfycbxVjIkAmlx3fHguUHgRoflPQnovtL6SVv9JOJhOZqtF-we5Raf3yYKEC2pWdVDBPnPKjg/exec", sid, seq = 0, last = '', timer = null;
@@ -1291,11 +1306,14 @@ window.EKO_LOG = (function () {
     return { view: S ? S.view + (S.view === 'assess' ? '#' + (S.sec + 1) : '') : '', code: p.taxId || '', name: p.name || '',
              answered: Object.keys(a).filter(function (k) { return a[k] != null; }).length };
   }
+  // 12/28 Maggie：只有從正式試用網址打開才送紀錄；別人另存的副本（自己電腦或其他網站）一律不送，免得混進日報
+  var OFFICIAL = location.hostname === 'huhu911-hub.github.io';
   function send(ev, S, extra) {
+    if (!OFFICIAL) return;
     var d = summary(S);
     d.app = 'eko-demo'; d.sid = sid; d.seq = ++seq; d.ev = ev; d.t = new Date().toISOString();
     d.page = (/\/test\//.test(location.pathname) ? 'test/' : '') + (decodeURIComponent(location.pathname.split('/').pop() || '') || 'index.html');   // 中文檔名要解碼，收件程式才對得到「整合頁紀錄」   // 12/24 測試環境送到 Google 自己的「測試環境紀錄」分頁 // 哪個網頁送的：收件程式依此分頁（Maggie 11/11：「可以分兩個工作頁嗎」）
-    d.device = (/Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? '手機或平板' : '電腦') + ' ' + window.innerWidth + 'px';
+    d.device = (/Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? '手機或平板' : '電腦') + ' ' + window.innerWidth + 'px' + (location.hostname === 'huhu911-hub.github.io' ? '' : '｜⚠副本：' + (location.hostname || '本機檔案'));   // 萬一副本把上面的檢查拿掉，日報仍看得出來
     // 瀏覽器時區（例 Europe/London、Asia/Taipei），分辨國外填寫者；接在「裝置」欄後面，收件程式不用改（Maggie 11/12：「好喔家時區」）
     try { d.device += '｜' + (Intl.DateTimeFormat().resolvedOptions().timeZone || '時區不明'); } catch (_) { d.device += '｜時區不明'; }
     // 11/26 Maggie：「紀錄裡沒有記是誰、用什麼工具，可以查得到嗎？…新增這些欄位」→ 是誰查不到（沒有登入、收件程式拿不到 IP）；
@@ -5178,6 +5196,8 @@ window.EKO_I18N = (function () {
       if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || S.view !== 'welcome' || !['contact-email', 'acct-pw'].includes(e.target.id)) return;
       e.preventDefault();
       const em = $('#contact-email'); if (em) onChange({ target: em });
+      const pw = $('#acct-pw');   // 12/28 Maggie：Email 欄按 Enter 先跳到密碼欄（密碼還沒填時），不要馬上要求勾同意
+      if (e.target.id === 'contact-email' && pw && !pw.value) { if (em && em.value.trim()) pw.focus(); return; }
       if (!consented()) {
         S.needConsent = true; render();
         const cb = $('#consent-start'); if (cb) { cb.scrollIntoView({ block: 'center', behavior: 'smooth' }); cb.focus({ preventScroll: true }); }
