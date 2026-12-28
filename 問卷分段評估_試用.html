@@ -14,7 +14,7 @@
   .orgo span{display:block;font-size:16px;font-weight:700}.orgo.on{border-color:var(--accent,#7fd1c7);background:rgba(127,209,199,.14);color:var(--accent,#7fd1c7)}
   .f3part{margin-top:14px}
   .linkbtn{background:none;border:0;padding:0;color:var(--accent,#7fd1c7);text-decoration:underline;cursor:pointer;font:inherit}
-  .fpbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#2c3b37);border-radius:8px}.fpbox input{display:block;width:100%;max-width:320px}
+  .puzzle{margin:16px 0 6px;padding:16px 18px;border:1px dashed rgba(127,209,199,.45);border-radius:14px;background:rgba(127,209,199,.05)}.f3cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}.f3cols ul{margin:6px 0 0;padding-left:18px;line-height:1.9}@media(max-width:640px){.f3cols{grid-template-columns:1fr}}.f3more{margin:14px 0}.f3more>summary{cursor:pointer;color:#7fd1c7;font-weight:600;padding:8px 0}.fpbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#2c3b37);border-radius:8px}.fpbox input{display:block;width:100%;max-width:320px}
   .paynote{margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--line,#3a4a45);border-radius:8px;color:var(--mid,#e8c46a);font-size:14px}
   .sharebox{border:1px solid rgba(127,209,199,.35);border-radius:12px;padding:16px 18px;margin:22px 0 6px}.shh{font-size:17px;margin:0 0 10px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.shmsg{color:#7fd1c7}
 .sppub{border:1px solid rgba(127,209,199,.35);border-radius:10px;padding:12px 14px;margin:14px 0}.sph{font-weight:700;font-size:15px;margin-bottom:6px}.sph span{font-size:11px;font-weight:400;margin-left:8px;border:1px solid #5d6f6c;color:#9aaba8;border-radius:999px;padding:0 8px}.sphint{font-size:12px;margin:0 0 6px}.sprow{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.sprow b{min-width:90px}.spgap{color:#e8c46a;font-size:12px}.spks2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.spk{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;min-width:150px}.spkl{font-size:12px;opacity:.75}.spkv{font-size:20px;font-weight:700;color:#7fd1c7}.spks{font-size:11px;opacity:.6}.hubc.done{border:2px solid #7fd1c7;padding:13px;background:rgba(127,209,199,.10);box-shadow:0 0 0 3px rgba(127,209,199,.12)}.hubc.done .hubq{opacity:1;background:#7fd1c7;color:#062220;font-weight:700;padding:2px 10px;border-radius:999px;font-size:13px} .hubc.soon{opacity:.5;border-style:dashed}
@@ -27,6 +27,7 @@
 .sumbar{height:8px;background:rgba(255,255,255,.08);border-radius:6px;margin:8px 0 4px;overflow:hidden} .sumbar span{display:block;height:100%;border-radius:6px} .sumdef{margin:0;font-size:13px}
 .sumtake{margin:18px 0 0;padding:12px 14px;border-left:3px solid #7fd1c7;background:rgba(127,209,199,.07);border-radius:6px}
 .sumprog{margin:20px 0 6px;font-size:13px;opacity:.75} .sumdots{display:flex;gap:6px} .sumdots i{flex:1;height:5px;border-radius:4px;background:rgba(255,255,255,.1)} .sumdots i.on{background:#7fd1c7}
+.hubtopbar{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;margin:10px 0 14px} .hubco{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600} .hubprog .sumprog{margin:12px 0 6px;opacity:.85}
 .sumlock{margin:12px 0 0;font-size:14px}
 </style><style>
 :root{--nmp:#6fa8ff}:root[data-theme="light"]{--nmp:#1f5fbf}
@@ -1820,7 +1821,7 @@ window.EKO_I18N = (function () {
         if (sv.lang) S.lang = sv.lang;
         S.resumeView = FORM_STEPS.includes(sv.view) ? sv.view : 'profile'; save();
         if (sv.done && !I.missing(S.intake).length) { go('profile'); return generate(); }   // 上次已產生過報告：直接重算報告，不用重填
-        return go(S.resumeView);
+        return go(I.missing(S.intake).some((m) => m[0] === 'profile') ? 'profile' : 'hub');   // 12/28 Maggie：公司資料填過就直接到總頁
       }
       save(); return go(target);
     }
@@ -3698,11 +3699,52 @@ window.EKO_I18N = (function () {
     document.body.appendChild(ov);
     try { window.EKO_LOG.tap('付費鎖：' + what, S); } catch (_) {}
   }
-  // 比較用：?free=b ＝免費的人填完前三段給「前三段整合報告」；預設（A）只給三張小結卡
-  const FREE_MODE = (() => { try { return new URLSearchParams(location.search).get('free') === 'b' ? 'b' : 'a'; } catch (_) { return 'a'; } })();
+  // 12/28 Maggie：B 版（做完兩段就有整合小結）改成預設；要看舊的 A 版（只有各段小結卡）用 ?free=a
+  const FREE_MODE = (() => { try { return new URLSearchParams(location.search).get('free') === 'a' ? 'a' : 'b'; } catch (_) { return 'b'; } })();
   const free3Done = () => I.SECTIONS.slice(0, FREE_SECS).every(secDone);
   const freeDoneIdx = () => I.SECTIONS.slice(0, FREE_SECS).map((s, i) => secDone(s) ? i : -1).filter((i) => i >= 0);
   const showMerged = () => FREE_MODE === 'b' && !isPaid() && freeDoneIdx().length >= 2;   // 12/24 Maggie：免費三段做完兩段，就能看已完成段落的整合小結
+  // 12/24 Maggie：「這是總結兩段的小卡？」→ 已完成的段落要合成一張卡：各段平均、整體最強／最弱、一句總結
+  function secScores(i) {
+    const sec = I.SECTIONS[i], ans = S.intake.answers, out = [];
+    if (sec.id === 'outcome') I.sectionQuestions(sec).forEach((q) => { if (q.comp === 'IP') { const m = /【([^】]+)】/.exec(q.text); out.push({ name: m ? m[1] : q.id, v: Number(ans[q.id]) }); } });
+    else sec.comps.forEach((c) => { const el = Object.values(D.ELEMENTS).find((x) => x.comp === c); const qs = I.sectionQuestions(sec).filter((q) => q.comp === c); out.push({ name: el ? el.name : c, v: qs.reduce((a, q) => a + Number(ans[q.id]), 0) / qs.length }); });
+    return out.filter((r) => !isNaN(r.v)).map((r) => Object.assign(r, { sec: sec.title }));
+  }
+  // 12/24 Maggie：「一塊拼圖一塊拼圖拼湊，越多塊越清晰」→ 用已答的題目算三種競爭方式的相對配置（跟完整報告同一算法），並標出每種看得多清楚
+  function puzzleCard() {
+    const ans = S.intake.answers, mix = E.productMix(ans), name = (t) => ((I.FOCUS.find((o) => o[0] === t) || [])[1] || t);
+    const cov = (t) => { const els = D.BM_TYPES[t].elements; const got = els.filter((c) => E.QUESTIONS.some((q) => q.comp === D.ELEMENTS[c].comp && ans[q.id] != null)); return [got.length, els.length]; };
+    const ts = D.TYPE_ORDER.filter((t) => mix[t] != null).sort((a, b) => mix[b] - mix[a]); if (!ts.length) return '';
+    const doneN = I.SECTIONS.filter(secDone).length, clear = Math.round(D.TYPE_ORDER.reduce((a, t) => a + cov(t)[0], 0) / D.TYPE_ORDER.reduce((a, t) => a + cov(t)[1], 0) * 100);
+    const set = focusSetOf(S.intake.profile), top = ts[0];
+    const vs = !set.length ? '' : set.includes(top) ? `，跟您自己勾選的競爭方式一致。` : `；不過您自己勾選的是${set.map((t) => '「' + name(t) + '」').join('')}，兩者不一樣，等全部拼完再看看是不是還是如此。`;
+    const nextSec = I.SECTIONS.find((x) => !secDone(x));
+    return `<div class="puzzle"><div class="qtitle" style="font-size:15px;margin:0 0 4px">🧩 拼圖進度：已拼 ${doneN} / ${I.SECTIONS.length} 塊，目前看清楚 ${clear}%</div>
+      <div class="sumdots" style="margin:4px 0 12px">${I.SECTIONS.map((x) => `<i class="${secDone(x) ? 'on' : ''}"></i>`).join('')}</div>
+      <p style="margin:0 0 8px">用您目前的答案拼出來的「三種競爭方式」相對配置：</p>
+      ${ts.map((t) => { const [g, n] = cov(t); return `<div class="sumrow"><div class="sumrt"><b>${esc(name(t))}</b><span class="sumsc">${mix[t].toFixed(1)} / 5</span></div><div class="sumbar"><span style="width:${Math.round(mix[t] / 5 * 100)}%;background:${t === top ? '#7fd1c7' : '#5f7f7a'}"></span></div><p class="muted sumdef">已看到 ${g} / ${n} 個相關要素${g < n ? '，還有 ' + (n - g) + ' 個沒拼上' : '，這一塊已經完整'}</p></div>`; }).join('')}${D.TYPE_ORDER.filter((t) => mix[t] == null).map((t) => `<div class="sumrow"><div class="sumrt"><b>${esc(name(t))}</b><span class="sumsc muted">還沒拼上</span></div><div class="sumbar"><span style="width:0"></span></div><p class="muted sumdef">已看到 0 / ${cov(t)[1]} 個相關要素</p></div>`).join('')}
+      <p class="sumtake">以目前拼好的部分來看，貴公司比較偏向「${esc(name(top))}」${vs}${!nextSec ? '' : I.SECTIONS.indexOf(nextSec) < FREE_SECS ? `再完成「${esc(nextSec.title)}」，這張圖會更清楚。` : `剩下的「${esc(I.SECTIONS[3].title)}」「${esc(I.SECTIONS[4].title)}」兩塊（付費），可以把整張圖補齊，並產生完整的商模診斷報告。`}</p></div>`;
+  }
+  function mergedCard(idx) {
+    const st = (v) => v >= 4 ? '強' : v >= 3 ? '具備' : v <= 2 ? '偏低' : '不足';
+    const col = { 強: '#7fd1c7', 具備: '#9fd7a0', 不足: '#e8c46a', 偏低: '#e8907a' };
+    const secs = idx.map((i) => { const r = secScores(i); return { title: I.SECTIONS[i].title, hook: I.SECTIONS[i].hook, rows: r, avg: r.reduce((a, x) => a + x.v, 0) / (r.length || 1) }; });
+    const all = secs.flatMap((x) => x.rows).sort((a, b) => b.v - a.v);
+    const top = all.filter((r) => r.v >= 3).slice(0, 2), low = all.filter((r) => r.v < 3).slice(-2).reverse();
+    const bySec = secs.slice().sort((a, b) => b.avg - a.avg);
+    const same = bySec.length > 1 && Math.abs(bySec[0].avg - bySec[bySec.length - 1].avg) < 0.15;
+    const sum = same ? `已完成的 ${secs.length} 段自評差不多，平均都在 ${bySec[0].avg.toFixed(1)} 分左右。`
+      : `已完成的 ${secs.length} 段裡，「${bySec[0].title}」的自評最高（平均 ${bySec[0].avg.toFixed(1)} 分），「${bySec[bySec.length - 1].title}」相對較弱（平均 ${bySec[bySec.length - 1].avg.toFixed(1)} 分）。`;
+    const li = (r) => `<li><b>${esc(r.name)}</b> <span class="muted">（${esc(r.sec)}）</span> <span style="color:${col[st(r.v)]}">${r.v.toFixed(1)} 分・${st(r.v)}</span></li>`;
+    return `<div class="sumcard"><div class="eyebrow">整合小卡</div>
+      ${secs.map((x) => `<div class="sumrow"><div class="sumrt"><b>${esc(x.title)}</b><span class="sumtag" style="color:${col[st(x.avg)]};border-color:${col[st(x.avg)]}">${st(x.avg)}</span><span class="sumsc">平均 ${x.avg.toFixed(1)} / 5</span></div>
+        <div class="sumbar"><span style="width:${Math.round(x.avg / 5 * 100)}%;background:${col[st(x.avg)]}"></span></div><p class="muted sumdef">${esc(x.hook)}</p></div>`).join('')}
+      <p class="sumtake">${sum}</p>
+      ${puzzleCard()}
+      <div class="f3cols"><div><div class="qtitle" style="font-size:15px">目前比較有把握的</div>${top.length ? `<ul>${top.map(li).join('')}</ul>` : '<p class="muted">各項自評都低於 3 分。</p>'}</div>
+      <div><div class="qtitle" style="font-size:15px">最需要加強的</div>${low.length ? `<ul>${low.map(li).join('')}</ul>` : '<p class="muted">各項自評都在 3 分以上。</p>'}</div></div></div>`;
+  }
   function viewFree3() {
     const idx = freeDoneIdx(); if (idx.length < 2) return viewHub();
     const keep = S.cardSec; const parts = [];
@@ -3711,7 +3753,8 @@ window.EKO_I18N = (function () {
     return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">免費版 · 已完成 ${idx.length} 段整合小結</div>
       <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}｜商模健檢整合小結</h2>
       <p class="muted" style="margin:0 0 6px">${idx.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}${idx.length} 段的自評結果${idx.length < FREE_SECS ? `；再完成「${esc(I.SECTIONS[[0, 1, 2].find((i) => !idx.includes(i))].title)}」，三段免費內容就全部完成` : ''}。</p></div>
-      ${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}
+      ${mergedCard(idx)}
+      <details class="f3more"><summary>看各段的完整小結</summary>${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}</details>
       <div class="sumcard"><p class="sumlock">🔒 完成第 4、5 段（付費），即可取得完整商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>
       <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-lock="第 4 段：${esc(I.SECTIONS[3].title)}">升級付費，看完整報告</button><button class="btn ghost" data-go="hub">回到評估項目</button></div></div></main>`;
   }
@@ -3737,6 +3780,16 @@ window.EKO_I18N = (function () {
       <p class="muted" style="margin:0 0 16px">完成延伸評估的${items.map((e) => `「${esc(e.name)}」`).join('、')}，就能看到這一頁。這一項是選填，約 3–5 分鐘。</p>
       <div class="navrow" style="justify-content:center">${items.map((e) => `<button class="btn primary" data-go="${e.k}">填寫「${esc(e.name)}」</button>`).join('')}</div></div>`;
   }
+  // 12/28 Maggie：總頁最上面放公司資訊（可修改）＋ 37 題五段的完成進度
+  function hubTop() {
+    const p = S.intake.profile || {};
+    const ind = p.industry === 'other' ? (p.industryOther || '其他產業') : ((I.INDUSTRIES.find((x) => x[0] === p.industry) || ['', ''])[1]);
+    let listed = false; try { const x = dashCtx(); listed = !!(x && x.pub); } catch (_) {}
+    const info = [p.name, ind, p.name ? (listed ? '上市櫃' : '非上市櫃') : ''].filter(Boolean).map(esc).join('｜');
+    const n = I.SECTIONS.filter(secDone).length;
+    return `<div class="hubtopbar"><div class="hubco"><span>${info || '尚未填寫公司資料'}</span><button class="btn small ghost" data-go="profile">修改公司資料</button></div>
+      <div class="hubprog"><div class="sumprog">37 題五段：已完成 ${n} / ${I.SECTIONS.length} 段</div><div class="sumdots">${I.SECTIONS.map((s) => `<i class="${secDone(s) ? 'on' : ''}" title="${esc(s.title)}"></i>`).join('')}</div></div></div>`;
+  }
   function viewHub() {
     const secs = I.SECTIONS.map((s, i) => {
       const a = secAnswered(s), t = I.sectionQuestions(s).length, done = a === t, opt = false, lk = secLocked(i);
@@ -3756,17 +3809,16 @@ window.EKO_I18N = (function () {
       + EXT_SOON.map((e) => `<div class="hubc soon"><div class="hubtop"><span class="hubreq opt">即將推出</span></div><div class="hubhook">${esc(e.hook)}</div><h3>${esc(e.name)}</h3><p>依博士論文設計，題目準備中</p><div class="hubout">敬請期待</div></div>`).join('');
     const core = coreDone();
     const f3 = !isPaid() && free3Done() ? (showMerged() ? `<button class="btn primary" data-go="free3">看前三段整合小結</button>` : '') + `<span class="muted" style="margin-left:6px">前三段已完成；🔒 升級付費可填第 4、5 段並取得完整報告</span>` : '';
-    const cta = f3 ? f3 : showMerged() ? `<button class="btn primary" data-go="free3">看已完成 ${freeDoneIdx().length} 段的整合小結</button>` : latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
+    const cta = f3 ? f3 : showMerged() ? `<button class="btn primary" data-go="free3">看「${freeDoneIdx().map((i) => esc(I.SECTIONS[i].title)).join('」＋「')}」的整合小結</button>` : latest() ? `<button class="btn primary" data-go="dash">看我的商模診斷報告</button>` : core ? `<button class="btn primary" id="generate">產生商模診斷報告</button>` : `<span class="muted">完成全部 5 段即可產生報告（還差 ${I.SECTIONS.filter((s) => !secDone(s)).length} 段）</span>`;
     return `<main class="wrap form hub">
-      <div class="eyebrow">Step 2 · 選擇評估項目</div><h2 class="page">${esc(HUB_BRAND)}</h2>
-      <p class="page-sub">${esc(S.intake.profile.name || '')}${S.intake.profile.name ? '｜' : ''}每完成一段就能看到這一段的小結；完成全部 5 段即可取得商模診斷報告。可以分次填，進度會保留在這台電腦。</p>
+      <div class="eyebrow">Step 2 · 選擇評估項目</div><h2 class="page">${esc(HUB_BRAND)}</h2>${hubTop()}
+      <p class="page-sub">每完成一段就能看到這一段的小結；完成全部 5 段即可取得商模診斷報告。可以分次填，進度會保留在這台電腦。</p>
       <div class="navrow" style="justify-content:flex-start;margin:6px 0 4px">${cta}</div>
       <h3 class="hubh">第一部分｜${esc(HUB_PART)} <small>${isPaid() ? '完成 5 段即出報告' : '第 1–3 段免費；第 4、5 段付費'}</small></h3><p class="muted hubhint">共 37 題，約 15 分鐘，建議照順序填。</p>
       <div class="hubg">${secs}</div>
       <h3 class="hubh">第二部分｜延伸評估 <small>${isPaid() ? '全部選填，挑你關心的' : '付費會員選填'}</small></h3><p class="muted hubhint">完成「碳資產」，報告會解鎖「外部要求分析」；「組織架構」「組織文化」各約 3 分鐘，填完就能看結果。</p>
       <div class="hubg">${ext}</div>
       <div id="gen-msg"></div>
-      <div class="navrow"><button class="btn ghost" data-go="profile">回到公司資料</button></div>
     </main>`;
   }
 
@@ -5106,7 +5158,7 @@ window.EKO_I18N = (function () {
 
   // 12/24 依訪客瀏覽器語言自動顯示：中文（zh 開頭）→ 中文，其他 → 英文；網址 ?lang= 或手動切換優先
   function browserLang() { try { const l = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); return /^zh/.test(l) ? 'zh' : 'en'; } catch (_) { return 'zh'; } }
-  function langQS() { const cur = S.lang === 'en' ? 'en' : 'zh'; return (cur === browserLang() && cur === 'zh' ? [] : ['lang=' + cur]).concat(/[?&]free=b(&|$)/.test(location.search) ? ['free=b'] : []); }   // 12/24 B 版重新整理也保持 B 版
+  function langQS() { const cur = S.lang === 'en' ? 'en' : 'zh'; return (cur === browserLang() && cur === 'zh' ? [] : ['lang=' + cur]).concat(/[?&]free=a(&|$)/.test(location.search) ? ['free=a'] : []); }   // 12/28：預設 B 版；A 版重新整理也保持 A 版
   function init() {
     const qLang = (/[?&]lang=(en|zh)\b/.exec(location.search) || [])[1];   // 12/04 英文版連結 v3_dashboard.html?lang=en
     if (true) { /* 測試版：抽查用，一律清空上次草稿 */ clearAllLocal(); acctSet(null);   /* 12/24 重新整理＝登出：不然清空後的空白進度會自動存回去，蓋掉已存的答案；要接續就再登入一次 */ S.lang = qLang || browserLang(); save(); history.replaceState(null, '', location.pathname + (langQS().concat(HOME_OLD ? ['home=old'] : []).join('&').replace(/^./, (m) => '?' + m)) + location.hash); }
