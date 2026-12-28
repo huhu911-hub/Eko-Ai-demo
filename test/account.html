@@ -70,6 +70,8 @@ section.view{padding:36px 0 64px}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
 .plan{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:22px;display:flex;flex-direction:column;min-width:0}
 .plan.featured{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+/* 12/28 Maggie：不放免費卡、不預設框年繳；點了哪張才框哪張 */
+.plans.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:880px}.plans.two .plan[data-pick]{cursor:pointer}
 .plan h3{font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap} .plan .tagline{color:var(--muted);font-size:13.5px;margin:4px 0 14px;min-height:2.6em}
 .price{font:800 34px var(--display);line-height:1.1} .price small{font:500 14px var(--body);color:var(--muted);margin-left:4px} .price-note{color:var(--muted);font-size:13px;min-height:1.6em;margin:4px 0 14px}
 .plan ul{list-style:none;margin:0 0 20px;padding:0;flex:1} .plan li{padding:5px 0 5px 22px;position:relative;font-size:14px}
@@ -82,12 +84,12 @@ section.view{padding:36px 0 64px}
 <section class="view" id="view-plans">
   <div class="hero">
     <h1>選擇適合的方案</h1>
-    <p>先用免費版完成初步評估；需要完整報告與持續追蹤時，再升級專業版，月繳或年繳都可以。</p>
+    <p>升級專業版，填完商模五力全部 5 段和三項付費評估，看完整報告與同業資料；月繳或年繳都可以。</p>
   </div>
   <div class="notice good" id="ref-banner" hidden></div>
   <div class="notice bad" id="plans-error" role="alert" hidden></div>
-  <div class="plans" id="plans-grid">
-    <article class="plan">
+  <div class="plans two" id="plans-grid">
+    <article class="plan" id="card-free" hidden>
       <h3>免費</h3>
       <p class="tagline">認識 EKO AI，完成第一次初步評估。</p>
       <div class="price num" id="free-price">—</div>
@@ -95,21 +97,21 @@ section.view{padding:36px 0 64px}
       <ul><li>公司資料與問卷</li><li>商模診斷摘要</li><li>填寫內容保存在自己的瀏覽器</li></ul>
       <a class="btn" id="free-cta" href="#account">目前方案</a>
     </article>
-    <article class="plan" id="card-monthly">
+    <article class="plan" id="card-monthly" data-pick="pro_monthly">
       <h3>專業版・月繳 <span class="chip plain" data-current="pro_monthly" hidden>使用中</span></h3>
       <p class="tagline">完整報告、行動優先順序，隨時重新評估。</p>
       <div class="price num"><span id="monthly-price">—</span><small>／月</small></div>
       <div class="price-note">每月自動續約，可隨時取消</div>
-      <ul><li>免費版全部內容</li><li>完整診斷報告與下一步建議</li><li>不限次數重新評估與版本比較</li><li>開立公司統編發票</li></ul>
+      <ul><li>商模五力全部 5 段</li><li>碳資產、組織架構、組織文化評估</li><li>完整診斷報告與下一步建議</li><li>不限次數重新評估與版本比較</li><li>開立公司統編發票</li></ul>
       <button class="btn" type="button" id="monthly-cta" data-plan="pro_monthly">訂閱月繳</button>
     </article>
-    <article class="plan featured" id="card-yearly">
+    <article class="plan" id="card-yearly" data-pick="pro_yearly">
       <h3>專業版・年繳 <span class="chip good" id="yearly-save" hidden></span> <span class="chip mid" id="yearly-ref" hidden>夥伴推薦</span> <span class="chip plain" data-current="pro_yearly" hidden>使用中</span></h3>
       <p class="tagline">內容和月繳相同，一次付一年比較划算。</p>
       <div class="price num"><span id="yearly-price">—</span><small>／年</small></div>
       <div class="price-note" id="yearly-note">每年自動續約，可隨時取消</div>
       <ul><li>月繳方案的全部內容</li><li>一年只扣款一次</li><li>開立公司統編發票</li></ul>
-      <button class="btn primary" type="button" id="yearly-cta" data-plan="pro_yearly">訂閱年繳</button>
+      <button class="btn" type="button" id="yearly-cta" data-plan="pro_yearly">訂閱年繳</button>
     </article>
     <article class="plan" data-one-time hidden>
       <h3>單次完整報告</h3>
@@ -636,7 +638,13 @@ function renderPlans() {
   $('yearly-cta').textContent = sub ? '查看我的會員' : '訂閱年繳';
   $('free-cta').textContent = account ? (sub ? '查看我的會員' : '目前方案') : '免費開始';
 }
-document.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => choosePlan(b.dataset.plan)));
+document.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => { pickCard(b.dataset.plan); choosePlan(b.dataset.plan); }));
+// 12/28 Maggie：點月繳或年繳的卡片，才框起那一張（按鈕也跟著變亮）；從問卷的付費框點月繳／年繳過來（?plan=），先框好那一張
+function pickCard(id) {
+  document.querySelectorAll('.plan[data-pick]').forEach((c) => { const on = c.dataset.pick === id; c.classList.toggle('featured', on); const b = c.querySelector('[data-plan]'); if (b) b.classList.toggle('primary', on); });
+}
+document.querySelectorAll('.plan[data-pick]').forEach((c) => c.addEventListener('click', (e) => { if (!e.target.closest('button,a')) pickCard(c.dataset.pick); }));
+try { const q = new URLSearchParams(location.search).get('plan'); if (q === 'pro_monthly' || q === 'pro_yearly') pickCard(q); } catch (_) { /* 網址沒帶方案 */ }
 $('free-cta').addEventListener('click', (e) => { if (!account) { e.preventDefault(); openLogin(null); } });
 
 function choosePlan(id) {
@@ -732,8 +740,21 @@ $('checkout-form').addEventListener('input', (e) => {
   f.title = $('inv-title').value; f.inv_email = $('inv-email').value; f.agree = $('agree').checked;
   show($('b2b-fields'), f.inv_type === 'b2b');
   show($('tax-id-err'), f.inv_type === 'b2b' && f.tax_id.length === 8 && !isValidTaxId(f.tax_id));
+  if (e.target.id === 'inv-title') titleAuto = false;
+  if (e.target.id === 'tax-id' && f.tax_id.length === 8 && isValidTaxId(f.tax_id)) lookupTitle(f.tax_id);
   setError($('checkout-error'), '');
 });
+// 12/28 Maggie：打完統編，發票抬頭自動帶公司名稱（查經濟部商工登記，跟問卷公司資料用同一個查詢）；客戶自己改過抬頭就不蓋掉
+const REG_URL = 'https://script.google.com/macros/s/AKfycbxVjIkAmlx3fHguUHgRoflPQnovtL6SVv9JOJhOZqtF-we5Raf3yYKEC2pWdVDBPnPKjg/exec';
+let titleAuto = true; const regCache = {};
+async function lookupTitle(id) {
+  if (!titleAuto && state.form.title.trim()) return;
+  let j = regCache[id];
+  if (!j) { try { j = await (await fetch(REG_URL + '?gcis=' + encodeURIComponent(id))).json(); if (j && !j.err) regCache[id] = j; } catch (_) { return; } }
+  if (!j || !j.found || !j.name || state.form.tax_id !== id) return;   // 查不到、或客戶已經改了統編
+  if (!titleAuto && state.form.title.trim()) return;
+  state.form.title = j.name; $('inv-title').value = j.name; titleAuto = true;
+}
 $('checkout-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = state.form, btn = $('pay-btn');
