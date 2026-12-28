@@ -12,7 +12,7 @@
   .orgq{padding:14px 16px;margin:8px 0}.orgq.miss{border-color:var(--bad,#e8907a)}.orgt{margin-bottom:10px;line-height:1.6}
   .orgopts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.orgo{background:transparent;border:1px solid var(--line,#2c3b37);border-radius:8px;color:inherit;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.3}
   .orgo span{display:block;font-size:16px;font-weight:700}.orgo.on{border-color:var(--accent,#7fd1c7);background:rgba(127,209,199,.14);color:var(--accent,#7fd1c7)}
-  .f3part{margin-top:14px}
+  .f3part{margin-top:14px} .f3more>.sumcard.f3part+.sumcard.f3part{margin-top:18px}
   .linkbtn{background:none;border:0;padding:0;color:var(--accent,#7fd1c7);text-decoration:underline;cursor:pointer;font:inherit}
   .puzzle{margin:16px 0 6px;padding:16px 18px;border:1px dashed rgba(127,209,199,.45);border-radius:14px;background:rgba(127,209,199,.05)}.f3cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}.f3cols ul{margin:6px 0 0;padding-left:18px;line-height:1.9}@media(max-width:640px){.f3cols{grid-template-columns:1fr}}.f3more{margin:14px 0}.f3more>summary{cursor:pointer;color:#7fd1c7;font-weight:600;padding:8px 27px;max-width:600px;margin:0 auto 10px}.fpbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#2c3b37);border-radius:8px}.fpbox input{display:block;width:100%;max-width:320px}
   .paynote{margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--line,#3a4a45);border-radius:8px;color:var(--mid,#e8c46a);font-size:14px}
@@ -1756,7 +1756,7 @@ window.EKO_I18N = (function () {
   }
   function pwBox() {
     const en = S.lang === 'en', a = acctGet();
-    if (a && a.token) return `<div class="contact-line acct-line"><p class="cnote acct-ok">${en ? 'Signed in: your progress is saved automatically.' : '已登入：填寫進度會自動儲存。'}</p></div>`;
+    if (a && a.token) return `<div class="contact-line acct-line"><p class="cnote acct-ok">${en ? `Signed in as ${esc(a.email || '')}: your progress is saved automatically.` : `已登入 ${esc(a.email || '')}：填寫進度會自動儲存。`} <button type="button" class="linkbtn" id="acct-out">${en ? 'Use another account' : '換一個帳號'}</button></p></div>`;   // 12/28 Maggie：要看得出登入的是哪個帳號
     return `<div class="contact-line acct-line"><label for="acct-pw">${en ? 'Password (optional, at least 8 characters)' : '密碼（選填，至少 8 碼）'}</label>
       <div class="pw-wrap"><input type="${ACCT_SHOW ? 'text' : 'password'}" id="acct-pw" autocomplete="current-password" autocapitalize="off" spellcheck="false" minlength="8" maxlength="200" placeholder="${en ? 'Set a password to continue later' : '設定密碼，下次可以接著填'}">
         <button type="button" id="acct-eye" class="pw-eye" aria-pressed="${ACCT_SHOW}" aria-label="${ACCT_SHOW ? (en ? 'Hide password' : '隱藏密碼') : (en ? 'Show password' : '顯示密碼')}" title="${ACCT_SHOW ? (en ? 'Hide password' : '隱藏密碼') : (en ? 'Show password' : '顯示密碼')}">${ACCT_SHOW ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button></div>
@@ -1794,6 +1794,7 @@ window.EKO_I18N = (function () {
     const en = S.lang === 'en', email = (S.intake.contact && S.intake.contact.email || '').trim();
     const keep = () => { const c = $('#fp-code'), p = $('#fp-pw'); if (c) FP.code = c.value.trim(); if (p) FP.pw = p.value; };
     keep(); FP.msg = ''; FP.ok = '';
+    if (id === 'acct-out') { acctSet(null); clearAllLocal(); S.intake = I.blankIntake(); ACCT_PW = ''; ACCT_MSG = ''; save(); render(); const e = $('#contact-email'); if (e) e.focus(); return; }   // 12/28：登出、清空畫面，換別的 Email 登入
     if (id === 'fp-open') { FP.step = 1; return render(); }
     if (id === 'fp-cancel') { FP = { step: 0, msg: '', ok: '', code: '', pw: '' }; if (S.view === 'reset') S.view = 'welcome'; return render(); }
     if (!hasEmail()) { FP.msg = en ? 'Please fill in your email above first.' : '請先在上面填 Email。'; return render(); }
@@ -1829,6 +1830,7 @@ window.EKO_I18N = (function () {
     const a = acctGet(); if (!a || !a.token) return;
     paidCheck(a.token);
     const P = (S.intake && S.intake.profile) || {};
+    if (a.email && !(S.intake.contact && S.intake.contact.email)) { S.intake.contact = { email: a.email, at: new Date().toISOString() }; save(); render(); }   // 12/28：Email 欄帶登入的帳號
     if (P.name || P.taxId || Object.keys((S.intake && S.intake.answers) || {}).length) return;   // 畫面上已經有資料：不覆蓋
     let r = null;
     try { const res = await fetch(acctApi() + '/v1/account/load', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: a.token }) }); r = await res.json(); } catch (_) { return; }
@@ -1898,7 +1900,7 @@ window.EKO_I18N = (function () {
         <div class="cta"><button class="btn primary" data-go="${resume && FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'}" id="start">${resume ? c.resume : c.try}</button>${NEWH ? '' : `<button class="btn ghost" id="about-btn">${c.more}</button>`}</div>
         ${NEWH ? '' : contactBox() + pwBox() + consentBox()}
         <p class="cycle-note">${S.lang === 'en' ? 'You only need to complete the questionnaire once; after that, an update every 3 months is enough.' : '問卷只要填這一次，之後每 3 個月更新一次就好。'}</p>
-        ${resume && S.lang !== 'en' ? (() => { const STEP = { profile: '公司資料', goals: '創新目標與市場', sustain: '永續與能源', cra: '能力與資源' }; const v = FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'; const where = v === 'assess' ? `問卷「${I.SECTIONS[S.sec || 0].title}」` : STEP[v]; const n = Object.keys(S.intake.answers || {}).filter((k) => S.intake.answers[k] != null).length; const nm = esc(S.intake.profile.name || '（未填公司名稱）');   // v3：改稱「商模健檢」，只寫做到哪一步、不寫題數
+        ${resume && S.lang !== 'en' ? (() => { const STEP = { profile: '公司資料', hub: '問卷總頁', secdone: '問卷總頁', goals: '創新目標與市場', sustain: '永續與能源', needs: '公司自己的需求', cra: '能力與資源', orgq: '組織文化與架構', orgres: '組織文化與架構', free3: '問卷總頁' };   /* 12/28：整合頁的步驟也要有名稱，免得出現 undefined */ const v = FORM_STEPS.includes(S.resumeView) ? S.resumeView : 'profile'; const where = v === 'assess' ? `問卷「${I.SECTIONS[S.sec || 0].title}」` : (STEP[v] || '問卷總頁'); const n = Object.keys(S.intake.answers || {}).filter((k) => S.intake.answers[k] != null).length; const nm = esc(S.intake.profile.name || '（未填公司名稱）');   // v3：改稱「商模健檢」，只寫做到哪一步、不寫題數
         return `<p class="small muted" style="margin-top:10px">${latest() ? `${nm}的商模健檢已完成，可以查看商模診斷報告。` : `你有一份未完成的商模健檢：${nm}，做到「${where}」。`}</p>`; })() : ''}
         <div class="cta small">${latest() ? `<button class="btn small ghost" data-go="report">${c.last}</button>` : ''}${resume ? `<button class="btn small ghost" id="restart">${c.restart}</button>` : ''}</div>
         <p class="notice" id="account-note" hidden>${c.account}</p>
@@ -3792,7 +3794,7 @@ window.EKO_I18N = (function () {
     for (const i of idx) { S.cardSec = i; const h = viewSecDone(); const m = /<div class="sumcard">([\s\S]*?)<div class="sumprog">/.exec(h); parts.push(m ? m[1] : ''); }
     S.cardSec = keep;
     return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">免費版 · 已完成 ${idx.length} 段整合小結</div>
-      <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}｜商模健檢整合小結</h2>
+      <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}<br><span style="color:var(--accent)">商模健檢整合小結</span></h2>
       <p class="muted" style="margin:0 0 6px">${idx.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}${idx.length} 段的自評結果${idx.length < FREE_SECS ? `；再完成「${esc(I.SECTIONS[[0, 1, 2].find((i) => !idx.includes(i))].title)}」，三段免費內容就全部完成` : ''}。</p></div>
       ${mergedCard(idx)}
       <details class="f3more"><summary>看各段的小結</summary>${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}</details>
@@ -4985,6 +4987,7 @@ window.EKO_I18N = (function () {
       const v = String(t.value || '').trim().slice(0, 120), was = (S.intake.contact && S.intake.contact.email) || '';
       if (v && !EMAIL_RE.test(v)) { S.contactBad = true; }
       else { S.contactBad = false; S.intake.contact = v ? { email: v, at: new Date().toISOString() } : null; if (v) S.needEmail = false; save(); if (v && v !== was) window.EKO_LOG.contact(S); }
+      { const a = acctGet(); if (a && a.token && v && v.toLowerCase() !== String(a.email || '').toLowerCase()) { acctSet(null); const ol = document.querySelector('.acct-line'); if (ol) ol.outerHTML = pwBox(); else render(); } }   // 12/28 Maggie：換了 Email 就不能沿用上一個帳號的登入，要輸入這個 Email 的密碼
       t.classList.toggle('needbox', !!(S.contactBad || (S.needEmail && !v))); if (!S.contactBad && v) t.removeAttribute('aria-invalid');
       // 只換掉欄位下面的提示，不重畫整頁（重畫會吃掉使用者接著按「免費試用」的那一下）
       // 12/04：提示晚 0.4 秒才放上去——離開 Email 框的同時去勾同意框，提示馬上插進來會把勾選框往下推，那一下就點空了
@@ -5100,7 +5103,7 @@ window.EKO_I18N = (function () {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.share) return doShare(t.dataset.share);   // 12/24 分享給朋友
-    if (/^fp-/.test(t.id)) return fpAct(t.id);   // 12/24 忘記密碼
+    if (/^fp-/.test(t.id) || t.id === 'acct-out') return fpAct(t.id);   // 12/24 忘記密碼
     if (t.dataset.lock) return showPay(t.dataset.lock);   // 12/24 付費鎖
     if (t.dataset.go === 'assess' && t.dataset.sec != null && secLocked(Number(t.dataset.sec))) return showPay(`第 ${Number(t.dataset.sec) + 1} 段：${I.SECTIONS[Number(t.dataset.sec)].title}`);
     if (['sustain', 'orgq', 'orgres'].includes(t.dataset.go) && extLocked()) return showPay('延伸評估');
