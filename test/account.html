@@ -598,6 +598,7 @@ function currentView() {
 function render(view) {
   const hasBack = BACK_URL !== location.pathname;
   for (const id of ['nav-back', 'res-back', 'ac-back']) { const el = $(id); if (el) { el.href = BACK_URL; show(el, hasBack); } }
+  { const br = document.querySelector('a.brand'); if (br && hasBack) { br.href = BACK_URL.replace(/#.*$/, ''); br.title = '回到 EKO AI 首頁'; } }   // 12/28 Maggie：左上角 EKO AI 點了回到首頁（跟問卷頁左上角一樣）
   if (view === 'checkout' && (!state.planId || !account)) view = 'plans';
   if (view === 'pay' && !(api.demo && state.orderNo)) view = 'plans';
   if (view === 'result' && !state.orderNo) view = 'account';
