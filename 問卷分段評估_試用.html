@@ -1752,7 +1752,7 @@ window.EKO_I18N = (function () {
   const pill = (r, title) => `<span class="pill ${pillCls(r)}"${title ? ` title="${esc(title)}"` : ''}>${esc(r)}</span>`;
 
   // ---------------- 導覽 ----------------
-  function journeyIndex(v) { return { welcome: 0, profile: 1, assess: 2, answers: 2, midresult: 2, goals: 2, sustain: 2, needs: 2, cra: 2, dash: 3, report: 3, diagnosis: 3, advice: 3 }[v]; }
+  function journeyIndex(v) { return { welcome: 0, profile: 1, assess: 2, answers: 2, midresult: 2, goals: 2, sustain: 2, needs: 2, cra: 2, dash: 3, revisit: 3, report: 3, diagnosis: 3, advice: 3 }[v]; }
   function renderJourney() {
     const n = journeyIndex(S.view);
     const cover = S.view === 'welcome';
@@ -1843,7 +1843,7 @@ window.EKO_I18N = (function () {
     if (['report', 'diagnosis', 'advice', 'midresult'].includes(S.view)) S.view = 'dash'; // v3
     renderJourney();
     const v = S.view;
-    const html = v === 'reset' ? viewReset() : v === 'orgq' ? viewOrg() : v === 'orgres' ? viewOrgRes() : v === 'free3' ? viewFree3() : v === 'hub' ? viewHub() : v === 'secdone' ? viewSecDone() : v === 'welcome' ? viewWelcome() : v === 'answers' ? viewAnswers() : v === 'midresult' ? viewMid() : v === 'profile' ? viewProfile() : v === 'assess' ? viewAssess() : v === 'goals' ? viewGoals() : v === 'sustain' ? viewSustain() : v === 'needs' ? viewNeeds() : v === 'cra' ? viewCRA()
+    const html = v === 'reset' ? viewReset() : v === 'revisit' ? viewRevisit() : v === 'orgq' ? viewOrg() : v === 'orgres' ? viewOrgRes() : v === 'free3' ? viewFree3() : v === 'hub' ? viewHub() : v === 'secdone' ? viewSecDone() : v === 'welcome' ? viewWelcome() : v === 'answers' ? viewAnswers() : v === 'midresult' ? viewMid() : v === 'profile' ? viewProfile() : v === 'assess' ? viewAssess() : v === 'goals' ? viewGoals() : v === 'sustain' ? viewSustain() : v === 'needs' ? viewNeeds() : v === 'cra' ? viewCRA()
       : v === 'dash' ? viewDash() : viewReport();
     if (S.gapMark && S.gapMark !== v) S.gapMark = null;
     $('#app').innerHTML = html;
@@ -2093,7 +2093,7 @@ window.EKO_I18N = (function () {
   async function ekoPanel() {
     let ov = document.getElementById('eko-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'eko-ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;justify-content:center;align-items:flex-start;padding:24px 14px;overflow:auto'; document.body.appendChild(ov);
       ov.addEventListener('click', ekoClick); }
-    const wrap = (h) => { ov.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="eko-ov-t" style="max-width:740px;width:100%;margin:0;background:var(--bg)"><h3 id="eko-ov-t" style="margin-top:0">EKO 市場事件與策略警報</h3>${h}<div class="navrow"><button type="button" class="btn ghost" id="eko-ov-x">關閉</button><button type="button" class="btn ghost" id="eko-ov-r">重新讀取</button></div></div>`; };
+    const wrap = (h) => { ov.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="eko-ov-t" style="max-width:740px;width:100%;margin:0;background:var(--bg)"><h3 id="eko-ov-t" style="margin-top:0">EKO 市場事件與策略警報</h3>${h}<div class="navrow"><button type="button" class="btn ghost" id="eko-ov-x">關閉</button><button type="button" class="btn ghost" id="eko-ov-rv">回填與第二次回訪</button><button type="button" class="btn ghost" id="eko-ov-r">重新讀取</button></div></div>`; };
     wrap('<p>讀取中…</p>');
     const base = ekoBase(), hasCase = !!(S.intake.eko_case && S.intake.eko_case.id); if (!base && !hasCase) return wrap('<p>先產生報告，才能用這份報告當作基準。</p>');
     if (!EKO_CASE_API) return wrap('<p class="notice warn">個案後端尚未接上（測試部署設定中）。</p>');
@@ -2112,6 +2112,7 @@ window.EKO_I18N = (function () {
   }
   async function ekoClick(e) {
     const ov = document.getElementById('eko-ov'); if (e.target === ov || e.target.id === 'eko-ov-x') return ov.remove();
+    if (e.target.id === 'eko-ov-rv') { ov.remove(); RV.loaded = ''; RV.msg = ''; return go('revisit'); }
     if (e.target.id === 'eko-ov-r') return ekoPanel();
     if (e.target.id === 'eko-send') { const m = document.getElementById('eko-msg'), eid = document.getElementById('eko-ev').value, ver = Number(document.getElementById('eko-ver').value);
       if (!(Number.isInteger(ver) && ver >= 1)) { m.innerHTML = '<span class="notice warn">版本須為正整數</span>'; return; }
@@ -2122,6 +2123,94 @@ window.EKO_I18N = (function () {
       S.versions = S.versions.filter((x) => x.eko_event !== k); S.versions.push({ at: r.at, assessment: j.assessment, report: j.report, ledger: j.ledger, bridgeNow: j.bridgeNow, bridgeFull: j.bridgeFull, diff: j.diff || null, intake: JSON.parse(JSON.stringify(S.intake)), eko_event: k }); if (S.versions.length > 8) S.versions.shift();
       S.page = 'r0'; save(); ov.remove(); go('report', { page: 'p1' }); } catch (err) { t.textContent = '讀取失敗：' + err.message; }
   }
+  // ===== 第二次回訪（Claude，TEST-ONLY）：同一頁看原建議、已採取的行動、成果、下一步、再評估條件；可在這裡回填 =====
+  // 內容全部讀自個案後端（同一個案的紀錄），頁面不自行判斷下一步；規則層與引擎結論分開寫。
+  const RV = { ev: '', err: '', msg: '', busy: false, loaded: '', kind: 'action', draft: null, form: {} };
+  const rvKey = (x) => (x.event && x.event.key ? x.event.key : x.event);
+  const rvEvents = () => (((EKO_ST || {}).state || {}).reevals || []).filter((x) => x.after_detail);
+  const rvHas = () => !!(EKO_ST && (EKO_ST.feedback || []).length && rvEvents().length);
+  const rvCase = () => (S.intake && S.intake.eko_case && S.intake.eko_case.id) || '';
+  async function rvLoad(force) {
+    const id = rvCase(); if (!id || !EKO_CASE_API || RV.busy || (!force && RV.loaded === id)) return;
+    RV.busy = true; RV.err = ''; try { await ekoLoad(); } catch (e) { RV.err = e.message; } RV.busy = false; RV.loaded = id; if (S.view === 'revisit') { rvKeep(); render(); }
+  }
+  async function rvLanding() {   // 登入後：同一個案已有回填紀錄，就直接打開第二次回訪；讀不到時照原本流程
+    if (!rvCase() || !EKO_CASE_API) return false;
+    try { EKO_ST = null; RV.ev = ''; await ekoLoad(); RV.loaded = rvCase(); RV.err = ''; return rvHas(); } catch (_) { return false; }
+  }
+  const rvTag = (x) => (x && x.scope === 'enterprise' ? ' <span class="pill good">企業共用目標</span>' : '');
+  const rvNum = (v, u) => esc(String(v)) + esc(u || '');
+  function rvOutcome(o, T) {
+    const g = T[o.target_id]; if (!g) return '';
+    const has = o.actual != null, max = Math.max(Math.abs(g.target), Math.abs(o.actual || 0), Math.abs(g.baseline)) || 1, w = (v) => Math.max(1, Math.min(100, Math.abs(v) / max * 100)), span = g.target - g.baseline;
+    const hit = has && (g.better === 'higher' ? o.actual >= g.target : o.actual <= g.target), bar = (l, v, c) => `<div class="rv-bar"><span>${l}</span><i><b style="width:${w(v)}%;background:var(${c})"></b></i><strong>${rvNum(v, g.unit)}</strong></div>`;
+    return `<p style="margin:0"><b>${esc(g.metric)}</b>${rvTag(g)}</p>${has ? bar('實際', o.actual, hit ? '--good' : '--mid') : '<p>尚無數字</p>'}${bar('目標', g.target, '--accent')}
+      <p class="small muted" style="margin:0">${o.status === 'complete' ? (hit ? '已達標' : '未達標') : '試辦還在進行，暫不判定達標'}${has && span ? `・從起點 ${rvNum(g.baseline, g.unit)} 算，走了目標的 ${Math.round((o.actual - g.baseline) / span * 100)}%` : ''}<br>觀察期 ${esc(o.period.from)} 至 ${esc(o.period.to)}・口徑：${esc(o.basis)}${o.basis !== g.basis ? '（與目標口徑不同，保留待確認）' : ''}・來源：${esc(o.source)}・${esc(o.id)}</p>`;
+  }
+  const RV_KIND = { target: '目標', action: '行動', constraint: '限制', outcome: '成果' };
+  function rvForm(ts) {
+    const f = RV.form, v = (k) => esc(f[k] == null ? '' : f[k]), inp = (k, l, ty, ph) => `<div class="field"><label for="rv-${k}">${l}</label><input type="${ty || 'text'}" id="rv-${k}" data-rvf="${k}" value="${v(k)}"${ph ? ` placeholder="${esc(ph)}"` : ''}${ty === 'number' ? ' step="any"' : ''}></div>`;
+    const sel = (k, l, os) => `<div class="field"><label for="rv-${k}">${l}</label><select id="rv-${k}" data-rvf="${k}">${os.map(([a, b]) => `<option value="${esc(a)}"${String(f[k] || '') === a ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></div>`;
+    const per = `<div class="grid2">${inp('from', '期間開始', 'date')}${inp('to', '期間結束', 'date')}</div>`, src = inp('source', '資料來源', 'text', '例如：CRM 簽約紀錄');
+    const body = RV.kind === 'target' ? inp('metric', '指標名稱', 'text', '例如：訂閱試辦轉換率') + `<div class="grid2">${inp('baseline', '起點數字', 'number')}${inp('target', '目標數字', 'number')}</div><div class="grid2">${inp('unit', '單位', 'text', '例如：%')}${sel('better', '方向', [['higher', '越高越好'], ['lower', '越低越好']])}</div>` + inp('basis', '口徑（怎麼算）', 'text', '例如：報價品項中改簽月費的品項比例') + `<div class="grid2">${inp('set_at', '設定日期', 'date')}${inp('due', '期限', 'date')}</div>` + inp('text', '目標說明') + sel('scope', '適用範圍', [['event', '只用於這則事件'], ['enterprise', '企業共用目標（可跨事件對照）']]) + src
+      : RV.kind === 'action' ? inp('action', '做了什麼') + per + src
+      : RV.kind === 'constraint' ? sel('category', '類型', [['funding', '資金'], ['carbon_fee', '碳費'], ['other', '其他']]) + inp('metric', '項目') + inp('value', '內容', 'text', '例如：增加約 800 萬元') + per + src
+      : !ts.length ? '<p class="notice warn">請先回填目標，才能回填成果。</p>'
+      : sel('target_id', '對照目標', ts.map((x) => [x.id, x.metric + '（目標 ' + x.target + x.unit + (x.scope === 'enterprise' ? '，企業共用' : '') + '）'])) + inp('actual', '實際數字', 'number') + inp('basis', '這次的口徑（要與目標相同才會判定達標）') + per + sel('status', '觀察狀態', [['complete', '已完成觀察，資料完整'], ['partial', '已完成觀察，資料還不完整'], ['ongoing', '試辦還在進行']]) + src;
+    return `<div class="sec-tabs" role="group" aria-label="回填種類">${Object.keys(RV_KIND).map((k) => `<button type="button" data-rv="kind" data-k="${k}" class="${k === RV.kind ? 'on' : ''}" aria-pressed="${k === RV.kind}">${RV_KIND[k]}</button>`).join('')}</div>${body}
+      <div class="navrow" style="justify-content:flex-start">${RV.kind === 'outcome' && !ts.length ? '' : `<button type="button" class="btn primary" data-rv="send"${RV.busy ? ' disabled' : ''}>${RV.draft ? '重送同一筆' : '送出回填'}</button>`}${RV.draft ? '<button type="button" class="btn ghost" data-rv="drop">放棄重送，改填新的</button>' : ''}</div>`;
+  }
+  function viewRevisit() {
+    const page = (h) => `<main class="wrap form" id="rv"><style>#rv section h3{margin:0}#rv .rv-bar{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(3.5em,auto);gap:10px;align-items:center}#rv .rv-bar i{display:block;height:16px;border-radius:4px;background:var(--line);overflow:hidden}#rv .rv-bar b{display:block;height:100%}#rv ul{margin:0;padding-left:1.2em}#rv input[type=date]{font:inherit;color:var(--ink);background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0;box-sizing:border-box}#rv li+li{margin-top:6px}#rv .rv-next{font-size:20px;font-weight:700;margin:0}#rv .card p{margin:0}</style>
+      <h2 class="page">第二次回訪</h2>${h}<div class="navrow"><button type="button" class="btn ghost" data-go="hub">回到問卷總頁</button><button type="button" class="btn ghost" data-rv="reload">重新讀取</button></div></main>`;
+    if (!EKO_CASE_API) return page('<p class="notice warn">個案後端尚未接上（測試部署設定中），目前無法回填或讀回。</p>');
+    if (!rvCase()) return page('<p class="notice">還沒有個案。先登入會員並產生報告，再送入市場事件。</p>');
+    if (RV.err) return page(`<p class="notice warn" role="alert">讀取失敗：${esc(RV.err)}</p>`);
+    if (!EKO_ST || RV.loaded !== rvCase()) { setTimeout(() => rvLoad(), 0); return page('<p role="status">讀取中…</p>'); }
+    const evs = rvEvents(); if (!evs.length) return page('<p class="notice">還沒有完成重評的市場事件。事件重評完成後，才能回填行動與成果。</p>');
+    const FBK = EKO_ST.feedback || [], lastEv = FBK.length ? FBK[FBK.length - 1].event_key : '';
+    if (!evs.some((x) => rvKey(x) === RV.ev)) RV.ev = evs.some((x) => rvKey(x) === lastEv) ? lastEv : rvKey(evs[evs.length - 1]);
+    const rv = evs.find((x) => rvKey(x) === RV.ev), st = EKO_ST.state || {}, mine = FBK.filter((x) => x.event_key === RV.ev || (x.kind === 'target' && x.scope === 'enterprise')), of = (k) => mine.filter((x) => x.kind === k);
+    const T = Object.fromEntries(of('target').map((x) => [x.id, x])), outs = of('outcome').slice().reverse(), top = outs.find((x) => x.status === 'complete') || outs[0], rest = outs.filter((x) => x !== top);
+    const fus = (st.followups || []).filter((x) => x.event_key === RV.ev), fu = fus[fus.length - 1], rule = fu && fu.report && fu.report.rule, en = fu && fu.engine;
+    const rq = st.requests || {}, open = (EKO_ST.reqFiles || []).filter((f) => { const m = f.match(/^\d+-FB-(.+)\.json$/), x = m && mine.find((y) => y.id === m[1]); return x && !['done', 'duplicate', 'rejected'].includes((rq[f] || {}).status); });
+    const bad = (EKO_ST.reqFiles || []).filter((f) => /^\d+-FB-/.test(f) && (rq[f] || {}).status === 'rejected' && String(rq[f].event_key || '').startsWith(RV.ev + '--fb-'));
+    const bd = rv.before_detail || {}, ad = rv.after_detail || {};
+    return page(`${evs.length > 1 ? `<div class="field"><label for="rv-ev">市場事件</label><select id="rv-ev">${evs.map((x) => `<option value="${esc(rvKey(x))}"${rvKey(x) === RV.ev ? ' selected' : ''}>${esc(x.event.title)}（${esc(rvKey(x))}）</option>`).join('')}</select></div>` : `<p class="page-sub">${esc(rv.event.title)}（${esc(RV.ev)}）</p>`}
+      <p class="small muted" style="margin:0">個案 ${esc(EKO_ST.id)}・受控測試事件（虛構）・讀取時間 ${esc(ekoTm(EKO_ST.at))}</p>
+      ${RV.msg ? `<div class="notice" role="status">${RV.msg}</div>` : ''}
+      ${open.length ? `<p class="notice warn">有 ${open.length} 筆回填還在等背景重評；下面的下一步是上一次重評的結果。</p>` : ''}${bad.length ? `<p class="notice warn">有回填無法重評：${esc(bad.map((f) => rq[f].note).join('；'))}</p>` : ''}
+      <section class="card" id="rv-rec"><h3>原建議</h3><p class="rv-next">${esc(ad.direction || '—')}</p><p class="small muted">事件發生前（第 ${esc((rv.baseline_ref || {}).rev)} 版答案的基準）：${esc(bd.direction || '—')}</p>${rv.engine_diff && rv.engine_diff.conclusion ? `<p class="small">EKO 引擎：${esc(rv.engine_diff.conclusion)}</p>` : ''}</section>
+      <section class="card" id="rv-act"><h3>已採取的行動</h3>${of('action').length ? `<ul>${of('action').map((x) => `<li>${esc(x.action)}<br><span class="small muted">${esc(x.period.from)} 至 ${esc(x.period.to)}・${esc(x.source)}・${esc(x.id)}</span></li>`).join('')}</ul>` : '<p class="muted">尚未回填。</p>'}${of('constraint').length ? `<p><b>目前的限制</b></p><ul>${of('constraint').map((x) => `<li>${esc(x.metric)}：${esc(x.value)} <span class="small muted">${esc(x.id)}</span></li>`).join('')}</ul>` : ''}</section>
+      <section class="card" id="rv-out"><h3>成果</h3>${top ? rvOutcome(top, T) : `<p class="muted">尚未回填成果。</p>${of('target').length ? `<ul>${of('target').map((x) => `<li>目標：${esc(x.metric)} ${rvNum(x.target, x.unit)}${rvTag(x)}</li>`).join('')}</ul>` : ''}`}${rest.length ? `<details><summary>之前的成果（${rest.length} 筆）</summary>${rest.map((o) => rvOutcome(o, T)).join('<hr>')}</details>` : ''}</section>
+      <section class="card" id="rv-next"><h3>下一步</h3>${rule ? `<p class="rv-next">${esc(rule.adjustment)}</p><p>${esc(rule.why)}</p>${(rule.assumptions || []).map((a) => `<p class="notice warn"><span class="pill mid">${esc(a.label)}</span> ${esc(a.text)}</p>`).join('')}<p class="small muted">以上是規則層建議。EKO 引擎的結論另外列出：${esc((en && (en.conclusion || en.direction)) || '—')}</p>` : '<p class="muted">回填成果並完成背景重評後，才會有下一步。</p>'}</section>
+      <section class="card" id="rv-when"><h3>再評估條件</h3>${rule && (rule.reeval_when || []).length ? `<p>出現以下任一情況，會再評估一次：</p><ul>${rule.reeval_when.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${(rule.next_watch || []).length ? `<details><summary>下一輪要看什麼</summary><ul>${rule.next_watch.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}` : '<p class="muted">完成第一次回饋重評後會列在這裡。</p>'}</section>
+      <section class="card" id="rv-fill"><h3>回填這次的進展</h3>${rvForm(of('target'))}</section>`);
+  }
+  function rvKeep() { document.querySelectorAll('[data-rvf]').forEach((e) => { RV.form[e.dataset.rvf] = e.value; }); }
+  function rvDraw() { const y = window.scrollY; render(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+  function rvBody() {
+    const f = RV.form, k = RV.kind, id = { target: 'TG', action: 'FB', constraint: 'CS', outcome: 'OC' }[k] + '-' + Date.now().toString(36).toUpperCase(), s = (x) => String(f[x] || '').trim(), n = (x) => (s(x) === '' ? null : Number(s(x)));
+    const b = { id, kind: k, event_key: RV.ev, source: s('source') }, per = { from: s('from'), to: s('to') };
+    if (k === 'target') return Object.assign(b, { metric_id: 'm_' + id.slice(3).toLowerCase(), metric: s('metric'), unit: s('unit'), basis: s('basis'), baseline: n('baseline'), target: n('target'), better: s('better') || 'higher', due: s('due'), set_at: s('set_at'), text: s('text'), scope: s('scope') || 'event' });
+    if (k === 'action') return Object.assign(b, { period: per, action: s('action') });
+    if (k === 'constraint') return Object.assign(b, { period: per, category: s('category') || 'funding', metric: s('metric'), value: s('value') });
+    const g = (EKO_ST.feedback || []).find((x) => x.id === s('target_id')) || {}, sv = s('status') || 'complete';
+    return Object.assign(b, { period: per, target_id: s('target_id'), metric_id: g.metric_id, basis: s('basis'), actual: n('actual'), status: sv === 'ongoing' ? 'ongoing' : 'complete', data_complete: sv !== 'partial' });
+  }
+  async function rvSend() {
+    rvKeep(); if (RV.busy) return; const b = RV.draft || rvBody(); RV.busy = true; RV.msg = '送出中…'; rvDraw(); let done = false;
+    try { const j = await ekoApi('POST', '/api/cases/' + encodeURIComponent(rvCase()) + '/feedback', b); done = true; RV.draft = null; RV.form = {};
+      RV.msg = `已保存${RV_KIND[b.kind]} ${esc(b.id)}。` + (j.queued_reeval ? (j.requeued ? '上次沒有排入重評，已補排一次。' : j.existing ? '這一筆已經排過重評，沒有重複排程。' : '已排入背景重評。') + '可以關閉頁面，之後登入再看結果。' : j.excluded && b.kind === 'outcome' ? esc(j.excluded.why) + '。' : '可以關閉頁面，之後登入會看到同一筆紀錄。'); }
+    catch (e) { const fmt = /缺欄位或格式不符|找不到目標/.test(e.message); RV.draft = fmt ? null : b; RV.msg = `<b>送出沒有完成：</b>${esc(e.message)}${fmt ? '' : '<br>按「重送同一筆」會使用同一個編號，不會重複入帳。'}`; }
+    RV.busy = false; if (done) { try { await ekoLoad(); } catch (e) { RV.err = e.message; } } rvDraw(); const m = document.querySelector('#rv [role=status]'); if (m) m.scrollIntoView({ block: 'center' });
+  }
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-rv]'); if (!t) return; const a = t.dataset.rv;
+    if (a === 'send') return rvSend(); if (a === 'reload') { RV.msg = ''; return rvLoad(true); }
+    if (a === 'drop') { rvKeep(); RV.draft = null; RV.msg = ''; return rvDraw(); }
+    if (a === 'kind') { rvKeep(); RV.kind = t.dataset.k; RV.draft = null; if (RV.kind === 'outcome') rvBasis(); return rvDraw(); } });
+  function rvBasis() { const ts = (EKO_ST.feedback || []).filter((x) => x.kind === 'target' && (x.event_key === RV.ev || x.scope === 'enterprise')), g = ts.find((x) => x.id === RV.form.target_id) || ts[0]; if (g) { RV.form.target_id = g.id; RV.form.basis = g.basis; } }   // 先帶入目標的口徑；實際算法不同時由企業改寫
+  document.addEventListener('change', (e) => { if (e.target.id === 'rv-ev') { RV.ev = e.target.value; RV.msg = ''; RV.draft = null; RV.form = {}; rvDraw(); } else if (e.target.id === 'rv-target_id') { rvKeep(); rvBasis(); rvDraw(); } });
   async function acctBoot() {
     const a = acctGet(); if (!a || !a.token) return;
     paidCheck(a.token);
@@ -2140,6 +2229,7 @@ window.EKO_I18N = (function () {
     S.resumeView = dest; save();
     try { window.EKO_LOG.tap('會員：已登入，自動接回進度', S); } catch (_) {}
     if (S.view === 'welcome' && !BACK_HUB) return render();   // 在首頁：按開始就會接著填
+    if (!BACK_HUB && await rvLanding()) return go('revisit');
     BACK_HUB = false;   // 12/28 從收費頁回來：直接到問卷總頁
     return go(dest);
   }
@@ -2160,6 +2250,7 @@ window.EKO_I18N = (function () {
         S.intake = Object.assign(I.blankIntake(), sv.intake, keep); if (!S.intake.sustain) S.intake.sustain = BI.blank();
         if (sv.lang) S.lang = sv.lang;
         S.resumeView = FORM_STEPS.includes(sv.view) ? sv.view : 'profile'; save();
+        if (await rvLanding()) return go('revisit');   // 第二次回訪：同一個案已有回填紀錄
         if (sv.done && !I.missing(S.intake).length) { go('profile'); return generate(); }   // 上次已產生過報告：直接重算報告，不用重填
         return go(I.missing(S.intake).some((m) => m[0] === 'profile') ? 'profile' : 'hub');   // 12/28 Maggie：公司資料填過就直接到總頁
       }
@@ -4280,7 +4371,7 @@ window.EKO_I18N = (function () {
     return `<main class="wrap form hub">
       <div class="eyebrow">Step 2 · 選擇評估項目</div><h2 class="page">${esc(HUB_BRAND)}</h2>${hubTop()}
       <p class="page-sub">每完成一段就能看到這一段的小結；完成全部 5 段即可取得商模診斷報告。可以分次填，進度會自動保存。</p>
-      <div class="navrow" style="justify-content:flex-start;margin:6px 0 4px">${cta}</div>
+      <div class="navrow" style="justify-content:flex-start;margin:6px 0 4px">${cta}${rvCase() ? '<button class="btn ghost" data-go="revisit">回填與第二次回訪</button>' : ''}</div>
       <h3 class="hubh">第一部分｜${esc(HUB_PART)} <small>${isPaid() ? '完成 5 段即出報告' : '第 1–3 段免費；第 4、5 段付費'}</small></h3><p class="muted hubhint">共 37 題，約 15 分鐘，建議照順序填。</p>
       <div class="hubg">${secs}</div>
       <h3 class="hubh">第二部分｜延伸評估 <small>${isPaid() ? '全部選填，挑你關心的' : '付費會員選填'}</small></h3><p class="muted hubhint">完成「碳資產」，報告會解鎖「外部要求分析」；「組織架構」「組織文化」各約 3 分鐘，填完就能看結果。</p>
@@ -5548,6 +5639,7 @@ window.EKO_I18N = (function () {
       return; }
     if (t.id === 'start' && ACCT_PW && !ACCT_BUSY) return acctEnter(t.dataset.go);   // 12/23 有填密碼：先登入或建立帳號
     if (t.id === 'start' && ACCT_BUSY) return;
+    if (t.id === 'start' && acctGet() && rvCase() && EKO_CASE_API && consented()) { const d = t.dataset.go; t.disabled = true; rvLanding().then((ok) => go(ok ? 'revisit' : d)); return; }   // 仍在登入狀態：同一個案已有回填紀錄就直接打開
     if (t.dataset.card != null) S.cardSec = Number(t.dataset.card);
     if (t.dataset.go) return go(t.dataset.go, { sec: t.dataset.sec != null ? Number(t.dataset.sec) : undefined });
     if (t.dataset.sec != null) return go('assess', { sec: Number(t.dataset.sec) });
