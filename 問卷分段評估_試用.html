@@ -4,6 +4,7 @@
 <script>
 // 整合測試版（Claude，TEST-ONLY）：個案後端網址，部署到核准的測試位置時填入（空白＝市場事件與警報顯示「後端尚未接上」）
 window.EKO_CASE_API_URL = '';
+window.EKO_PAGE_VERSION = '2026-12-29-r2';   // 顯示在頁首，用來核對 Pages 上是哪一版
 </script>
 <script>
 // EKO AI 內部測試版（gbyhoward-star.github.io/eko-ai，TEST-ONLY）
@@ -1406,9 +1407,11 @@ window.M1 = {"KIND": [["cost", "降低成本"], ["efficiency", "提高生產或�
   // 內部驗收版（Claude，TEST-ONLY）：頁首一律標明；不是 Maggie 的正式試用網址時，再附上原本的副本說明
   (function () { function ib() { if (document.getElementById('eko-int-bar')) return; var d = document.createElement('div'); d.id = 'eko-int-bar';
     d.style.cssText = 'position:sticky;top:0;z-index:10001;background:#123a4a;color:#e6f4f8;border-bottom:2px solid #5fc3e0;padding:8px 16px;font:700 15px/1.5 system-ui,sans-serif;text-align:center';
-    d.textContent = 'EKO 整合測試版（TEST-ONLY）｜以現行分段評估 75341fd 為基礎：決策摘要、市場事件與主動警報（事件為人工送入的受控測試事件）'; document.body.insertBefore(d, document.body.firstChild); }
+    d.textContent = 'EKO 整合測試版（TEST-ONLY）｜以現行分段評估 75341fd 為基礎：決策摘要、市場事件與主動警報、第二次回訪（事件為人工送入的受控測試事件）｜頁面版本 ' + (window.EKO_PAGE_VERSION || '—'); document.body.insertBefore(d, document.body.firstChild); }
     if (document.body) ib(); else document.addEventListener('DOMContentLoaded', ib); })();
-  if (window.EKO_SITE || h === 'huhu911-hub.github.io' || (local && !/[?&]copytest=1/.test(location.search))) return;   // 內部測試版用自己的狀態列
+  // 授權測試入口（只有這個網址，不含預覽子網域）：不顯示「副本」說明，上面的 TEST-ONLY 標示一律保留；填寫紀錄仍只從正式試用網址送出
+  var TEST_ENTRY = h === 'eko-ai-test.pages.dev';
+  if (window.EKO_SITE || TEST_ENTRY || h === 'huhu911-hub.github.io' || (local && !/[?&]copytest=1/.test(location.search))) return;   // 內部測試版用自己的狀態列
 
   function add() {
     if (document.getElementById('eko-copy-bar')) return;
