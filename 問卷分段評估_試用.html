@@ -1,77 +1,184 @@
-<!doctype html><html><head><!-- frame-runtime --><script>window.__FRAME_PREAMBLE={"v":1,"capabilities":{"artifact":"artifact.CVa6a1-R.js","assets":"assets.DG69nuOE.js","comments":"comments.BnsN5UXJ.js","db":"db.CCPy_cYa.js","desktop":"desktop.DuQm2Hig.js","dictation":"dictation.C9bJoIZV.js","downloads":"downloads.BLg1QCW0.js","embed":"embed.DL8CVLpf.js","endpoints":"endpoints.Cgd32w2P.js","files":"files.BWjhUR2a.js","mcp":"mcp.RT0IhfK0.js","network":"network.B5UA9Su4.js","paste":"paste.BXT-6GsY.js","permissions":"permissions.YN66judO.js","reads":"reads.Ch7Jwxh7.js","room":"room.DcZfm17Q.js","sample":"sample.DwGzO02I.js","self":"artifact.CVa6a1-R.js","tts":"tts.DT7xqCtz.js","user":"user.DWCNmu2k.js"},"transforms":"_transforms.Oqg9ra7w.js","comments":"_comments._RoG4m2E.js","translate":"_translate.DnEmLa3t.js","ldx":"_ldx.CwGHU7dr.js"}                                                                                                                                                                                                  </script><script>(function(){"use strict";function pr(t){return t==="cookie"||t==="query"?t:void 0}function mr(t){return typeof t=="number"&&Number.isSafeInteger(t)&&t>0?t:void 0}var so=3e5;function vr(t,e){try{const r=t("navigation")[0],n=[r.responseStart,r.redirectEnd-r.redirectStart,r.domContentLoadedEventStart,e(),r.connectEnd-r.domainLookupStart,r.responseStart-r.requestStart];r.requestStart>0||(n.length=4);for(let a=0;a<n.length;a++)if(n[a]>=0&&n[a]<=3e5)n[a]=n[a]|0;else{if(a<4)return;n.length=4}return n}catch{return}}var _r=["light","dark","system"],yr=/^[A-Za-z0-9_-]{1,64}$/,Ot=/^[a-zA-Z_:][a-zA-Z0-9_:.-]{0,127}$/,gr=new Set(["class","hidden","value","checked","style","title","alt","placeholder","lang","dir","role","tabindex","disabled","readonly","contenteditable","open","colspan","rowspan"]);function wr(t){const e=t.toLowerCase();return e.startsWith("data-")||e.startsWith("aria-")||gr.has(e)}var Pt="data-ldx-props";function br(t,e){if(e.toLowerCase()===Pt)return!0;const r=t.getAttribute(Pt);if(r===null)return!1;try{const n=JSON.parse(r);if(n===null||typeof n!="object"||Array.isArray(n))return!0;const a=e.toLowerCase();return Object.keys(n).some(s=>s.toLowerCase()===a)}catch{return!0}}var io="http://www.w3.org/1999/xhtml",Er="http://www.w3.org/2000/svg",Sr=new Set(["script","style","iframe","noscript","noframes","noembed","xmp","plaintext","template","title","textarea","object","embed"]),kr=new Set(["script","style"]);function Ar(t){const e=t.localName.toLowerCase();return t.namespaceURI==="http://www.w3.org/1999/xhtml"?!Sr.has(e):t.namespaceURI===Er?!kr.has(e):!1}function at(t,e){return t===e||(t===160||t===32)&&(e===160||e===32)}function Rr(t,e){const r=t.length,n=e.length;let a=0;for(;a<r&&a<n&&at(t.charCodeAt(a),e.charCodeAt(a));)a++;let s=0;for(;s<r-a&&s<n-a&&at(t.charCodeAt(r-1-s),e.charCodeAt(n-1-s));)s++;return{p:a,s}}function Tr(t,e){const r=t.firstChild;if(t.childNodes.length!==1||r===null||r.nodeType!==Node.TEXT_NODE){t.textContent=e;return}const n=r.data,a=n.length,s=e.length,{p:l,s:u}=Rr(n,e);l===a&&u===0&&a===s||r.replaceData(l,a-l-u,e.slice(l,s-u));const A=r.data,E=t.ownerDocument.getSelection?.()??null,v=E!==null&&E.rangeCount>0&&(E.anchorNode===r||E.focusNode===r)?{anchor:E.anchorNode,anchorOffset:E.anchorOffset,focus:E.focusNode,focusOffset:E.focusOffset}:null;let h=-1,R=-1;for(let g=0;g<A.length&&g<e.length;g++){const O=A.charCodeAt(g),S=e.charCodeAt(g);O!==S&&at(O,S)&&(h<0&&(h=g),R=g)}const P=h>=0;if(P&&r.replaceData(h,R-h+1,e.slice(h,R+1)),P&&v!==null&&v.anchor!==null&&v.focus!==null)try{E.setBaseAndExtent(v.anchor,v.anchorOffset,v.focus,v.focusOffset)}catch{}}var Lr=new Set(["html","head","body","frameset"]);function Or(t){return t.namespaceURI==="http://www.w3.org/1999/xhtml"&&Lr.has(t.localName)}function Pr(t){if(t===null||typeof t!="object")return!1;const e=t;if(typeof e.target!="string"||!yr.test(e.target)||e.text!==void 0&&typeof e.text!="string")return!1;if(e.attrsSet!==void 0){if(e.attrsSet===null||typeof e.attrsSet!="object")return!1;for(const[r,n]of Object.entries(e.attrsSet))if(!Ot.test(r)||typeof n!="string")return!1}if(e.attrsRemoved!==void 0){if(!Array.isArray(e.attrsRemoved))return!1;for(const r of e.attrsRemoved)if(typeof r!="string"||!Ot.test(r))return!1}return!0}function Mr(t,e){if(t===null||typeof t!="object")return!1;const{seq:r,elements:n}=t;if(typeof r!="number"||!Number.isSafeInteger(r)||!Array.isArray(n)||n.length===0||n.length>64)return!1;for(let a=0;a<n.length;a++)if(!e(n[a]))return!1;return!0}function Nr(t){return t===null||typeof t!="object"?!1:Mr(t.__frame_patch,Pr)}function Cr(t){if(t===null||typeof t!="object")return!1;const e=t.__frame_init;return e!==null&&typeof e=="object"}function Fr(t){return t!==null&&typeof t=="object"&&t.__frame_size_poke===!0}function Hr(t){if(t===null||typeof t!="object")return!1;const e=t.__frame_host_visible;return e!==null&&typeof e=="object"&&typeof e.visible=="boolean"}function Ir(t){if(t===null||typeof t!="object")return!1;const e=t.__frame_theme;if(e===null||typeof e!="object")return!1;const r=e.theme;return typeof r=="string"&&_r.includes(r)}var jr=["ok","empty","snapshot_error","snapshot_timeout","unclonable","oversize","unavailable","restore_error","withheld"],xr=["TypeError","RangeError","ReferenceError","SyntaxError","DataCloneError","QuotaExceededError","AbortError","TimeoutError","SecurityError","Error","other"];function Dr(t){return typeof t=="string"&&xr.includes(t)?t:"other"}var Br=Object.freeze({until:null,now:!1}),qr="__claude_hot",Ur="__claude_hot_in",Kr=/^__claude_hot(?:_in)?(?::|$)/,Mt=/^[0-9a-z]{1,32}$/,st=t=>t===void 0?qr:"__claude_hot:"+t,Me=t=>t===void 0?Ur:"__claude_hot_in:"+t;function $r(t,e){const r=[];for(let n=0;n<t.length;n++){const a=t.key(n);a!==null&&a!==e&&Kr.test(a)&&r.push(a)}for(const n of r)t.removeItem(n)}function zr(t){let e=null;try{e=q(JSON.parse(t)?.hot)}catch{return null}return e===null||typeof e.k!="string"||!Mt.test(e.k)?null:ve(e.g)?{k:e.k,g:e.g}:{k:e.k}}var lo=262144,Gr=3e3,Wr=5e3,Nt=/^[a-z0-9._:-]{1,64}$/,Vr=["none","hot-restart","hard-reload"],Xr=["asset","doc","added","removed"],Yr=1500,Jr=/^[0-9a-f]{64}$/;function q(t){return t!==null&&typeof t=="object"?t:null}function ve(t){return typeof t=="number"&&Number.isInteger(t)&&t>=0&&t<2**31}function Ct(t){return t===void 0||typeof t=="number"&&Number.isFinite(t)}function Zr(t){return t===void 0||typeof t=="string"&&Nt.test(t)}function Ft(t){const e=q(t);return e!==null&&(e.until===null||typeof e.until=="number"&&Number.isFinite(e.until))&&typeof e.now=="boolean"}function it(t){const e=q(t);return e!==null&&typeof e.ver=="string"&&e.ver.length<=128&&Ct(e.seq)&&typeof e.handoff=="string"&&jr.includes(e.handoff)&&Zr(e.note)}function Ht(t){const e=q(t);return e!==null&&ve(e.gen)&&(e.phase==="final"||e.phase==="pending")&&(e.from===null||it(e.from))}function Qr(t){const e=q(t);return e!==null&&e.kv===1&&ve(e.gen)&&it(e.from)&&Object.hasOwn(e,"data")}function en(t){const e=q(t);return e!==null&&e.__frame_hot_snapshot===!0&&ve(e.gen)&&typeof e.timeoutMs=="number"&&e.timeoutMs>=0&&e.timeoutMs<=6e4&&(e.handoff===void 0||typeof e.handoff=="boolean")&&(e.deadline===void 0||Ft(e.deadline))&&Ct(e.seq)&&(e.note===void 0||typeof e.note=="string")&&(e.key===void 0||typeof e.key=="string")}function tn(t){const e=q(t);return e!==null&&e.__frame_hot_start===!0&&ve(e.gen)&&it(e.from)}function rn(t){return typeof t=="string"&&t.length>=1&&t.length<=128}function It(t){return q(t)!==null&&!Array.isArray(t)}function nn(t){const e=q(t);return e!==null&&e.__frame_cap_grant===!0&&typeof e.cap=="string"&&rn(e.ver)&&(e.grant===void 0||It(e.grant))&&(e.budgets===void 0||It(e.budgets)&&Object.values(e.budgets).every(Number.isFinite))&&(e.brokerGen===void 0||ve(e.brokerGen))}function on(t){const e=q(t);return e!==null&&e.__frame_cap_rewired===!0&&(e.caps===void 0||Array.isArray(e.caps)&&e.caps.every(r=>typeof r=="string"))&&(e.brokerGen===void 0||ve(e.brokerGen))}function We(t){const e=q(t);return e!==null&&typeof e.ver=="string"&&e.ver.length<=128&&Number.isFinite(e.seq)}function jt(t){if(t==null||typeof t=="string")return!0;const e=q(t);return e!==null&&typeof e.doc=="string"&&typeof e.profile=="string"}function an(t){const e=q(t);return e!==null&&typeof e.path=="string"&&Xr.includes(e.kind)&&jt(e.from)&&jt(e.to)}function sn(t){return t===null?null:Object.freeze(t.filter(an))}function ln(t){const e=q(t);return e!==null&&e.__frame_hot_update===!0&&Number.isFinite(e.id)&&We(e.from)&&We(e.to)&&(e.changed===null||Array.isArray(e.changed))&&Vr.includes(e.required)&&Ft(e.deadline)&&typeof e.verdictTimeoutMs=="number"&&e.verdictTimeoutMs>=0&&e.verdictTimeoutMs<=6e4&&(e.preflight===void 0||typeof e.preflight=="string"&&Jr.test(e.preflight))}function cn(t){const e=q(t);return e!==null&&e.__frame_hot_readdress===!0&&We(e.from)&&We(e.to)}var _e=/^[\w.-]+\.js$/;function un(t,e,r){return r?"inert":typeof e=="string"&&_e.test(e)?t?[e]:"inert":t?"inert":"framed"}var xt=Object.freeze({[Symbol("claude.hot.restart")]:!0});function Dt(t,e){let r;try{r=t??sessionStorage}catch{return null}const n=st(e?.k),a=Me(e?.k);let s=null;try{s=r.getItem(n)}catch{}try{r.removeItem(n)}catch{}try{$r(r,a)}catch{}let l=null;if(s!==null&&!(e!==null&&e.g===void 0))try{const u=JSON.parse(s);Qr(u)&&(e===null||u.gen===e.g)&&(l=u)}catch{}if(l===null)try{r.removeItem(a)}catch{}return l}function Bt(){const t=/^\/_f\/([^/]{1,128})\//.exec(location.pathname);return t?t[1]:""}var fn=/^[^/\\?#]{1,128}$/,lt=t=>fn.test(t)&&t!=="."&&t!=="..";function qt(t,e,r){const n=new URL(t),a="/_f/"+e+"/";if(!e||!n.pathname.startsWith(a)||!lt(r))return null;const s=n.search.slice(1).split("&").filter(l=>!/^__frame_t(?:=|$)/.test(l)).join("&");return n.origin+"/_f/"+r+"/"+n.pathname.slice(a.length)+(s?"?"+s:"")+n.hash}var Ve="{}";function Ne(t){if(!t)return null;const e={ver:t.ver,handoff:t.handoff};return t.seq!==void 0&&(e.seq=t.seq),t.note!==void 0&&(e.note=t.note),e}function Ut(t,e){return t!==null&&t.note===void 0&&e?.note!==void 0?{...t,note:e.note}:t}function Kt(t){const e=t?.k;return e!==null&&typeof e=="object"?e:void 0}function dn(t,e,r,n=null){const a=setTimeout,s=clearTimeout,l=queueMicrotask,u=performance.now.bind(performance),A=new TextEncoder;let E=null,v=null;try{E=history,v=E.replaceState.bind(E)}catch{}const h=(...o)=>{try{console.warn(...o)}catch{}};let R=Bt(),P=null;try{P=sessionStorage}catch{}const g={storage:P,fetch:typeof fetch=="function"?fetch.bind(globalThis):null,entry:location.origin+location.pathname+location.search,ver:R,priors:[],key:n?.k};let O=n?.k;const S=typeof requestAnimationFrame=="function"?requestAnimationFrame:o=>a(()=>o(u()),16);let p=e?.data??{},B=Ne(e?.from),z=e?.gen??0,G=e!==null,J=!1,W=!1,D=null,T=!1;const x=new AbortController;let V=null,j=null,ne=null,ge=!1,se=()=>{};const X=new Promise(o=>{se=o});let we=!1,Qe=!1,Ae=!1,c,m=null,w=!1,M=!1,H=!1,U=!1,K=!1,oe=!1;const le=o=>{for(const f of[st(o),Me(o)])try{P?.removeItem(f)}catch{}},$=(o,f)=>{try{f!==null&&r.post(o,f)}catch{}},be=()=>K||=H&&(j===null||U),ie=()=>{const o={__frame_hot:!0,ready:j!==null,accept:ne!==null,demand:!0};oe=!K,oe&&(o.booting=!0),we&&(o.readData=!0),Ae&&(o.threw=!0),m?.assess&&(o.preflight=!0),$(o,D)};let xe=!1,De=!1,me=!1,Be=!1;const ce=()=>{xe||!T||me||(xe=!0,$({__frame_reveal_hold:!0},"*"))},Re=()=>new Promise(o=>{let f,d=0;const y=N=>{if(f===void 0)f=N;else if(N!==f||++d>=8){o();return}try{S(y)}catch{o()}};try{S(y)}catch{o()}}),qe=()=>{me=!0,$({__frame_reveal_ready:!0},"*")},Ue=o=>{De||(De=!0,o.then(f=>{if(f===!1)return;let d=null;try{d=m?.settle?.()??null}catch{}return(d===null?Re():new Promise(y=>{a(y,50),Promise.resolve(d).then(y,y)}).then(Re)).then(qe)}))},Ke=()=>{if(Be||!me)return;Be=!0;const o=()=>{try{m?.afterReveal?.()}catch{}};o(),Re().then(()=>{o(),qe()})},Ee=(o=!1)=>{if(ge||j===null||!G||!W)return;ge=!0;const f=j,d=p;l(()=>{let y;try{y=f(d)}catch(C){throw se(!1),C}let N=!1;try{N=typeof y?.then=="function"}catch{}if(!N){se(!0);return}Promise.resolve(y).then(()=>se(!0),C=>{se(!1),l(()=>{throw C})})}),Ue(o?X:r.dcl.then(()=>X))},Se=o=>typeof o=="string"&&Nt.test(o)?o:void 0,$e=o=>{const f={__frame_hot_restart:!0},d=Se(o?.note);d!==void 0&&(f.note=d),o?.required==="hard-reload"&&(f.required="hard-reload"),$(f,D)},et=Object.freeze({get data(){return W||(Qe=!0),!G&&!we&&(we=!0,W&&ie()),p},get from(){return B},get gen(){return z},signal:x.signal,snapshot(o){typeof o=="function"&&(V=o)},ready(o){typeof o!="function"||j!==null||(j=o,ce(),ie(),J&&$({__frame_hot_ready:!0,gen:z},D),Ee())},accept(o){typeof o=="function"&&(ne=o,ie())},restart(o){const f={note:o?.note,required:o?.required};if(W){$e(f);return}const d=c;c={note:Se(d?.note)??f.note,required:d?.required==="hard-reload"||f.required==="hard-reload"?"hard-reload":void 0}}});let ae=null,Te=()=>{};const tt=new Promise(o=>{Te=o});let Et=null;const ze=()=>Et??=r.dcl.then(()=>{let o=!1;try{o=ae!==null&&ae.expect()}catch{}if(!o)return;const f=ae.maxMs;return new Promise(d=>{tt.then(d),a(d,f)})}),Ge=()=>{if(!w||M||m===null)return;M=!0;const o=m;ze().then(()=>{try{me||o.afterStart(Kt(e),!1)}catch{}})},i=o=>{e!==null&&Qe&&(we=!0),p={},B=null,z=0;try{P?.removeItem(Me(n?.k))}catch{}e!==null&&!o&&Ue(r.dcl.then(()=>j!==null?X:void 0))},_=()=>{w=!0,Ue(ze().then(()=>j!==null?X:void 0)),Ge()};try{addEventListener("error",()=>{Ae||j!==null||(Ae=!0,ie())})}catch{}const b=()=>{a(()=>{!K&&be()&&oe&&ie()},0)};try{H=document.readyState==="complete",H||addEventListener("load",()=>{H=!0,b()},{once:!0})}catch{H=!0}be(),X.then(()=>{U=!0,b()});let k=-1,te,Y,Z=!0,St=!1,kt,rt=null;const At=o=>{const f=rt===null;rt=Z&&o[0]!=="withheld"?o:["withheld",o[1],Ve];let d=o[0];if(Z&&d!=="withheld"){const N={ver:R,handoff:d};te!==void 0&&(N.seq=te),Y!==void 0&&(N.note=Y);try{if(P===null)throw new Error("no storage");P.setItem(st(O),'{"kv":1,"gen":'+k+',"from":'+JSON.stringify(N)+(kt!==void 0?',"k":'+JSON.stringify(kt):"")+',"data":'+(d==="ok"?o[2]:Ve)+"}")}catch{d="unavailable"}}else{d="withheld",le(O);try{m?.release?.()}catch{}}const y={__frame_hot_snapshotted:!0,gen:k,handoff:d,bytes:o[1]};o[3]!==void 0&&(y.errName=o[3]),$(y,D),f&&(d==="snapshot_error"||d==="unclonable"||d==="oversize")&&h("claude.hot: snapshot",d,o[3])},Le=o=>{try{return Dr(o?.name)}catch{return"other"}},Oe=(o,f,d=0)=>At(f===void 0?[o,d,Ve]:[o,d,Ve,Le(f)]),Jn=o=>{if(o.gen<=k)return;const f=k>=0;if(k=o.gen,te=o.seq,Y=Se(o.note),typeof o.key=="string"&&Mt.test(o.key)&&o.key!==O&&(le(O),O=o.key),Z&&=o.handoff!==!1,f){rt!==null?At(rt):St&&$({__frame_hot_held:!0,gen:k},D);return}x.abort();const d=Object.freeze({handoff:Z,timeoutMs:o.timeoutMs,deadline:o.deadline??Br}),y=V,N=()=>{if(Z)try{kt=m?.capture()}catch{}if(y===null){Oe("empty");return}let L=!1;const Q=a(()=>{L||(L=!0,Oe("snapshot_timeout"))},Math.max(0,d.timeoutMs));Promise.resolve().then(()=>y(d)).then(Pe=>{if(L)return;L=!0,s(Q);let ue;try{ue=JSON.stringify(Pe)}catch(Rt){Oe("unclonable",Rt);return}if(typeof ue!="string"){Oe("unclonable");return}let fe=ue.length;try{fe=A.encode(ue).length}catch{}if(fe>262144){Oe("oversize",void 0,fe);return}At(["ok",fe,ue])},Pe=>{L||(L=!0,s(Q),Oe("snapshot_error",Pe))})};let C=null;try{C=m?.holdForIme()??null}catch{}if(C===null)N();else{St=!0,$({__frame_hot_held:!0,gen:k},D);const L=()=>{St=!1,N()};C.then(L,L)}},Zn=o=>{if(!J||G||j===null||o.gen!==z)return;let f=null;try{f=Dt(P,n&&{k:n.k,g:o.gen})}catch{}if(f!==null&&f.gen!==o.gen){f=null;try{P?.removeItem(Me(n?.k))}catch{}}p=f?.data??{},B=Ut(Ne(f?.from??o.from),Ne(o.from)),f!==null&&(z=f.gen),G=!0,J=!1;const d=Kt(f);X.then(y=>{try{y&&m?.afterStart(d,!0)}catch{}}),Ee(!0)},ur=o=>{const f=R,d=g.entry;let y="",N,C=null;try{if(y=location.href,N=E.state,C=qt(y,f,o),C!==null)if(v(N,"",C),location.pathname.startsWith("/_f/"+o+"/"))C=location.href;else return{failed:"navigate event canceled"}}catch(L){return{failed:Le(L)}}R=g.ver=o,g.priors.push(f)>8&&g.priors.splice(1,1);try{g.entry=qt(d,f,o)??d}catch{}return[C,f,d,y,N]},Qn=({from:o,to:f})=>{let d,y;if(!lt(f.ver))d="adopt_failed",y="not a version path segment";else if(f.ver===R)d="adopted";else if(!R||o.ver!==R)d="stale";else{const C=ur(f.ver);"failed"in C?(d="adopt_failed",y=C.failed):d=C[0]===null?"adopt_skipped":"adopted"}y!==void 0&&h(`claude.hot: could not move this page's URL to its new version folder /_f/${f.ver}/ (${y})`);const N={__frame_hot_readdressed:!0,to:f.ver,at:R,outcome:d};$(N,D)};let nt=0;const eo=o=>{const f=ne;if(f===null||o.id<=nt)return;nt=o.id;const d=m?.assess;if(o.preflight===void 0||d===void 0){fr(o,f);return}let y=!1;const N=Q=>{y||(y=!0,s(L),o.id===nt&&fr(o,f,Q))},C=()=>N(d.timeout(o)),L=a(C,Yr+100);d.run(o,window).then(N,C)},fr=(o,f,d)=>{let y,N=!1,C=!1,L,Q,Pe=null;const ue=I=>{if(C)return!1;if(L!==void 0&&L!==I)return h(`claude.hot: u.${I}() ignored - u.${L}() was called first`),!1;const de=L===void 0;return L=I,de},fe=I=>{L="restart",h(`claude.hot: ${I} - restarting`)},Rt=()=>{if(!ue("adopt")||o.id!==nt)return;const I=o.to.ver;if(ot.required!=="none"){fe(`u.adopt() needs required 'none', it is '${ot.required}'`);return}if(!lt(I)){fe("u.adopt() cannot address this version");return}if(!R||I===R)return;const de=ur(I);if("failed"in de){Q="adopt_failed",fe(`adopt_failed ${de.failed}; URL not changed`);return}const[re,Lt,no,hr,oo]=de;re===null?(Q="adopt_skipped",h(`claude.hot: adopt_skipped - page already left /_f/${Lt}/; URL not changed, update still applied`)):Q="adopted",Pe=()=>{if(R===I){if(re!==null)try{if(location.href!==re)h("claude.hot: adopt_revert_skipped - update not applied; URL left where the page navigated");else{if(v(oo,"",hr),location.href!==hr){h("claude.hot: adopt_revert_failed navigate event canceled - URL still at the new version");return}Q="adopt_reverted",h("claude.hot: adopt_reverted - adopt() was called but the handler threw; URL restored")}}catch(ao){h(`claude.hot: adopt_revert_failed ${Le(ao)} - URL still at the new version`);return}R=g.ver=Lt,g.entry=no,g.priors[g.priors.length-1]===Lt&&g.priors.pop(),re===null&&(Q=void 0)}}},ot=Object.freeze({from:{ver:o.from.ver,seq:o.from.seq},to:{ver:o.to.ver,seq:o.to.seq},changed:sn(o.changed),required:o.required,deadline:o.deadline,adopt:Rt,defer(){return ue("defer")&&ot.deadline.now&&fe("u.defer() past the deadline"),xt},restart(I){return ue("restart"),L==="restart"&&!C&&(y??=Se(I?.note),N||=I?.required==="hard-reload"),xt},...d?.update}),to=(I,de)=>{C=!0,I==="threw"?(Pe?.(),y??=Le(de).toLowerCase()):L===void 0&&h(I==="timeout"?"claude.hot: accept handler did not answer in time - restarting":"claude.hot: accept handler settled without defer/restart/adopt - restarting");const re={__frame_hot_verdict:!0,id:o.id};re.verdict=I==="threw"||L===void 0||L==="restart"?"restart":L==="adopt"?"applied":"deferred",re.verdict==="restart"&&(N&&(re.required="hard-reload"),y!==void 0&&(re.note=y)),Q!==void 0&&(re.verdict==="applied"||Q!=="adopted")&&(re.adopt=Q),$(Object.assign(re,d?.verdict),D)};let dr=!1;const Tt=(I,de)=>dr?!1:(dr=!0,s(ro),to(I,de),!0),ro=a(()=>Tt("timeout"),o.verdictTimeoutMs);Promise.resolve().then(()=>f(ot)).then(()=>Tt("settled"),I=>{!Tt("threw",I)&&L==="adopt"&&$e({note:Le(I).toLowerCase()}),h("claude.hot: accept",Le(I))})};try{t.hot===void 0&&Object.defineProperty(t,"hot",{value:et,writable:!1,configurable:!1,enumerable:!1})}catch{}return{hot:et,boot:g,afterConnect(){T=!0,(e!==null||j!==null)&&ce()},onInit(o,f){D=f,W=!0;const d=Ht(o)?o:null;d?.phase==="final"&&e!==null&&e.gen===d.gen?(G=!0,B=Ut(B,Ne(d.from)),_()):(J=d?.phase==="pending",i(J),G=!J,z=d?.gen??0,B=Ne(d?.from)),ie(),oe&&a(()=>{K||(K=!0,ie())},Wr),J&&j!==null&&$({__frame_hot_ready:!0,gen:z},f),c!==void 0&&($e(c),c=void 0),Ee()},onNoInit(){W=!0,i(!1),G=!0,Ee()},onShell(o){return o?.__frame_revealed===!0?(Ke(),!1):en(o)?(Jn(o),!0):tn(o)?(Zn(o),!0):ln(o)?(eo(o),!0):cn(o)?(Qn(o),!0):!1},attachExtras(o){m=o,Ge(),o.assess&&ie()},inSlot:()=>Me(O),hydration(o,f){ae??={expect:o,maxMs:f}},hydrated(){Te()},carried(){return G?p:{}},presented:()=>me}}var co="frame_ldx_runtime",hn="frame_ldx_build",uo="script#an-form",pn=256;function ct(t,e,r){for(const n of t)r(n)&&t.delete(n);t.size>=pn&&!t.has(e)&&t.delete(t.values().next().value),t.add(e)}function Ce(t,e,r,n){try{const a=t[e];if(typeof a!="function")return;t[e]=function(...s){if(n){let u;try{u=n(this)}catch{}if(u!==void 0)return u}const l=a.apply(this,s);try{r?.(this)}catch{}return l}}catch{}}var mn=()=>{},ut;function vn(){if(ut)return ut;const t={media:new Set,contexts:new Set,wakeLocks:new Set,gate:null,refuse:null,onStart:null,onStop:null};ut=t;const e=l=>t.gate?.(l),r=l=>{t.onStop?.(l)},n=window.HTMLMediaElement?.prototype;n&&(Ce(n,"play",l=>{ct(t.media,l,u=>u.paused),t.onStart?.(l)},e),Ce(n,"pause",r));const a=window.AudioContext,s=window.AudioNode?.prototype;a&&s&&(Ce(s,"connect",l=>{const u=l.context;u instanceof a&&(ct(t.contexts,u,A=>A.state==="closed"),t.onStart?.(u))}),Ce(a.prototype,"resume",void 0,e),Ce(a.prototype,"suspend",r));try{const l=window.WakeLock?.prototype,u=l?.request;l&&typeof u=="function"&&(l.request=function(...A){if(t.refuse)return t.refuse();const E=u.apply(this,A);return Promise.resolve(E).then(v=>{ct(t.wakeLocks,v,h=>h.released),t.onStart?.(v)},mn),E})}catch{}return t}function _n(t){let e=window;for(let r=0;e.parent&&e.parent!==e&&r<8;r++)if(e=e.parent,t(e))return!0;return!1}function yn(){let t=null;const e=()=>t??parent,r=n=>t?n===t:_n(a=>a===n);return{post(n,a){if(t){e().postMessage(n,a);return}let s=parent;for(let l=0;l<8&&(s.postMessage(n,a),!(!s.parent||s.parent===s));l++)s=s.parent},on(n){const a=s=>{const l=s.source;r(l)&&n(s.data,s.origin,s.isTrusted,()=>{t??=l})};return addEventListener("message",a),()=>removeEventListener("message",a)},port:n=>({post(a,s){if(s?.activation){e().postMessage(a,{targetOrigin:n,includeUserActivation:!0});return}if(s?.transfer){e().postMessage(a,n,s.transfer);return}e().postMessage(a,n)},on(a,s){const l=u=>{r(u.source)&&u.origin===n&&a(u.data,u)};return addEventListener("message",l,s),()=>removeEventListener("message",l,s)}})}}function gn(){const t={post:()=>{},on:()=>()=>{}};return{...t,port:()=>t}}var wn=500,bn=2e4,En="data-token-reads",Sn="data-frame-refused-watch",kn="data-frame-unsupported",An=/(?:^|\s)stylesheet(?:\s|$)/i;function Rn(t,e){let r="";if(t instanceof HTMLScriptElement?r=t.src:t instanceof HTMLLinkElement&&An.test(t.rel)&&(r=t.href),!r)return null;try{const n=new URL(r);return n.origin===location.origin&&n.pathname.startsWith(e)?n.origin+n.pathname:null}catch{return null}}function Tn(t,e,r){if(!t||e!=="query")return;const n="/_f/"+t+"/";document.documentElement.setAttribute(Sn,"");const a=location.href,s=fetch,l=setTimeout,u={method:"HEAD",cache:"no-store",credentials:"same-origin"},A=g=>g.ok||g.status===304;let E=!1,v=!1;const h=()=>removeEventListener("error",P,!0),R=async g=>{const O=await s(g,u);if(A(O))v=!0;else if(O.status===403){const S=await s(a,u);if(A(S)){const p=(await s(g,u)).status;p===403?(v=!0,document.documentElement.setAttribute(kn,""),r()):p<500&&(v=!0)}else S.status>=400&&S.status<500&&(v=!0)}},P=g=>{if(v||E)return;if(document.documentElement.hasAttribute(En)){v=!0,h();return}const O=Rn(g.target,n);O&&(E=!0,l(()=>{R(O).catch(()=>{}).finally(()=>{E=!1,v&&h()})},wn))};addEventListener("error",P,!0),addEventListener("load",h,{once:!0}),l(h,bn)}var $t="__frame_scroll",zt="__frame_scroll_framed",Ln=150,On=310,Pn=160,Mn=3e4,Gt="p,h1,h2,h3,h4,h5,h6,li,pre,blockquote,tr,dt,dd,figcaption,summary",Wt=()=>innerWidth<=On&&innerHeight<=Pn,Vt=t=>{const e=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let r="";for(;r.length<600&&e.nextNode();)r+=e.currentNode.nodeValue.slice(0,600-r.length);const n=r.replace(/\s+/g," ").trim().slice(0,120);let a=2166136261;for(let s=0;s<n.length;s++)a=Math.imul(a^n.charCodeAt(s),16777619);return n.length>11?a>>>0||1:0},Xt=t=>{for(let e=t;e&&e!==document.scrollingElement;e=e.parentElement){const r=getComputedStyle(e).position;if(r==="fixed"||r==="sticky"||e!==t&&e.scrollTop)return!1}return!0},Nn=()=>{const t=[],e=[];try{for(let r=0;r<16;r++){const n=document.elementFromPoint(innerWidth/(r%2?4:2),innerHeight*(r>>1)/8+1);let a=n?.closest(Gt)??n;for(;a&&!a.matches(Gt)&&![...a.childNodes].some(l=>l.nodeType===3&&l.nodeValue?.trim());)a=a.parentElement;const s=a&&!e.includes(a)?Vt(a):0;s&&!t.some(l=>l[0]===s&&l[2]===a.tagName)&&Xt(a)&&(e.push(a),t.push([s,Math.round(a.getBoundingClientRect().top),a.tagName]))}}catch{}return t.sort((r,n)=>+(r[1]<0)-+(n[1]<0)),t.length?t.slice(0,3):void 0},Cn=t=>{try{for(const[e,r,n]of t.a??[]){const a=document.getElementsByTagName(n);let s;for(let u=0;u<a.length&&a.length<5e3;u++)Vt(a[u])===e&&(s=s===void 0||s?.contains(a[u])?a[u]:null);const l=s?.getBoundingClientRect();if(l?.height&&s.checkVisibility?.()!==!1&&Xt(s)&&isFinite(r))return Math.max(0,Math.round(scrollY+l.top-r))}}catch{}return t.y};function Fn(){try{const t=location.ancestorOrigins;return t&&(origin==="null"||t[0]!==origin)?{frame:null}:{frame:frameElement??null,nested:t&&t[1]===origin}}catch{return{frame:null}}}function Hn(){const{frame:t,nested:e}=Fn(),r=t!==null,n=()=>{try{return t.inert===!0||(e??!!t?.ownerDocument.defaultView?.frameElement)}catch{return!0}};let a;const s=()=>{if(a===void 0)try{a=location.pathname.replace(/^\/_f\/[^/]{1,128}\//,"")}catch{a=null}return a};let l=0,u=!1,A=!1,E=!1,v={y:0},h=null;const R=T=>{try{if(!r){sessionStorage.setItem($t,JSON.stringify(T));return}const x=s();x!==null&&!n()&&sessionStorage.setItem(zt,JSON.stringify({...T,p:x}))}catch{}},P=T=>{if(clearTimeout(l),h===null)return;const x=h;h=null,R({y:x,a:T&&x>0?Nn():void 0})},g=()=>{if(u){u=!1;return}A=!0,h=scrollY,clearTimeout(l),l=setTimeout(P,Ln,!0)};try{addEventListener("scroll",g,{passive:!0}),addEventListener("pagehide",()=>P())}catch{}const O=()=>{if(r&&n())return null;const T=r?zt:$t;let x;try{x=sessionStorage.getItem(T)}catch{return null}if(x===null)return null;let V;try{V=JSON.parse(x)}catch{V=null}const{y:j,a:ne,p:ge}=V??{};if(!(typeof j=="number"&&Number.isFinite(j)&&j>=0)){try{sessionStorage.removeItem(T)}catch{}return null}if(r&&ge!==s())return null;const se=X=>Array.isArray(X)&&typeof X[0]=="number"&&Number.isFinite(X[1])&&typeof X[2]=="string";return{y:j,a:Array.isArray(ne)&&ne.length<4&&ne.every(se)?ne:void 0}};let S=!1,p=-1;const B=T=>{try{const x=scrollY,V=Cn(T);scrollTo({top:V,left:0,behavior:"instant"}),v=Wt()?T:{y:V,a:T.a},E=!0,clearTimeout(l),h=null,R(v),p=scrollY,p!==x&&(u=!0);const j=V!==T.y&&document.readyState!=="complete";(p!==V||j)&&!S&&(S=!0,addEventListener("load",()=>{try{scrollY===p&&B(O()??v)}catch{}},{once:!0}))}catch{}},z=()=>{try{return!!location.hash}catch{return!0}};let G=!1;const J=()=>{try{if(G||!Wt())return;G=!0;const T=Date.now(),x=()=>{try{removeEventListener("resize",x)}catch{}Date.now()-T>Mn||A||z()||B(O()??v)};addEventListener("resize",x)}catch{}};let W=!1,D=!1;return{restore(){if(W)return;if(W=!0,r&&O()===null){R({y:0});return}if(z())return;const T=O();T!==null&&(B(T),J())},promoted(){if(D||(D=!0,z()))return;const T=O();T!==null?(B(T),J()):E&&B(v)}}}function In(t,e,r,n){let a=null;try{a=window.trustedTypes?.createPolicy("frame-runtime",{createScriptURL:A=>A})??null}catch{}const s=window.Worker,l=s?.prototype,u=Object.freeze({Worker:s,workerOn:l?.addEventListener,workerPost:l?.postMessage,workerTerminate:l?.terminate,fetch:window.fetch.bind(window),preventDefault:Event.prototype.preventDefault,now:Date.now,policy:a,origins:e});r(t).then(A=>A?.bootTopLevel?A.bootTopLevel(u,n):n.settle()).catch(()=>n.settle())}var fo="modulepreload",ho=function(t){return"/"+t},po={},mo=function(e){return e.pathname.endsWith(".css")},vo=function(e,r,n){if(r in e)return e[r];const a=n();if(!a){e[r]=void 0;return}const s=a.then(()=>{e[r]=void 0},l=>{throw e[r]=void 0,l});return e[r]=s,s},jn=function(e,r,n){let a=Promise.resolve();function s(l){const u=new Event("vite:preloadError",{cancelable:!0});if(u.payload=l,window.dispatchEvent(u),!u.defaultPrevented)throw l}return a.then(l=>{for(const u of l||[])u.status==="rejected"&&s(u.reason);return e().catch(s)})},xn=window===top,Yt=Object.getOwnPropertyDescriptor(window,"claude"),Xe=un(xn,window.__FRAME_PREAMBLE?.topLevel,Yt?.writable===!1),ft=typeof Xe=="object"&&Xe[0],F=ft?gn():yn();(function(){const t=Object.defineProperty,e=globalThis,r=["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","RTCIceCandidate","RTCSessionDescription","RTCRtpSender","RTCRtpReceiver"];let n=0;for(let a=0;a<r.length;a++){const s=r[a];try{t(e,s,{value:void 0,writable:!1,configurable:!1})}catch{try{delete e[s]}catch{}try{t(e,s,{value:void 0,writable:!1,configurable:!0})}catch{}}typeof e[s]=="function"&&n++}if(n&&Xe==="framed")try{F.post({__frame_rtc_lockdown_failed:n},"*")}catch{}})();var Jt=1e4,Dn=2e3,dt=2e3,ht=Object.freeze([...window.__FRAME_PREAMBLE?.origins??["https://claude.ai","https://preview.claude.ai"]]),Bn="https://*.";function Zt(t){for(const e of ht)if(e.endsWith(":*"))try{const r=new URL(t);if(`${r.protocol}//${r.hostname}:*`===e)return!0}catch{}else if(e.startsWith(Bn)){if(qn(e.slice(10),t))return!0}else if(t===e)return!0;return!1}function qn(t,e){if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(t))return!1;let r;try{r=new URL(e)}catch{return!1}if(r.protocol!=="https:"||r.port!==""||r.origin!==e)return!1;const n=r.hostname;if(!n.endsWith(`.${t}`))return!1;const a=n.slice(0,n.length-t.length-1);return/^[a-z0-9-]+$/.test(a)}var Fe=Object.freeze({...window.__FRAME_PREAMBLE?.capabilities}),He=window.__FRAME_PREAMBLE?.transforms,pt=window.__FRAME_PREAMBLE?.comments,mt=window.__FRAME_PREAMBLE?.translate,ye=window.__FRAME_PREAMBLE?.ldx,Ye=pr(window.__FRAME_PREAMBLE?.cred),Qt=(()=>{try{const[t]=performance.getEntriesByType("navigation"),e=t?.serverTiming?.find(r=>r.name==="frame-cred-exp");return e!==void 0&&/^\d{1,15}$/.test(e.description)?mr(Number(e.description)):void 0}catch{return}})();function er(t){return jn(()=>import("/_runtime/"+t),void 0)}var Ie=new Set,tr=setTimeout,Un=fetch,Kn=AbortController,$n=800+800*Math.random(),zn=3e3,Je=null,rr=new Map;function Gn(t,e){let r=rr.get(t);return r||rr.set(t,r=Wn(t,e)),r}function Wn(t,e){if(Je?.has(t))return Promise.resolve("csp");if(navigator.onLine===!1)return Promise.resolve("offline");const r=new Kn;let n=!1;return tr(()=>{n=!0,r.abort()},zn),Un("/_runtime/"+t,{signal:r.signal}).then(a=>(r.abort(),a.ok?/javascript/i.test(a.headers.get("content-type")??"")?e instanceof Error&&/:\d+:\d+\)?$/m.test(e.stack??"")?"eval":"served":"mime":"http"),()=>n?"timeout":Je?.has(t)?"csp":"net")}function he(t){if(!Je){const e=Je=new Set;try{document.addEventListener("securitypolicyviolation",r=>{const n=/\/_runtime\/([^/?#]+)/.exec(r.blockedURI);n&&r.disposition!=="report"&&e.add(n[1])})}catch{}}return er(t).catch(()=>new Promise(e=>tr(e,$n)).then(()=>er(t+"?r=1")).then(e=>(e!==void 0&&Ie.add(t),e)))}function nr(t,e,r){return{contract:t.contract,changes:new Set(t.changes??[]),flags:new Set(t.flags??[]),capabilities:t.capabilities??{},capBudgets:t.capBudgets??{},brokerGen:t.brokerGen,transforms:new Map,shellOrigin:e,shell:r,mount:bt,hooks:Ze,pipe:()=>({wrap:(n,a)=>(...s)=>{try{return a(...s)}catch(l){return Promise.reject(l)}}})}}var ke=null,ee=null;function or(t,e,r){try{Object.defineProperty(t,e,{value:r,writable:!1,configurable:!1,enumerable:!0})}catch{try{Object.defineProperty(t,e,{value:r,writable:!1,configurable:!0,enumerable:!0})}catch{}}}var vt=!1,Ze={editBefore:null,edit:null};function Vn(t,e,r=!1){const n=[];let a;if(r)try{Ze.editBefore?.(t)}catch{}for(const s of t.elements){const l=document.querySelector(`[data-id="${s.target}"]`);if(!l){a=s.target;break}if([...Object.keys(s.attrsSet??{}),...s.attrsRemoved??[]].some(u=>!wr(u)||br(l,u))){a=s.target;break}if(s.text!==void 0&&(!Ar(l)||Or(l))){a=s.target;break}for(const[u,A]of Object.entries(s.attrsSet??{}))if(!sr(l,u)){try{l.setAttribute(u,A)}catch{}ar(l,u,A)}for(const u of s.attrsRemoved??[])sr(l,u)||(l.removeAttribute(u),ar(l,u,null));typeof s.text=="string"&&Tr(l,s.text),n.push(s.target)}if(r)try{Ze.edit?.(t.seq,n,a)}catch{}if(a!==void 0){F.post({__frame_patch_miss:{seq:t.seq}},e);return}try{document.dispatchEvent(new CustomEvent("claude:edit",{detail:{seq:t.seq,targets:n}}))}catch{}}function ar(t,e,r){if(!(t instanceof HTMLInputElement))return;const n=e.toLowerCase();n==="checked"?t.checked=r!==null:n==="value"&&t.type!=="file"&&(t.value=r??"")}function sr(t,e){const r=e.toLowerCase(),n=t;return r==="data-id"||(r==="value"||r==="checked")&&(n.__artifactSecret===!0||/^(password|hidden|file)$/.test(n.type??"")||/(^|\s)(cc-|one-time-code|current-password|new-password)/i.test(`${t.getAttribute("autocomplete")??""} ${n.autocomplete??""}`))}function ir(t){const e=document.documentElement;t==="light"||t==="dark"?(e.dataset.theme=t,e.style.colorScheme=t,vt=!0):vt&&(delete e.dataset.theme,e.style.colorScheme="",vt=!1)}var pe=new Map,lr=(t,e)=>Array.isArray(t)&&t.includes(e),_t=null;function yt(){let t;const e={u:new Promise(r=>{t=r}),r:r=>{e.done=!0,t(r)},done:!1,nulled:!1};return e}function je(t,e){t.nulled=!0,t.ver=e,t.r(null)}function gt(t,e){for(const[r,n]of pe)n.done||(e&&n.asked?e(r,n):je(n,t))}function Xn(){for(const t of pe.values())if(t.asked&&!t.done)return!0;return!1}var Yn=Object.freeze(Object.assign(Object.create(null),{call:Function.prototype.call,apply:Function.prototype.apply,bind:Function.prototype.bind})),wt=!1,bt=(t,e)=>{let r=pe.get(t);if(r?.nulled&&wt)r=yt(),pe.set(t,r);else if(!r||r.done){r?.nulled&&ee&&F.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:t,phase:"install"}},ee);return}const n=typeof e=="function"?Object.setPrototypeOf(e,Yn):Object.assign(Object.create(null),e);typeof n.then=="function"&&delete n.then,r.want=void 0,r.r(Object.freeze(n))};function cr(){const t=Yt?.value??{};or(window,"claude",t);for(const e of Object.keys(Fe)){if(t[e]!==void 0){or(t,e,t[e]);continue}pe.set(e,yt())}if(t.use===void 0){const e=r=>{if(typeof r!="string"||!Object.hasOwn(Fe,r))return Promise.resolve(null);let n=pe.get(r);return n?(_t&&(n.nulled||n.want!==void 0)&&(n=_t(r,n)),n.asked=!0,n.u):Promise.resolve(t[r]??null)};try{Object.defineProperty(t,"use",{value:e,writable:!0,configurable:!0,enumerable:!1})}catch{}}return t}if(Xe==="framed"){let t;const e=He&&_e.test(He)?he(He).catch(c=>{t={f:He,e:c}}):Promise.resolve(void 0),r=c=>{if(c.type==="auxclick"&&c.button!==1)return;const m=c.target,w=m&&m.closest?m.closest("a[href],area[href]"):null;if(!w)return;const M=w.getAttribute("href");if(!M)return;let H;try{H=new URL(M,document.baseURI)}catch{return}if((H.protocol==="http:"||H.protocol==="https:")&&H.origin!==location.origin){c.preventDefault();const U=(w.getAttribute("target")??"").toLowerCase(),K=c.type==="auxclick"||c.metaKey||c.ctrlKey||c.shiftKey||c.altKey||!["","_self","_top","_parent"].includes(U);F.post({__frame_nav:!0,url:H.href,newTab:K},"*")}};addEventListener("click",r,!0),addEventListener("auxclick",r,!0);const n={},a=c=>{c.isTrusted&&(n.pointer=!0)},s=c=>{c.isTrusted&&(n.click=!0)};addEventListener("pointermove",a,{capture:!0,passive:!0}),addEventListener("click",s,{capture:!0,passive:!0});const l={cb:null};addEventListener("keydown",c=>l.cb?.(c),!0);const u={cb:null};addEventListener("keydown",c=>u.cb?.(c));const A=vn();e.then(c=>c?.installEscapeForward?.(l,m=>{ee&&F.post(m,ee)})),e.then(c=>{try{c?.installFocusKeep?.()}catch{}}),e.then(c=>{if(!c?.wireNav)return;const m=F.port("*");c.wireNav(m,()=>p&&Object.hasOwn(p,"nativeNewTab")?p.nativeNewTab:void 0),removeEventListener("click",r,!0),removeEventListener("auxclick",r,!0),removeEventListener("pointermove",a,!0),removeEventListener("click",s,!0),c.wireEngagement?.(n,m,A)});let E=null;try{E=Hn()}catch{}const v=document.readyState==="loading"?new Promise(c=>document.addEventListener("DOMContentLoaded",()=>c(),{once:!0})):Promise.resolve();let h="dcl",R=!1;v.then(()=>{R=!0});let P=null,g=null;try{g=zr(window.name),P=Dt(null,g)}catch{}const O=cr();let S=null;try{S=dn(O,P,{post:(c,m)=>F.post(c,m),dcl:v},g)}catch{}e.then(c=>{try{S&&c?.installHotExtras?.(S)}catch{}});let p=null;const B=()=>lr(p?.flags,"frame_ldx_runtime")&&!!ye&&_e.test(ye)&&document.querySelector("script#an-form")!==null;try{S?.hydration(B,Gr)}catch{}let z=null,G=0;const J=F.on((c,m,w,M)=>{Zt(m)&&Cr(c)&&(M(),p=c.__frame_init,ee=m,J(),clearTimeout(G),z?.())});if(Ye){const c=Qt===void 0?{__frame_cred:Ye}:{__frame_cred:Ye,exp:Qt};for(const m of ht)try{m.includes("*")||F.post(c,m)}catch{}}F.post({__frame_connect:!0},"*");try{S?.afterConnect()}catch{}const W=setTimeout,D=clearTimeout,T=()=>new Promise(c=>W(c,0));let x=()=>NaN,V=()=>[];try{x=performance.now.bind(performance),V=performance.getEntriesByType.bind(performance)}catch{}let j=0;const ne=()=>{try{F.post({__frame_alive:!0},"*")}catch{}j=W(ne,Dn)},ge=()=>D(j);ne(),addEventListener("load",ge,{once:!0});const se=new Promise(c=>{z=c,G=setTimeout(()=>{J(),c()},Jt)}),X=new WeakSet;addEventListener("error",c=>{c.target&&X.add(c.target)},!0);try{Tn(Bt(),Ye,()=>{e.then(c=>{try{c?.drawRefusedNotice?.()}catch{}})})}catch{}const we=()=>{let c=[];try{c=[...document.querySelectorAll("link[rel~=stylesheet]:not([rel~=alternate])")].filter(w=>!w.sheet&&!w.disabled&&!X.has(w)&&w.getAttribute("href")&&URL.canParse(w.href)&&(!w.media||matchMedia(w.media).matches))}catch{}let m=c.length;return m===0?Promise.resolve():new Promise(w=>{try{const M=dt-x();M>0&&(h="sheets");const H=W(w,M>0?M<dt?M:dt:0),U=()=>{--m===0&&(D(H),w())};for(const K of c)K.addEventListener("load",U,{once:!0}),K.addEventListener("error",U,{once:!0})}catch{w()}})};v.then(()=>{try{E?.restore()}catch{}});const Qe=Promise.all([se,v,e]).then(c=>{if(p?.hostOverlays!==!0||!ee)return;const m=c[2],w=U=>{try{return U?.()===!0}catch{return!1}},M={cover:w(m?.declaresCover),...p.hostSides===!0&&{sides:w(m?.declaresSides)},...m?.answerLayoutCheck&&{checks:!0}};if(F.post({__frame_layout:M},ee),p.hostBackground!==!0)return;const H=ee;return T().then(we).then(()=>{try{m?.watchBackground?.(U=>F.post({__frame_layout:{...M,background:U}},H))}catch{}})}),Ae={cb:null};F.on((c,m)=>{if(Zt(m)&&Fr(c)){try{E?.promoted()}catch{}Ae.cb?.()}}),se.then(async()=>{if(!p||!ee){gt();try{S?.onNoInit()}catch{}return}if(ir(p.theme),p.hostVisible===!1&&e.then(i=>i?.applyHostVisible?.(!1,A)),p.hostKeys!==void 0){const i=ee,_=p.hostKeys;e.then(b=>b?.installHostKeyForward?.(u,_,k=>F.post(k,i)))}try{S?.onInit(p.hot,ee)}catch{}let c;const m=()=>{try{!c&&ye&&B()&&(c=he(ye),c.then(i=>i?.prefetch?.()).catch(()=>{}))}catch{}};m(),v.then(m);const w=ee,M=F.port(w),H=(i,_)=>F.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:i,phase:_}},w),U=(i,_,b)=>{new Promise(k=>k(Gn(_,b))).then(k=>H(i,k),()=>H(i))},K=i=>F.post({__frame_cap_recovered:{cap:i}},w);let oe=p.brokerGen;const le=()=>S?.boot.ver??"",$=le(),be=(i,_)=>{const b=le();D(_.t),_.sent=!0,_.want=b,_.t=W(()=>{_.done||(_.sent=!1,je(_,b))},Jt),F.post({__frame_cap_want:!0,cap:i,ver:b},w)},ie=(i,_)=>{const b=pe.get(i.cap),k=Fe[i.cap];if(!_||!b||b.done||b.want!==i.ver||!_e.test(k))return;if(D(b.t),b.want=void 0,oe=i.brokerGen??oe,i.ver!==le()){be(i.cap,b);return}if(!i.grant||i.cap==="network"){je(b,i.ver);return}const te=ke,Y=ke={...te,capabilities:{...te.capabilities,[i.cap]:i.grant},capBudgets:{...te.capBudgets,[i.cap]:{...te.capBudgets[i.cap],...i.budgets}}};he(k).then(Z=>{Ie.has(k)&&K(i.cap),Y.brokerGen=oe,wt=!0;try{Z?.install?.(Y)}catch{H(i.cap,"install")}finally{wt=!1}},Z=>U(i.cap,k,Z)).then(()=>{b.done||je(b,i.ver)})};let xe=!1,De=!1;F.on((i,_,b)=>{if(_!==w)return;try{if(S?.onShell(i))return}catch{}if(Ir(i)&&ir(i.__frame_theme.theme),nn(i)&&ie(i,b),b&&on(i)&&(oe=i.brokerGen??oe),Hr(i)){const Y=i.__frame_host_visible.visible;e.then(Z=>Z?.applyHostVisible?.(Y,A))}i?.__frame_native_new_tab_off&&delete p?.nativeNewTab,i?.__frame_layout_check&&e.then(Y=>Y?.answerLayoutCheck?.(i,Z=>F.post({__frame_layout_verdict:Z},w))),Nr(i)&&Vn(i.__frame_patch,w,b);const k=i?.__fc_mode;k&&typeof k=="object"&&!xe&&pt&&_e.test(pt)&&(xe=!0,he(pt).then(Y=>Y.install?.(w,k.on===!0,M)).catch(()=>{}));const te=i?.__ft_cmd;te&&typeof te=="object"&&!De&&mt&&_e.test(mt)&&(De=!0,he(mt).then(Y=>Y.install?.(w,te,M)).catch(()=>{}))});const me=Object.keys(p.capabilities??{}),Be=me.filter(i=>Object.hasOwn(Fe,i)).map(i=>[i,Fe[i]]).filter(i=>typeof i[1]=="string"&&_e.test(i[1])),ce=w;let Re=!1,qe=()=>{};const Ue=new Promise(i=>{qe=()=>{Re=!0,i()}}),Ke=()=>(Re||(h="caps"),Ue),Ee=P!==null||Ht(p.hot)||p.hostVisible===!1||p.hostOverlays===!0;R&&(h="init");const Se=p.hostBackground===!0,$e=v.then(()=>(Se&&Ke(),Se?Qe:void 0)).then(()=>Ee?Ke():T()).then(we).then(()=>{let i=!0;try{i=Ee||Xn()}catch{}return i?Ke():void 0}).then(()=>{ge();const i=vr(V,x);F.post(i?{__frame_ready:!0,nav:i,gate:h}:{__frame_ready:!0,gate:h},ce),e.then(_=>{_?.installSizeReporter?.(ce,Ae,M),_?.installPaintReporter?.(M)})}),et=await Promise.allSettled(Be.map(([,i])=>he(i))),ae=await e;if(ae?.buildBoot||(t?U("_transforms",t.f,t.e):H("_transforms")),ae?.buildBoot)try{ke=ae.buildBoot(p,ae.TRANSFORMS??{},{shellOrigin:ce,mount:bt,hooks:Ze,shell:M},i=>F.post({__frame_cap_telemetry:i},ce))}catch{H("_transforms","install"),ke=nr(p,ce,M)}else ke=nr(p,ce,M);ae?.buildBoot&&Ie.has(He??"")&&K("_transforms");const Te=ke;Te.brokerGen=oe;try{ae?.installAnchorMirror?.(M)}catch{}et.forEach((i,_)=>{const[b,k]=Be[_];if(i.status!=="fulfilled"){U(b,k,i.reason);return}Ie.has(k)&&K(b);try{i.value?.install?.(Te)}catch{H(b,"install")}});const tt=p.capWants===!0,Et=p.usable,ze=i=>!!le()&&lr(Et,i)&&!me.includes(i);tt&&(_t=(i,_)=>{const b=le();if(!b)return _;if(!_.nulled)return _.want!==b&&be(i,_),_;if(b===_.ver&&(_.sent||!ze(i)))return _;const k=yt();return pe.set(i,k),be(i,k),k}),gt($,tt?(i,_)=>le()!==$||ze(i)?be(i,_):je(_,$):void 0),qe(),await $e;let Ge=!1;try{Ge=B()}catch{}ye&&Ge?(c??he(ye)).then(i=>i?.boot?.({shellOrigin:w,build:Te.flags.has(hn),hot:S?.hot??null,carried:S?.carried(),presented:()=>S?.presented()??!0})).catch(()=>!1).then(i=>{S?.hydrated(),i!==!0?H("_ldx"):Ie.has(ye)&&K("_ldx")}):S?.hydrated()})}else ft&&(cr(),In(ft,ht,he,{settle:gt,mount:bt}))})();</script><!-- /frame-runtime --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
-/* 12/21 分段試做 */
-.hubh{font-size:20px;margin:30px 0 4px} .hubh small{color:var(--accent,#7fd1c7);font-size:13px;font-weight:500;margin-left:6px} .hubhint{margin:0 0 12px;font-size:14px}
-.hubg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.hubc{border:1px solid rgba(127,209,199,.22);border-radius:14px;padding:14px;display:flex;flex-direction:column;background:rgba(255,255,255,.02)}
-.hubreq.pay{border-color:var(--mid,#e8c46a)!important;color:var(--mid,#e8c46a)!important}
-  #pay-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}
-  .paybox{position:relative;max-width:440px;width:100%;background:var(--panel,#111a18);border:1px solid var(--line,#2c3b37);border-radius:14px;padding:26px 22px;text-align:center}
-  .payx{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted,#9aa);font-size:24px;cursor:pointer}
-  .payplans{display:flex;gap:10px;justify-content:center}.payplan{flex:1;border:1px solid var(--line,#2c3b37);border-radius:10px;padding:10px}.payplan b{display:block;font-size:13px;color:var(--muted,#9aa)}.payplan span{font-size:20px;font-weight:700;color:var(--accent,#7fd1c7)}a.payplan{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,box-shadow .15s}a.payplan:hover,a.payplan:focus-visible{border-color:var(--accent,#7fd1c7);box-shadow:0 0 0 3px rgba(116,207,203,.25);outline:none}.payup{display:block;width:100%;margin-top:14px;padding:14px 0;font-size:16px;text-decoration:none}
-  .orgg{margin:22px 0 6px;font-size:17px}.orgg small{display:block;font-weight:400;color:var(--muted,#9aa);font-size:13px;margin-top:2px}
-  .orgq{padding:14px 16px;margin:8px 0}.orgq.miss{border-color:var(--bad,#e8907a)}.orgt{margin-bottom:10px;line-height:1.6}
-  .orgopts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.orgo{background:transparent;border:1px solid var(--line,#2c3b37);border-radius:8px;color:inherit;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.3}
-  .orgo span{display:block;font-size:16px;font-weight:700}.orgo.on{border-color:var(--accent,#7fd1c7);background:rgba(127,209,199,.14);color:var(--accent,#7fd1c7)}
-  .f3part{margin-top:14px} .f3more>.sumcard.f3part+.sumcard.f3part{margin-top:18px}
-  .linkbtn{background:none;border:0;padding:0;color:var(--accent,#7fd1c7);text-decoration:underline;cursor:pointer;font:inherit}
-  .puzzle{margin:16px 0 6px;padding:16px 18px;border:1px dashed rgba(127,209,199,.45);border-radius:14px;background:rgba(127,209,199,.05)}.f3cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}.f3cols ul{margin:6px 0 0;padding-left:18px;line-height:1.9}@media(max-width:640px){.f3cols{grid-template-columns:1fr}}.f3more{margin:14px 0}.f3more>summary{cursor:pointer;color:#7fd1c7;font-weight:600;padding:8px 27px;max-width:600px;margin:0 auto 10px}.fpbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#2c3b37);border-radius:8px}.fpbox input{display:block;width:100%;max-width:320px}
-  .paynote{margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--line,#3a4a45);border-radius:8px;color:var(--mid,#e8c46a);font-size:14px}
-  .sharebox{border:1px solid rgba(127,209,199,.35);border-radius:12px;padding:16px 18px;margin:22px 0 6px}.shh{font-size:17px;margin:0 0 10px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.shmsg{color:#7fd1c7}
-.sppub{border:1px solid rgba(127,209,199,.35);border-radius:10px;padding:12px 14px;margin:14px 0}.sph{font-weight:700;font-size:15px;margin-bottom:6px}.sph span{font-size:11px;font-weight:400;margin-left:8px;border:1px solid #5d6f6c;color:#9aaba8;border-radius:999px;padding:0 8px}.sphint{font-size:12px;margin:0 0 6px}.sprow{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.sprow b{min-width:90px}.spgap{color:#e8c46a;font-size:12px}.spks2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.spk{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;min-width:150px}.spkl{font-size:12px;opacity:.75}.spkv{font-size:20px;font-weight:700;color:#7fd1c7}.spks{font-size:11px;opacity:.6}.hubc.done{border:2px solid #7fd1c7;padding:13px;background:rgba(127,209,199,.10);box-shadow:0 0 0 3px rgba(127,209,199,.12)}.hubc.done .hubq{opacity:1;background:#7fd1c7;color:#062220;font-weight:700;padding:2px 10px;border-radius:999px;font-size:13px} .hubc.soon{opacity:.5;border-style:dashed}
-.hubtop{display:flex;align-items:center;gap:8px;font-size:12px} .hubn{width:22px;height:22px;border-radius:50%;background:#7fd1c7;color:#062220;display:grid;place-items:center;font-weight:700}
-.hubreq{border:1px solid #7fd1c7;color:#7fd1c7;border-radius:999px;padding:0 8px} .hubreq.opt{border-color:#5d6f6c;color:#9aaba8} .hubq{margin-left:auto;opacity:.7}
-.hubhook{font-size:13px;opacity:.8;margin-top:10px} .hubc h3{margin:2px 0;font-size:20px} .hubc p{margin:0;font-size:13px;opacity:.65;flex:1}
-.hubout{margin-top:8px;font-size:12px;color:#9fd7a0} .hubbtns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.sumcard{max-width:600px;margin:0 auto;border:1px solid rgba(127,209,199,.25);border-radius:18px;padding:26px}
-.sumrow{margin:14px 0} .sumrt{display:flex;align-items:center;gap:10px} .sumtag{font-size:12px;border:1px solid;border-radius:999px;padding:0 8px} .sumsc{margin-left:auto;opacity:.7;font-size:13px}
-.sumbar{height:8px;background:rgba(255,255,255,.08);border-radius:6px;margin:8px 0 4px;overflow:hidden} .sumbar span{display:block;height:100%;border-radius:6px} .sumdef{margin:0;font-size:13px}
-.sumtake{margin:18px 0 0;padding:12px 14px;border-left:3px solid #7fd1c7;background:rgba(127,209,199,.07);border-radius:6px}
-.sumprog{margin:20px 0 6px;font-size:13px;opacity:.75} .sumdots{display:flex;gap:6px} .sumdots i{flex:1;height:5px;border-radius:4px;background:rgba(255,255,255,.1)} .sumdots i.on{background:#7fd1c7}
-.hubtopbar{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;margin:10px 0 14px} .hubco{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600} .hubprog .sumprog{margin:12px 0 6px;opacity:.85}
-.sumlock{margin:12px 0 0;font-size:14px}
-</style><style>
-:root{--nmp:#6fa8ff}:root[data-theme="light"]{--nmp:#1f5fbf}
-.dash{max-width:1180px}.dash h2.dt{font-size:28px;margin:6px 0 4px}.dash .dsub{color:var(--muted);font-size:14px;margin:0 0 18px}
-.dash .dtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.dash .dtabs button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer;text-align:left}
-.dash .dtabs button small{display:block;color:var(--faint);font-size:11px}.dash .dtabs button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.dash .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.dash .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.dash .kpi .kl{font-size:12px;color:var(--muted)}
-.dash .kpi .kv{font-size:26px;font-weight:700;margin:4px 0 2px;color:var(--accent)}.dash .kpi .ks{font-size:12px;color:var(--muted)}
-.dash .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dash .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.dash .dc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;min-width:0}
-.dash .dc h3{font-size:16px;margin:0 0 4px}.dash .dc .dh{font-size:12px;color:var(--muted);margin:0 0 10px}
-.dash .dc p{font-size:14px;line-height:1.75;margin:6px 0}.dash .note{font-size:12.5px;color:var(--muted);line-height:1.7}
-.dash .view{border-left:3px solid var(--accent);padding:6px 10px;background:var(--accent-soft);border-radius:6px;font-size:13.5px;line-height:1.7;margin-top:8px}
-.dash .brow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}.dash .brow .bn{width:96px;flex:none}
-.dash .brow .bt{flex:1;height:10px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}.dash .brow .bt>span{display:block;height:100%;border-radius:5px}
-.dash .brow .bv{width:110px;flex:none;text-align:right;color:var(--muted);font-size:12.5px}
-.dash table.dtb{width:100%;border-collapse:collapse;font-size:13px}.dash table.dtb th,.dash table.dtb td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
-.dash table.dtb th{color:var(--muted);font-weight:500}.dash .miss{color:var(--faint)}.dash .warnbox{border:1px dashed var(--mid);color:var(--mid);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
-.dash .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}.dash .lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
-.journey .jbtn{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}.journey li:hover{border-color:var(--line);color:var(--ink)}
-.dash .p3b h4{font-size:14px;margin:10px 0 4px;color:var(--accent)}.dash .p3b p{font-size:13.5px}
-.dash .kpis.kpis3{grid-template-columns:repeat(3,minmax(0,1fr))}.dash{overflow-wrap:anywhere}
-.dash .p3tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);margin:4px 0 14px}
-.dash .p3tabs .p3tab{min-width:190px;padding:14px 24px 12px}.p3tabs .p3tab b{font-size:19px}.p3tabs .p3tab:not(.on):hover{background:var(--accent-soft)}
-.p3tab{background:transparent;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:8px 18px 7px;color:var(--muted);font:inherit;cursor:pointer;text-align:left;margin-bottom:-1px}
-.dash .p3tab b{display:block;font-size:15px}.dash .p3tab small{font-size:12px}.dash .p3tab.on{background:var(--panel);color:var(--ink);border-top:3px solid var(--tc);border-bottom:1px solid var(--panel)}.dash .p3tab.on b{color:var(--tc)}
-.dash .p3h{font-size:13px;color:var(--muted);font-weight:500;margin:0 0 6px}.dash .p3c{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.dash .p3cn{width:96px;flex:none;font-size:14px;font-weight:700}.dash .p3ls{flex:1;min-width:0}.dash .p3l{display:flex;align-items:center;gap:8px;margin:3px 0}.dash .p3l .bt{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.dash .p3l .bt>span{display:block;height:100%;border-radius:4px}.dash .p3v{width:58px;flex:none;text-align:right;font-size:12.5px;color:var(--muted)}
-.dash .p3cards{margin-top:12px}.dash .p3k{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.dash .p3k h4{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
-.dash .p3n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;align-items:center;justify-content:center;flex:none}.dash .p3k p{font-size:13.5px;margin:0}
-.dash .p3law{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.dash .p3law h4{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}.dash .p3law p{font-size:13.5px}
-@media (max-width:860px){.dash h2.dt{font-size:22px}.dash .kpis.kpis3{grid-template-columns:minmax(0,1fr)}.dash .kpi .kv{font-size:21px}.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .g2,.dash .g3{grid-template-columns:minmax(0,1fr)}.dash .brow .bn{width:80px}.dash .brow .bv{width:84px}}
-</style>
-</head><body>
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+<script>
+// 整合測試版（Claude，TEST-ONLY）：個案後端網址，部署到核准的測試位置時填入（空白＝市場事件與警報顯示「後端尚未接上」）
+window.EKO_CASE_API_URL = '';
+</script>
+<script>
+// EKO AI 內部測試版（gbyhoward-star.github.io/eko-ai，TEST-ONLY）
+// - 報告與重評：現行 EKO 測試規則服務 /v1/generate（eko-rules-test）
+// - 會員與付費：隔離的測試企業身分（只存在這台瀏覽器，不連 Maggie 的會員與付費服務）
+// - 填寫紀錄：不回傳（不寫入 Maggie 的紀錄表）
+(function () {
+  var h = location.hostname, local = /^(127\.0\.0\.1|localhost)$/.test(h);
+  window.EKO_SITE = h === 'gbyhoward-star.github.io' || (local && /[?&]site=1/.test(location.search));
+  if (!window.EKO_SITE) return;
+  var of = window.fetch.bind(window), KEY = 'eko_testid_saved:';
+  function ok(o, st) { return Promise.resolve(new Response(JSON.stringify(o), { status: st || 200, headers: { 'Content-Type': 'application/json' } })); }
+  function body(o) { try { return JSON.parse((o && o.body) || '{}'); } catch (_) { return {}; } }
+  function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } }
+  window.fetch = function (u, o) {
+    var s = String((u && u.url) || u), b;
+    if (/script\.google\.com/.test(s)) return ok({ ok: true, test_site: '不回傳' });
+    if (/eko-billing/.test(s)) return ok({ entitlement: { tier: 'pro', subscription: { plan_name: '測試企業身分（免付費）' } } });
+    if (/\/v1\/account\//.test(s)) {
+      b = body(o);
+      if (/\/enter/.test(s)) { var e = String(b.email || '').toLowerCase(), sv = ls(KEY + e); ls('eko_testid_tok:' + 'TEST-' + e, e); return ok({ status: sv ? 'ok' : 'new', token: 'TEST-' + e, saved: sv }); }
+      var em = ls('eko_testid_tok:' + b.token); if (!em) return ok({ status: 'no_session' }, 401);
+      if (/\/save/.test(s)) { ls(KEY + em, b.data); return ok({ ok: true }); }
+      if (/\/load/.test(s)) return ok({ status: 'ok', saved: ls(KEY + em) });
+      return ok({ ok: true });
+    }
+    return of(u, o);   // /v1/generate 與本站檔案：照常
+  };
+  try { if (navigator.sendBeacon) navigator.sendBeacon = function () { return true; }; } catch (_) {}
+  function bar() { if (document.getElementById('eko-site-bar')) return; var d = document.createElement('div'); d.id = 'eko-site-bar';
+    d.style.cssText = 'position:sticky;top:0;z-index:10002;background:#123a4a;color:#e6f4f8;border-bottom:2px solid #5fc3e0;padding:8px 16px;font:700 14px/1.5 system-ui,sans-serif;text-align:center';
+    d.textContent = 'EKO AI 內部測試版｜報告與重評：EKO 測試規則服務（eko-rules-test）｜會員與付費：隔離的測試企業身分｜市場事件：受控測試事件｜填寫紀錄不回傳';
+    document.body.insertBefore(d, document.body.firstChild); }
+  if (document.body) bar(); else document.addEventListener('DOMContentLoaded', bar);
+})();
+
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>.field.missing label{color:var(--mid)}.field.missing select,.field.missing input{border-color:var(--mid);box-shadow:0 0 0 1px var(--mid)}.card.missing>.qtitle{color:var(--mid)}#p-products{min-height:9em;field-sizing:content;resize:vertical}</style>
 <style>.form.assess-wide{max-width:1120px}.assess-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.assess-main{display:grid;gap:20px;min-width:0}#live-panel{position:sticky;top:80px;display:grid;gap:14px}.live-card{padding:16px 18px}.live-row{display:flex;align-items:center;gap:10px;margin:9px 0}.live-name{width:86px;font-size:13px}.live-track{flex:1;height:7px;background:var(--line);border-radius:4px;overflow:hidden}.live-track>span{display:block;height:100%;border-radius:4px}.live-val{width:28px;text-align:right;font-size:13px;color:var(--muted)}@media (max-width:900px){.assess-grid{grid-template-columns:minmax(0,1fr)}#live-panel{position:static;order:-1}}</style>
+<style>
+.fs-top{margin:0 0 16px;padding:18px 20px;border:1px solid rgba(95,195,224,.55);border-radius:16px;background:rgba(95,195,224,.07)}
+.fs-prog{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.fs-k{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:14px}.fs-wait{border-color:#e8c46a;color:#e8c46a}
+.fs-chart{display:grid;gap:6px;margin:6px 0}.fs-row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:14px}
+.fs-bar{height:14px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden;position:relative}.fs-bar>span{display:block;height:100%;border-radius:5px}
+.fs-none .fs-bar{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 6px,rgba(255,255,255,.12) 6px 12px)}.fs-empty{position:absolute;left:8px;top:-2px;font-size:12px;opacity:.75;white-space:nowrap}.fs-none .fs-n,.fs-none .fs-v{opacity:.6}.fs-v{text-align:right;opacity:.85}
+.fs-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;opacity:.8;margin:4px 0 8px}.fs-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}.fs-li-none{background:repeating-linear-gradient(45deg,rgba(255,255,255,.15) 0 3px,rgba(255,255,255,.35) 3px 6px)}
+.fs-take{font-size:16px;line-height:1.65;margin:10px 0}.fs-act{border-left:4px solid #5fc3e0;background:rgba(95,195,224,.1);padding:10px 14px;border-radius:6px}.fs-act .kl,.r0-top .kl,.r0-b .kl{font-size:13px;opacity:.8}
+.fs-more{margin-top:14px}.fs-more ul{margin:6px 0 0;padding-left:20px}.fs-more li{margin:6px 0}
+.r0-top{border:2px solid var(--accent);border-radius:12px;padding:14px 18px;margin:0 0 14px}.r0-one{font-size:18px;line-height:1.6;margin:6px 0 10px;font-weight:600}
+.r0-st{display:inline-block;margin-left:8px;font-size:12px;border-radius:999px;padding:1px 10px;color:#fff;background:#7d8798}.r0-st.st-missing{background:#7d8798}.r0-st.st-gap{background:#c9781a}.r0-st.st-enough{background:#2e9e6a}
+.r0-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.r0-hand span{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}.r0-hand b{display:block;font-size:12px;opacity:.75}
+.r0-flow{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr);gap:6px;align-items:stretch;margin:0 0 10px}.r0-a{align-self:center;text-align:center;opacity:.6}
+.r0-b{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.r0-h{font-weight:600;margin:4px 0}.r0-b .small{display:block;opacity:.85}.r0-b.st-missing{border-color:#7d8798}.r0-b.st-gap{border-color:#c9781a}.r0-b.st-enough{border-color:#2e9e6a}.r0-b.r0-go{border:2px solid var(--accent)}
+@media (max-width:760px){.r0-flow{grid-template-columns:1fr}.r0-a{transform:rotate(90deg)}}
+.r0-links{font-size:14px;margin:4px 0 16px}.r0-miss{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.r0-miss span{border-radius:6px;padding:4px 10px;font-size:13px}.r0-miss .no{background:#7d8798;color:#fff}.r0-miss .ok{background:#2e9e6a;color:#fff}
+.r0-t td:first-child{width:28px}
+.r0-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:12px 0}.r0-two .r0-top{margin:0}.r0-ex{border-color:#c9781a}.r0-why{margin:0 0 8px}
+
+</style>
+<script>
+// EKO 工作版：事件分類、企業別重評、主動警報（同一份程式給網頁與背景程序使用）
+// 規則來源：商模元素名稱與「情境需求 → 商模元素」固定對照表取自 Maggie 試用頁 data.js（v1.2 附錄 B，L2-暫行）。
+// 事件類型 → EKO 市場變化的對照、適用判斷、交辦職能皆為草案（未經 Howard 決定）。
+var EKO_PROC = (function () {
+  var ELEM = { CAP7: '新能力', TEC8: '新技術', PAR9: '新夥伴', PRO10: '新流程', OFF11: '新產品提供', MAR12: '新市場', CHA13: '新通路', NCR14: '新顧客關係', REV15: '新收入模式', COS16: '新成本結構' };
+  var DEMANDS = {
+    new_product: { name: '新功能、新產品需求', direct: ['OFF11', 'CAP7'], partial: ['TEC8'] },
+    cost: { name: '價格壓力、成本競爭', direct: ['COS16'], partial: ['TEC8', 'PRO10'] },
+    new_market: { name: '新客群、新市場', direct: ['MAR12'], partial: ['CHA13', 'PAR9'] },
+    channel: { name: '通路改變', direct: ['CHA13'], partial: ['PAR9'] },
+    relationship: { name: '客戶關係、留存、ESG 要求', direct: ['NCR14'], partial: ['REV15'] },
+    revenue: { name: '收入模式改變（訂閱、服務化）', direct: ['REV15'], partial: ['NCR14'] },
+    tech_sub: { name: '技術替代', direct: ['TEC8'], partial: ['CAP7', 'OFF11'] },
+    supply: { name: '供應鏈、夥伴變化', direct: ['PAR9'], partial: ['PRO10'] },
+    efficiency: { name: '生產效率、製程要求', direct: ['PRO10'], partial: ['TEC8', 'COS16'] }
+  };
+  // 草案：事件類型 → EKO 市場變化
+  var TYPES = {
+    policy: { label: '政策或法規', signal: 'relationship' },
+    carbon_price: { label: '碳價', signal: 'cost' },
+    green_power_supply: { label: '綠電供應', signal: 'supply' },
+    customer_procurement: { label: '客戶採購變化', signal: null, sub: { subscription_pricing: 'revenue', esg_requirement: 'relationship', price_down: 'cost', new_spec: 'new_product' } },
+    other: { label: '其他', signal: null }
+  };
+  var EVID = { verified_document: ['A', '有文件可核對'], firsthand_unconfirmed: ['B', '一手消息，尚無文件'], multiple_secondary: ['B', '兩個以上獨立二手來源'], single_or_rumor: ['C', '單一來源或傳聞'] };
+  // 草案：市場變化 → 第一個行動與接手職能
+  var ACT = {
+    revenue: [{ who: '業務／客戶經理', what: '向主要客戶取得訂閱制的書面通知：起始日、適用品項、計價方式', then: '拿到後決定是否把「新收入模式」列為策略重點' },
+              { who: '財務', what: '用現有訂單試算改為訂閱或月費後 12 個月的現金流', then: '拿到後決定是否需要調整報價或營運資金' }],
+    relationship: [{ who: '永續或品保', what: '取得客戶要求的文件與期限', then: '拿到後決定要不要列為硬性要求' }],
+    cost: [{ who: '財務', what: '估算成本變動對毛利的影響', then: '拿到後決定是否調整成本結構' }],
+    supply: [{ who: '採購', what: '確認供應或合約條件的變動', then: '拿到後決定是否換供應來源' }],
+    new_product: [{ who: '研發或產品', what: '確認客戶規格與時程', then: '拿到後決定是否開發' }]
+  };
+  function key(ev) { return ev.id + '_v' + ev.version; }
+  function classify(ev) {
+    var t = TYPES[ev.event_type] || TYPES.other, sig = (t.sub && t.sub[ev.event_subtype]) || t.signal || null;
+    var miss = ['source', 'published_at', 'event_type', 'scope', 'evidence_status'].filter(function (k) { return ev[k] == null || ev[k] === ''; });
+    return { type_label: t.label, signal: sig, signal_label: sig ? DEMANDS[sig].name : '無法判定（事件類型沒有對應的市場變化）', evidence: EVID[ev.evidence_status] || ['?', '未標示'], missing_fields: miss };
+  }
+  // 適用性三態（Howard 2026-12-28 23:32）：NOT_APPLICABLE＝保留判斷紀錄；UNKNOWN＝列為待查證；CONFIRMED＝往下判斷證據
+  function applies(ev, firm) {
+    var sc = ev.scope || {}, ind = sc.industries || [], reg = sc.regions || [];
+    if (ind.length && !firm.industry) return ['UNKNOWN', '企業沒有填產業，無法判斷是否在事件範圍內'];
+    if (reg.length && !firm.region) return ['UNKNOWN', '企業沒有填地區，無法判斷是否在事件範圍內'];
+    if (ind.length && ind.indexOf(firm.industry) < 0) return ['NOT_APPLICABLE', '產業「' + firm.industry_label + '」不在事件範圍內（' + ind.join('、') + '）'];
+    if (reg.length && reg.indexOf(firm.region) < 0) return ['NOT_APPLICABLE', '地區 ' + firm.region + ' 不在事件範圍內'];
+    var why = '產業「' + firm.industry_label + '」在事件範圍內';
+    if (sc.customer_relation) why += firm.big_customer ? '，且企業依賴主要客戶（問卷：有大客戶）' : '；企業未表示依賴主要客戶，影響程度待查';
+    return ['CONFIRMED', why];
+  }
+  // M2 v0.4（PR #29，TEST-ONLY／規格層級有條件通過）§3.1、§4.1、§6 的子集：來源是否足夠 → 適用性 → 是否觸及 M1 輸入
+  // 依 Howard 2026-12-28 23:32：先判適用性，再判證據（與 PR #29 M2 v0.4 §6「先判來源、再判適用性」的順序不同，已記入對照）
+  function m2Level(ev, cl, app) {
+    if (app[0] === 'NOT_APPLICABLE') return ['IGNORE', '不適用：保留判斷紀錄，不通知'];
+    if (app[0] === 'UNKNOWN') return ['OBSERVE', '適用性未知：列為待查證，不通知、不重評'];
+    var g = cl.evidence[0], cust = ev.event_type === 'customer_procurement';
+    if (g === 'C') return ['OBSERVE', '只有 C 級來源（M2 §6 序 1）：只觀察，不觸發重評'];
+    var enough = cust ? ev.evidence_status === 'verified_document' : (ev.evidence_status === 'verified_document' || ev.evidence_status === 'multiple_secondary');
+    if (!enough) return ['ALERT', cust ? '已確認適用，但客戶要求只有「客戶本身已核對的文件」才能成立；目前是 ' + g + ' 級（M2 §3.1）：發補證提醒，證據達標後再觸發重評' : '已確認適用，但來源不足：發補證提醒，證據達標後再觸發重評'];
+    if (!cl.signal) return ['ALERT', '沒有觸及任何 M1 輸入（M2 §6 序 6）'];
+    return ['TRIGGER_M1', '已確認適用、來源足夠、觸及 M1 輸入「' + cl.signal_label + '」（M2 §6 序 12）：觸發既有引擎重評'];
+  }
+  var TN = { NPDBM: '新產品開發', NMPBM: '新市場滲透', CRBM: '成本重組' };   // 商模型態名稱（data.js）
+  function dirOf(run) {   // 從實際引擎回應取出主要方向（與試用頁 verDir 同一欄位）
+    try { var res = run.assessment.main.result, dc = res.decision, r = res.ranked || [], c = (res.candidates || []).find(function (x) { return x.id === r[0]; });
+      if (!dc) return null; if (dc.type === 'insufficient') return '排不出方向'; if (!c) return dc.type;
+      return (c.kind === 'maintain' ? '維持現有商業模式' : c.kind === 'strengthen' ? '強化「' + (TN[c.theme] || c.theme) + '」' : '條件式轉型：加入「' + (TN[c.theme] || c.theme) + '」') + (dc.type === 'conditional' ? '（還有條件沒確認）' : dc.type === 'test' ? '（可先試辦）' : '');
+    } catch (_) { return null; }
+  }
+  // 主流程：回傳要寫入的重評、通知與紀錄；existing 是已存在的通知 id
+  function process(ev, firms, runs, existing, now) {
+    var k = key(ev), cl = classify(ev), out = { reevals: [], notices: [], logs: [] };
+    out.logs.push({ at: now, event: k, step: 'classify', text: '分類為「' + cl.type_label + '」→ 市場變化「' + cl.signal_label + '」；證據 ' + cl.evidence[0] + '（' + cl.evidence[1] + '）' + (cl.missing_fields.length ? '；缺欄位：' + cl.missing_fields.join('、') : '') });
+    firms.forEach(function (f) {
+      var a0 = applies(ev, f), a = [a0[0] === 'CONFIRMED', a0[1], a0[0]], d = cl.signal ? DEMANDS[cl.signal] : null, run = runs[f.id + '__' + k] || null, base = f.baseline || {};
+      var lv = m2Level(ev, cl, a0), trig = lv[0] === 'TRIGGER_M1';
+      var before = (run && run.before_dir) || base.direction, after = trig ? (run && run.after_dir) || null : null, scen = !trig && run ? run.after_dir : null;
+      var pend = [];
+      if (a[0] && cl.evidence[0] !== 'A') pend.push('事件尚無可核對的文件（證據 ' + cl.evidence[0] + '），需取得客戶書面通知');
+      if (trig && !run) pend.push('等待實際引擎重算結果（Maggie 測試服務）');
+      if (a[0] && d) pend.push('「' + d.partial.map(function (e) { return ELEM[e]; }).join('、') + '」只列為可能受影響，依據不足，待驗證');
+      var rv = { id: f.id + '__' + k, event: k, firm: f.id, firm_name: f.name, applies: a[0], applicability: a0[0], reason: a[1], m2_level: lv[0], m2_reason: lv[1], signal: cl.signal,
+        elements_direct: a[0] && d ? d.direct.map(function (e) { return e + ' ' + ELEM[e]; }) : [], elements_partial: a[0] && d ? d.partial.map(function (e) { return e + ' ' + ELEM[e]; }) : [],
+        before: before || '（無基準）', before_source: run ? (run.meta && run.meta.label ? run.meta.label : run.meta && run.meta.mock ? '模擬引擎（本機驗收）' : '實際引擎（' + (run.meta && run.meta.page_commit || '') + '）') : (base.source || '無'),
+        after: a0[0] === 'NOT_APPLICABLE' ? '不適用，不重算' : a0[0] === 'UNKNOWN' ? '待查證，不重算' : trig ? after : '依 M2 不重算（' + lv[0] + '）', after_source: trig ? (run ? (run.meta && run.meta.label ? run.meta.label : run.meta && run.meta.mock ? '模擬引擎（本機驗收）' : '實際引擎（' + (run.meta && run.meta.page_commit || '') + '）') : '待引擎重算') : '—',
+        scenario_ref: scen ? scen + '（實際引擎情境參考，不採用為現況）' : null, engine_reasons: run && run.reasons || [],
+        changed: !!(after && before && after !== before), pending: a0[0] === 'UNKNOWN' ? ['補齊企業的產業或地區後重新判斷適用性'] : a[0] ? pend : [], at: now };
+      out.reevals.push(rv);
+      out.logs.push({ at: now, event: k, step: 'reeval', firm: f.id, text: f.name + '：' + ({ CONFIRMED: '適用', NOT_APPLICABLE: '不適用', UNKNOWN: '適用性未知' })[a0[0]] + '。' + a[1] + '；M2 判斷 ' + lv[0] + '（' + lv[1] + '）' + (trig ? (run ? '；已引用實際引擎前後結果' : '；已排入引擎重算') : a0[0] === 'NOT_APPLICABLE' ? '；保留判斷紀錄，不發通知' : a0[0] === 'UNKNOWN' ? '；列為待查證，不通知' : '；發補證提醒，不重算') });
+      if (lv[0] !== 'ALERT' && lv[0] !== 'TRIGGER_M1') return;
+      var nid = f.id + '__' + k;
+      if (existing.indexOf(nid) >= 0) { out.logs.push({ at: now, event: k, step: 'notify', firm: f.id, text: '同一事件版本已通知過，不重複通知' }); return; }
+      var change = !trig ? '先補證據，原策略「' + (before || '—') + '」暫不改：取得客戶書面文件後才重評' : after ? (rv.changed ? '要調整：從「' + before + '」改為「' + after + '」' : '方向不變（仍為「' + before + '」），但要補上這項變化的因應') : '暫不改變原策略「' + (before || '—') + '」：重算結果回來前，先完成下面的查證';
+      var acts = ACT[cl.signal] || [{ who: '負責策略的主管', what: '確認這項變化是否屬實', then: '確認後再決定' }];
+      if (!trig) acts = [{ who: '業務／客戶經理', what: '向客戶取得這項要求的書面文件（內容、起始日、適用品項）', then: '文件核對後，系統依 M2 規則重新判斷是否觸發重評' }].concat(acts.slice(1));
+      out.notices.push({ id: nid, firm: f.id, event: k, read: false, at: now, level: lv[0], level_reason: lv[1],
+        title: ev.title, what: ev.summary, why: a[1], elements: rv.elements_direct.concat(rv.elements_partial.map(function (e) { return e + '（可能，待驗證）'; })),
+        strategy: change, engine_reasons: rv.engine_reasons, actions: acts, evidence: cl.evidence.join('：'), source: ev.source && ev.source.name, published_at: ev.published_at, effective_at: ev.effective_at || '' });
+      out.logs.push({ at: now, event: k, step: 'notify', firm: f.id, text: '已發站內通知（' + lv[0] + '）給' + f.name });
+    });
+    return out;
+  }
+  return { m2Level: m2Level, ELEM: ELEM, DEMANDS: DEMANDS, TYPES: TYPES, EVID: EVID, key: key, classify: classify, applies: applies, process: process, dirOf: dirOf };
+})();
+if (typeof module !== 'undefined') module.exports = EKO_PROC;
+
+</script>
 </head>
 <body>
-<title>EKO AI 問卷分段評估（試用）</title>
+<title>EKO AI 內部測試版</title>
+<meta name="robots" content="noindex">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" data-fonts media="print" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -1296,7 +1403,13 @@ window.M1 = {"KIND": [["cost", "降低成本"], ["efficiency", "提高生產或�
 // 12/28 Maggie：別人另存的副本，頁面最上面寫清楚哪些功能不能用（不是隱藏功能，是明講）
 (function () {
   var h = location.hostname, local = /^(127\.0\.0\.1|localhost)$/.test(h);
-  if (h === 'huhu911-hub.github.io' || (local && !/[?&]copytest=1/.test(location.search))) return;
+  // 內部驗收版（Claude，TEST-ONLY）：頁首一律標明；不是 Maggie 的正式試用網址時，再附上原本的副本說明
+  (function () { function ib() { if (document.getElementById('eko-int-bar')) return; var d = document.createElement('div'); d.id = 'eko-int-bar';
+    d.style.cssText = 'position:sticky;top:0;z-index:10001;background:#123a4a;color:#e6f4f8;border-bottom:2px solid #5fc3e0;padding:8px 16px;font:700 15px/1.5 system-ui,sans-serif;text-align:center';
+    d.textContent = 'EKO 整合測試版（TEST-ONLY）｜以現行分段評估 75341fd 為基礎：決策摘要、市場事件與主動警報（事件為人工送入的受控測試事件）'; document.body.insertBefore(d, document.body.firstChild); }
+    if (document.body) ib(); else document.addEventListener('DOMContentLoaded', ib); })();
+  if (window.EKO_SITE || h === 'huhu911-hub.github.io' || (local && !/[?&]copytest=1/.test(location.search))) return;   // 內部測試版用自己的狀態列
+
   function add() {
     if (document.getElementById('eko-copy-bar')) return;
     var d = document.createElement('div'); d.id = 'eko-copy-bar';
@@ -1584,7 +1697,7 @@ window.EKO_I18N = (function () {
   const JOURNEY = [['welcome', '歡迎'], ['profile', '公司資料'], ['assess', '問卷'], ['dash', '商模診斷報告']]; // 11/19 Maggie：37 題與延伸評估已整合，右上角只留一個「問卷」 // v3：延伸評估接在 37 題後 // 11/05 切開：四頁儀表板／Howard 延伸評估
   const FORM_STEPS = ['profile', 'hub', 'secdone', 'assess', 'goals', 'sustain', 'needs', 'cra', 'orgq', 'orgres', 'free3'];
 
-  const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); if (/\/test\/|問卷分段評估_試用/.test(decodeURIComponent(location.pathname))) return "https://eko-rules-test.maggie-28f.workers.dev";   /* 12/24 整合頁內部測試期間也接測試環境 */ } catch (_) { /* 略過 */ } return "https://eko-rules.maggie-28f.workers.dev"; })();   // 12/24：放在 test 資料夾的測試頁用測試服務   // 11/27：EKO 規則服務
+  const EKO_API = (() => { try { const q = new URLSearchParams(location.search).get('api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); if (/\/test\/|問卷分段評估_試用|決策摘要_內部驗收版/.test(decodeURIComponent(location.pathname))) return "https://eko-rules-test.maggie-28f.workers.dev";   /* 12/24 整合頁內部測試期間也接測試環境 */ } catch (_) { /* 略過 */ } return window.EKO_SITE ? "https://eko-rules-test.maggie-28f.workers.dev" : "https://eko-rules.maggie-28f.workers.dev"; })();   // 內部測試版一律接測試服務   // 12/24：放在 test 資料夾的測試頁用測試服務   // 11/27：EKO 規則服務
   try { window.EKO_API = EKO_API; } catch (_) { /* 略過 */ }   // 12/02：填寫紀錄查 IP 與地區用
   let S = load() || fresh();
   S.showMissing = false; // 只有按「下一步」才顯示未填提醒
@@ -1725,6 +1838,7 @@ window.EKO_I18N = (function () {
     try { history.replaceState(null, '', '#' + view); } catch (_) { /* 某些檢視環境不允許 */ }
   }
   function render() {
+    try { setTimeout(() => { const hc = !!(S.intake && S.intake.eko_case && S.intake.eko_case.id); if ((S.view === 'dash' || hc) && S.view !== 'welcome' && typeof ekoBell === 'function') { ekoBell(); if (S.view === 'dash') ekoResume(); } else { const b = document.getElementById('eko-bell'); if (b) b.remove(); } }, 0); } catch (_) {}   // 整合測試版：報告頁或已有企業個案時顯示市場事件與警報入口（換裝置登入也看得到同一個案的警報）
     if (window.EKO_I18N) window.EKO_I18N.set(S.lang);   // 12/04 英文版：畫面中文換英文
     if (['report', 'diagnosis', 'advice', 'midresult'].includes(S.view)) S.view = 'dash'; // v3
     renderJourney();
@@ -1895,6 +2009,119 @@ window.EKO_I18N = (function () {
   }
   // 12/28 Maggie：網頁記得「已登入」但畫面是空的（重新整理、從收費頁回來）→ 用登入憑證把上次的進度拿回來；順便重查付費狀態
   let BACK_HUB = false;   // 12/28 從收費頁按「回到問卷」回來（網址 #hub）
+  // ===== 整合測試版（Claude，TEST-ONLY）：同一企業個案的背景基準 → 受控市場事件 → 後端重評 → 主動警報 =====
+  // 登入沿用現行 EKO 會員：頁面把 EKO 會員 token 交給個案後端，後端向 EKO 會員服務確認身分後發短期工作階段（只放記憶體）。
+  // 個案資料在後端私有資料區；背景程序用這家企業實際送出的那一版引擎輸入與基準報告判斷適用性與重評。康和為對照企業。
+  const EKO_CASE_API = (() => { try { const q = new URLSearchParams(location.search).get('case_api'); if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q.replace(/\/$/, ''); } catch (_) {} return String(window.EKO_CASE_API_URL || '').replace(/\/$/, ''); })();
+  const EKO_SES = { tok: '', login: '', exp: 0 }; let EKO_ST = null, EKO_TPL = null, EKO_BUSY = false, EKO_REV = 0;
+  const ekoBase = () => S.versions.filter((v) => !v.eko_event).slice(-1)[0] || null;
+  async function ekoAuth() {
+    if (EKO_SES.tok && EKO_SES.exp > Date.now() / 1000 + 60) return;
+    const a = typeof acctGet === 'function' ? acctGet() : null; if (!a || !a.token) throw Object.assign(new Error('請先登入 EKO 會員'), { login: true });
+    const r = await fetch(EKO_CASE_API + '/auth/eko', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: a.token }) }); const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), { login: r.status === 401 }); EKO_SES.tok = j.session; EKO_SES.login = j.login; EKO_SES.exp = j.exp;
+  }
+  async function ekoApi(method, path, body) {
+    if (!EKO_CASE_API) throw new Error('個案後端尚未接上'); await ekoAuth();
+    const bt = body ? JSON.stringify(body) : undefined;   // 送出答案時加 keepalive：頁面已關閉也會送完（瀏覽器限 64KB）
+    const r = await fetch(EKO_CASE_API + path, { method, cache: 'no-store', keepalive: !!(bt && bt.length < 60000), headers: Object.assign({ Authorization: 'Bearer ' + EKO_SES.tok }, body ? { 'Content-Type': 'application/json' } : {}), body: bt });
+    const j = await r.json().catch(() => ({})); if (r.status === 401) { EKO_SES.tok = ''; } if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j;
+  }
+  async function ekoSync(base) {   // 這份報告對應的答案版本送到後端（同一份引擎輸入）；已送過就不重送
+    const c = S.intake.eko_case = S.intake.eko_case || { id: '', revs: {} };
+    if (c.id && c.revs[base.at]) return c.revs[base.at];
+    const ei = base.ei || (() => { const x = JSON.parse(JSON.stringify(base.intake || S.intake)); delete x.eko_alerts; delete x.eko_case; return pwEngine(x); })();
+    const page = { at: base.at, inputs_hash: (base.ledger || {}).inputs_hash || '', direction: verDir(base) || '' };
+    // 同一份答案只建立一份答案版本與基準：以引擎的輸入雜湊（ledger.inputs_hash）為準；沒有時用頁面算的輸入雜湊（重新登入後重算的報告也對得上）
+    const canon = (v) => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter((k) => !['contact', 'consent', 'eko_alerts', 'eko_case'].includes(k)).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v);
+    let hx = (base.ledger || {}).inputs_hash || ''; if (!hx) { try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canon(ei))); hx = 'p' + [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 40); } catch (_) { hx = 'at' + base.at; } }
+    const idem = 'in-' + hx;
+    const j = c.id ? await ekoApi('POST', '/api/cases/' + encodeURIComponent(c.id) + '/answers', { intake: ei, page, idem }) : await ekoApi('POST', '/api/cases', { intake: ei, page, idem });
+    c.id = j.id; c.revs[base.at] = j.rev; save(); ekoAcctNow(); return j.rev;
+  }
+  // 報告產生成功就保存這一版答案與基準（不必打開警報）；失敗時顯示狀態並可重試
+  const EKO_SYNC = { state: '', msg: '', rev: 0, at: '' };
+  function ekoSyncHtml() {
+    const b = ekoBase(); if (!b) return '';
+    const T = { '': ['', ''], wait: ['保存中…請等這裡顯示「已保存」再關閉頁面（通常 1–2 秒）', ''], ok: [`已保存第 ${EKO_SYNC.rev} 版答案；背景程序以這一版產生基準，之後的市場事件都依這份基準判斷`, ''], off: ['個案後端尚未接上（測試部署設定中）', ''], login: ['登入 EKO 會員後才會保存到背景（請從右上角登入）', 'retry'], fail: [`保存失敗：${esc(EKO_SYNC.msg)}`, 'retry'] }[EKO_SYNC.state] || ['', ''];
+    return T[0] ? `<p class="small" style="margin:8px 0"><b>背景基準</b>：${T[0]}${T[1] ? ' <button type="button" class="btn small ghost" data-eko-retry="1">重試</button>' : ''}</p>` : '';
+  }
+  function ekoSyncShow() { const el = document.getElementById('eko-sync'); if (el) el.innerHTML = ekoSyncHtml(); }
+  async function ekoAutoSync() {
+    const b = ekoBase(); if (!b) return; EKO_SYNC.at = b.at;
+    if (!EKO_CASE_API) { EKO_SYNC.state = 'off'; return ekoSyncShow(); }
+    const c = S.intake.eko_case; if (c && c.id && c.revs && c.revs[b.at]) { EKO_SYNC.state = 'ok'; EKO_SYNC.rev = c.revs[b.at]; return ekoSyncShow(); }
+    EKO_SYNC.state = 'wait'; ekoSyncShow();
+    try { EKO_SYNC.rev = await ekoSync(b); EKO_SYNC.state = 'ok'; } catch (e) { EKO_SYNC.state = e.login ? 'login' : 'fail'; EKO_SYNC.msg = e.message; }
+    ekoSyncShow(); ekoBell();
+  }
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-eko-retry]'); if (t) { e.preventDefault(); ekoAutoSync(); } });
+  window.addEventListener('beforeunload', (e) => { if (EKO_SYNC.state === 'wait') { e.preventDefault(); e.returnValue = '背景基準還在保存中，請稍候再離開'; return e.returnValue; } });   // 保存中離開會先提醒
+  function ekoResume() {   // 開到報告頁時，若這一版還沒保存（例如上次在保存完成前就關頁），自動補存同一版（以輸入雜湊去重，不會重複建立）
+    const b = ekoBase(), c = S.intake && S.intake.eko_case; if (!b || !EKO_CASE_API || EKO_SYNC.state === 'wait') return;
+    if (c && c.revs && c.revs[b.at]) { if (EKO_SYNC.state !== 'ok') { EKO_SYNC.state = 'ok'; EKO_SYNC.rev = c.revs[b.at]; ekoSyncShow(); } return; }
+    if (EKO_SYNC.state !== 'fail' && EKO_SYNC.state !== 'login') ekoAutoSync();
+  }
+  function ekoAcctNow() {   // 個案編號立即存進 EKO 會員的雲端進度（不等 1.5 秒的自動存檔），關頁或換裝置登入都找得回同一個案
+    try { const a = acctGet(); if (!a || !a.token) return; const body = JSON.stringify({ token: a.token, data: { intake: S.intake, view: S.resumeView || null, done: !!(S.versions && S.versions.length), lang: S.lang } });
+      fetch(acctApi() + '/v1/account/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {}); } catch (_) {}
+  }
+  async function ekoLoad() { const c = S.intake && S.intake.eko_case; if (!c || !c.id) return null; EKO_ST = await ekoApi('GET', '/api/cases/' + encodeURIComponent(c.id)); return EKO_ST; }
+  async function ekoBell() {
+    if (!EKO_CASE_API || S.step !== 'report' && S.step !== 'dash') { /* 只在報告頁顯示 */ }
+    let b = document.getElementById('eko-bell'); const hasCase = !!(S.intake && S.intake.eko_case && S.intake.eko_case.id); if (!ekoBase() && !hasCase) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('button'); b.id = 'eko-bell'; b.type = 'button'; b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:9998;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #00a86b;background:#04140d;color:#fff;font-weight:700;cursor:pointer'; b.addEventListener('click', ekoPanel); document.body.appendChild(b); }
+    const n = EKO_ST ? ((EKO_ST.state || {}).notices || []).length : 0; b.textContent = n ? `EKO 策略警報（${n}）` : 'EKO 市場事件與警報';
+    if (!EKO_ST && S.intake.eko_case && S.intake.eko_case.id && !EKO_BUSY) { EKO_BUSY = true; try { await ekoLoad(); const m = ((EKO_ST.state || {}).notices || []).length; b.textContent = m ? `EKO 策略警報（${m}）` : 'EKO 市場事件與警報'; } catch (_) {} finally { EKO_BUSY = false; } }
+  }
+  const EKO_LV = { TRIGGER_M1: '已觸發重評', ALERT: '先補證據', OBSERVE: '待查證', IGNORE: '不適用（只留紀錄）' }, ekoTm = (t) => (t ? new Date(t).toLocaleString('zh-TW', { hour12: false }) : '—');
+  const EKO_RQ = { done: '已處理', duplicate: '重送同一版本：不重複處理、不重複通知', waiting_baseline: '等待背景基準', retry: '引擎暫時錯誤，下一輪重試', rejected: '無法處理' };
+  function ekoCard(rv, st) {
+    const n = (st.notices || []).find((x) => x.id === rv.id), ctl = (st.control || {})[rv.event.key], d = rv.engine_diff, bd = rv.before_detail || {}, ad = rv.after_detail;
+    return `<div class="dc" style="margin:12px 0"><p class="small muted" style="margin:0">${esc(EKO_LV[rv.m2_level] || rv.m2_level)}・事件 ${esc(rv.event.key)}・${n ? '已發站內通知' : '沒有通知'}・背景處理 ${esc(ekoTm(rv.at))}</p><h4 style="margin:6px 0">${esc(rv.event.title)}</h4>
+      <p><b>發生了什麼</b>：${esc(rv.event.summary)}</p><p class="small muted">來源：${esc((rv.event.source || {}).name)}（受控測試輸入，人工送入）・證據 ${esc(rv.event.evidence)}${rv.event.effective_at ? '・生效 ' + esc(rv.event.effective_at) : ''}</p>
+      <p><b>為什麼跟這家企業有關</b>：${esc(rv.reason)}</p><p class="small muted">${esc(rv.m2_reason)}</p>
+      <p><b>受影響的商模元素</b>：${esc(rv.elements_direct.join('、') || '—')}${rv.elements_partial.length ? `；可能受影響（待驗證）：${esc(rv.elements_partial.join('、'))}` : ''}</p>
+      <p><b>策略前後差異</b>：${esc(rv.before)} → <b>${esc(rv.after)}</b>${ad ? (rv.changed ? '（有變）' : '（方向不變）') : ''}</p>
+      ${d ? `<p class="small">EKO 引擎重新比較：${esc(d.conclusion || '—')}${d.reasons.length ? '；原因：' + esc(d.reasons.join('、')) : ''}</p>` : ''}${rv.engine_error ? `<p class="notice warn">引擎無法重評：${esc(rv.engine_error)}</p>` : ''}
+      ${ad ? `<div class="table-wrap"><table class="dtb"><thead><tr><th></th><th>重評前（基準）</th><th>重評後</th></tr></thead><tbody><tr><td>方向</td><td>${esc(bd.direction || '—')}</td><td>${esc(ad.direction || '—')}</td></tr><tr><td>依據</td><td class="small">${esc((bd.basis || []).join('；') || '—')}</td><td class="small">${esc((ad.basis || []).join('；') || '—')}</td></tr><tr><td>引擎要求補的資料</td><td class="small">${esc((bd.needs || []).join('；') || '—')}</td><td class="small">${esc((ad.needs || []).join('；') || '—')}</td></tr><tr><td>引擎版本</td><td class="small">${esc(bd.version || '未回傳（待確認）')}</td><td class="small">${esc(ad.version || '未回傳（待確認）')}</td></tr></tbody></table></div>` : ''}
+      <p><b>下一個行動（草案）</b></p>${n ? `<ul>${n.actions.map((a) => `<li><b>${esc(a.who)}</b>：${esc(a.what)}。之後：${esc(a.then)}</li>`).join('')}</ul>${(n.engine_needs || []).length ? `<p class="small">EKO 引擎列出的補件：${esc(n.engine_needs.join('；'))}</p>` : ''}` : '<p class="small muted">不需交辦（沒有通知）。</p>'}
+      <details><summary>證據來源</summary><ul class="small"><li>答案版本：第 ${esc(rv.baseline_ref.rev)} 版（送出 ${esc(ekoTm(rv.baseline_ref.submitted_at))}）</li><li>基準報告：${esc(rv.baseline_ref.label)}；回應雜湊 ${esc(String(rv.baseline_ref.response_sha256).slice(0, 12))}</li>${rv.engine ? `<li>重評：EKO 測試引擎 ${esc(String(rv.engine.api).replace(/^https:\/\//, ''))}，${esc(ekoTm(rv.engine.at))}，帶入上一版報告；回應雜湊 ${esc(String(rv.engine.response_sha256).slice(0, 12))}</li>` : ''}</ul></details>
+      ${ctl ? `<p class="small" style="border-top:1px solid var(--line);padding-top:8px"><b>對照企業 ${esc(ctl.name)}</b>：${ctl.error ? esc(ctl.error) : esc(EKO_LV[ctl.level] || ctl.level) + '・' + esc(ctl.reason)}</p>` : ''}
+      ${rv.m2_level === 'TRIGGER_M1' && ad ? `<div class="navrow"><button type="button" class="btn primary" data-eko-after="${esc(rv.event.key)}">看重評後的完整報告</button></div>` : ''}</div>`;
+  }
+  async function ekoPanel() {
+    let ov = document.getElementById('eko-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'eko-ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;justify-content:center;align-items:flex-start;padding:24px 14px;overflow:auto'; document.body.appendChild(ov);
+      ov.addEventListener('click', ekoClick); }
+    const wrap = (h) => { ov.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="eko-ov-t" style="max-width:740px;width:100%;margin:0;background:var(--bg)"><h3 id="eko-ov-t" style="margin-top:0">EKO 市場事件與策略警報</h3>${h}<div class="navrow"><button type="button" class="btn ghost" id="eko-ov-x">關閉</button><button type="button" class="btn ghost" id="eko-ov-r">重新讀取</button></div></div>`; };
+    wrap('<p>讀取中…</p>');
+    const base = ekoBase(), hasCase = !!(S.intake.eko_case && S.intake.eko_case.id); if (!base && !hasCase) return wrap('<p>先產生報告，才能用這份報告當作基準。</p>');
+    if (!EKO_CASE_API) return wrap('<p class="notice warn">個案後端尚未接上（測試部署設定中）。</p>');
+    let rev; try { if (base) rev = await ekoSync(base); await ekoLoad(); if (!rev) rev = (EKO_ST.revs || []).slice(-1)[0]; if (!EKO_TPL) EKO_TPL = (await ekoApi('GET', '/api/templates')).templates; }
+    catch (e) { return wrap(`<p class="notice warn">${esc(e.message)}${e.login ? '。請從右上角重新登入後再打開這裡。' : ''}</p>`); }
+    EKO_REV = rev; const latestRev = (EKO_ST.revs || []).slice(-1)[0] || rev;
+    const st = EKO_ST.state || {}, B = (st.baselines || {})[rev], rq = (EKO_ST.reqFiles || []).map((f) => [f, (st.requests || {})[f]]), rvs = (st.reevals || []).slice().reverse();
+    const same = B && B.status === 'ok' && B.summary && B.summary.inputs_hash && base && base.ledger && B.summary.inputs_hash === base.ledger.inputs_hash;
+    wrap(`<p class="small muted">個案 ${esc(EKO_ST.id)}・登入 ${esc(EKO_SES.login)}・市場事件目前由人工從受控範本送入（虛構測試事件）。</p>
+      <div class="dc"><p class="kl" style="margin:0">背景基準</p>${!B ? '<p>第 ' + rev + ' 版答案已送出，背景程序產生基準中（約 1–2 分鐘；可以關閉頁面）。</p>' : B.status !== 'ok' ? `<p class="notice warn">基準${B.status === 'retry' ? '暫時無法產生，下一輪重試' : '無法產生'}：${esc(B.error)}</p>`
+        : `<p>第 ${B.rev} 版答案・${esc(B.label)}<br>方向：<b>${esc(B.summary.direction)}</b>${same ? '・<span class="small">與這份報告同一份輸入（輸入雜湊一致）</span>' : '<span class="small muted">・輸入雜湊待比對</span>'}</p>`}</div>
+      <div class="dc"><p class="kl" style="margin:0">送入受控市場事件</p>${B && B.status === 'ok' ? `<div class="navrow" style="flex-wrap:wrap;gap:8px"><select id="eko-ev">${EKO_TPL.map((t) => `<option value="${esc(t.id)}">${esc(t.id + '：' + t.title)}</option>`).join('')}</select><label class="small">版本 <input id="eko-ver" value="1" inputmode="numeric" style="width:4em"></label><button type="button" class="btn primary" id="eko-send">送出事件</button></div><p class="small muted">送出後可以關閉頁面；背景程序依這個畫面的第 ${rev} 版答案與基準判斷，同一事件版本只通知一次。</p>${latestRev > rev ? `<p class="notice warn">這個企業已有較新的第 ${latestRev} 版答案（可能在另一個分頁或裝置送出）。現在送出會依這個畫面的第 ${rev} 版判斷；若要用最新版，請重新整理後再送。</p>` : ''}<p id="eko-msg" role="status"></p>` : '<p class="small muted">基準完成後才能送入事件。</p>'}
+        ${rq.length ? `<div class="table-wrap"><table class="dtb"><thead><tr><th>送出</th><th>事件</th><th>狀態</th></tr></thead><tbody>${rq.map(([f, r]) => `<tr><td class="small">${esc(ekoTm(Number(f.split('-')[0])))}</td><td>${esc(f.replace(/^\d+-/, '').replace(/\.json$/, ''))}</td><td class="small">${r ? esc(EKO_RQ[r.status] || r.status) : '已送出，等待背景程序'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>
+      <p><b>站內通知 ${(st.notices || []).length} 則</b>・已判斷事件 ${rvs.length} 則</p>${rvs.map((r) => ekoCard(r, st)).join('') || '<p class="small muted">尚無。送入事件、背景處理完成後會出現在這裡。</p>'}`);
+    ekoBell();
+  }
+  async function ekoClick(e) {
+    const ov = document.getElementById('eko-ov'); if (e.target === ov || e.target.id === 'eko-ov-x') return ov.remove();
+    if (e.target.id === 'eko-ov-r') return ekoPanel();
+    if (e.target.id === 'eko-send') { const m = document.getElementById('eko-msg'), eid = document.getElementById('eko-ev').value, ver = Number(document.getElementById('eko-ver').value);
+      if (!(Number.isInteger(ver) && ver >= 1)) { m.innerHTML = '<span class="notice warn">版本須為正整數</span>'; return; }
+      e.target.disabled = true; try { const rj = await ekoApi('POST', '/api/cases/' + encodeURIComponent(EKO_ST.id) + '/events', { event_id: eid, version: ver, answers_rev: EKO_REV }); await ekoPanel(); const m2 = document.getElementById('eko-msg'); if (m2) m2.innerHTML = `已送出 ${esc(eid)} v${ver}（依第 ${rj.answers_rev} 版答案${rj.stale ? '，不是最新版' : ''}）。背景程序處理中，可以關閉頁面；之後回到報告點左下角查看。`; } catch (err) { e.target.disabled = false; m.innerHTML = `<span class="notice warn">送出失敗：${esc(err.message)}</span>`; } return; }
+    const t = e.target.closest('[data-eko-after]'); if (!t) return;
+    const k = t.dataset.ekoAfter; t.disabled = true; t.textContent = '讀取中…';
+    try { const r = await ekoApi('GET', '/api/cases/' + encodeURIComponent(EKO_ST.id) + '/reeval/' + encodeURIComponent(k)), j = r.response;
+      S.versions = S.versions.filter((x) => x.eko_event !== k); S.versions.push({ at: r.at, assessment: j.assessment, report: j.report, ledger: j.ledger, bridgeNow: j.bridgeNow, bridgeFull: j.bridgeFull, diff: j.diff || null, intake: JSON.parse(JSON.stringify(S.intake)), eko_event: k }); if (S.versions.length > 8) S.versions.shift();
+      S.page = 'r0'; save(); ov.remove(); go('report', { page: 'p1' }); } catch (err) { t.textContent = '讀取失敗：' + err.message; }
+  }
   async function acctBoot() {
     const a = acctGet(); if (!a || !a.token) return;
     paidCheck(a.token);
@@ -3196,8 +3423,8 @@ window.EKO_I18N = (function () {
   // 內容沿用既有計算與段落，只重新編排，不改任何計算。Howard 兩套規則打架時的取捨（Maggie：「你都做完」）：
   // 「現在先做什麼」的先後用策略前瞻的排序（會看期限與公司自己的需求）；碳相關清單合成一份，分「需要什麼／可以怎麼做／還缺什麼／可以用什麼方案」。
   // 12/03 Maggie：中小企業自評處處加「非同業比較」像在強調缺點；已寫「您的自評」就好，6 處都拿掉
-  const RPG = [['r1', '診斷總覽'], ['r2', '策略方向'], ['r3', '轉型動因'], ['r4', '外部要求分析'], ['r5', '可行性評估'], ['r6', '行動優先順序'], ['r8', '五力整合小結'], ['r7', '方法與依據']];   // 12/28 Maggie：整合小結放進報告當一個分頁，不跟報告並列   // 11/25 Maggie 核可：改用較專業的頁名
-  const RFROM = { r1: '公司資料、37 題', r2: '37 題、創新目標', r3: '創新目標與市場變化、公司自己的需求與營運問題', r4: '永續與能源相關條件，以及政府公開資料', r5: '補充的能力與預算、永續與能源相關條件', r6: '以上全部' };
+  const RPG = [['r0', '決策摘要'], ['r1', '診斷總覽'], ['r2', '策略方向'], ['r3', '轉型動因'], ['r4', '外部要求分析'], ['r5', '可行性評估'], ['r6', '行動優先順序'], ['r8', '五力整合小結'], ['r7', '方法與依據']];   // 12/28 Maggie：整合小結放進報告當一個分頁，不跟報告並列   // 11/25 Maggie 核可：改用較專業的頁名
+  const RFROM = { r0: '以上全部', r1: '公司資料、37 題', r2: '37 題、創新目標', r3: '創新目標與市場變化、公司自己的需求與營運問題', r4: '永續與能源相關條件，以及政府公開資料', r5: '補充的能力與預算、永續與能源相關條件', r6: '以上全部' };
   const RCSS = `<style>.rsrc{font-size:13px;color:var(--muted);margin:-4px 0 14px}.rhead{margin:6px 0 12px}.rhead h3{font-size:20px;margin:0 0 2px}.rlead{font-size:16px;line-height:1.7;background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin:0 0 16px}
     .rsum{display:grid;gap:10px;margin:12px 0}.rsum .ri{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.rsum .ri h4{margin:0 0 4px;font-size:15px}.rsum .ri p{margin:0 0 6px}
     .rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 14px}.rcards .rc{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.rcards .rc h4{margin:0 0 6px;font-size:14px;color:var(--muted)}
@@ -3220,7 +3447,7 @@ window.EKO_I18N = (function () {
     const pw = has(it.power) ? '您補充的用電資料' : null, cra = has(it.cra) || has(it.feas) ? '您補充的能力、資源與預算' : null;
     const L = { r1: [pub, x.pub ? '您填的公司資料與 37 題' : '您填的公司資料與 37 題（您的自評）'], r2: [q37, '您填的創新目標與市場變化'],
       r3: ['您填的創新目標與市場變化、公司自己的需求與營運問題'], r4: ['您填的永續與能源相關條件', '政府公開的法規與公告', pw],
-      r5: [cra, '您填的永續與能源相關條件', pw], r6: ['前面各頁的結果'] }[page];
+      r5: [cra, '您填的永續與能源相關條件', pw], r6: ['前面各頁的結果'], r0: ['前面各頁的結果'] }[page];
     const t = (L || []).filter(Boolean);
     return t.length ? `資料來源：${t.join('；')}` : '';
   }
@@ -3260,7 +3487,9 @@ window.EKO_I18N = (function () {
     const out = { rq, p, pct, pctGuess: pct0 == null && pctGuess != null, kwh, date, hourly: p.hourly || '', months: date ? Math.round((new Date(date) - new Date()) / (30.44 * 864e5)) : null, miss: [] };
     if (pct == null) out.miss.push('pct'); if (!date) out.miss.push('date'); if (kwh == null) out.miss.push('kwh'); if (!has.length) out.miss.push('green');
     if (pct == null || kwh == null || !has.length) { out.state = 'missing'; return out; }
-    const green = has.reduce((t, [k]) => t + pwNum(p[k]), 0), need = kwh * pct / 100;
+    const recDup = p.recFrom === 'same' && pwNum(p.rec) > 0;   // 內部驗收版：憑證來自上面的購電合約或自發電＝同一批綠電，不重複相加
+    const green = has.reduce((t, [k]) => t + (k === 'rec' && recDup ? 0 : pwNum(p[k])), 0), need = kwh * pct / 100;
+    out.recDup = recDup;
     Object.assign(out, { green, need, share: kwh ? (green / kwh) * 100 : 0, gap: Math.max(0, need - green), unk: PW_SRC.filter(([k]) => pwNum(p[k]) == null).map(([, l]) => l), selfKwh: pwNum(p.self) || 0 });
     out.state = green >= need ? 'enough' : 'gap';
     return out;
@@ -3294,7 +3523,7 @@ window.EKO_I18N = (function () {
   // 用電資料算出結果後，交給 Howard 的碳資源判斷（盤點狀態、發電與憑證是否已在運作），三頁的說法才會一致。只改送進引擎的副本，不改企業填的答案。
   // 已足夠：視為已盤點，有填度數的來源（發電／購電合約、憑證）視為已在運作；有缺口：視為已盤點，但現有發電與憑證不足以滿足要求
   function pwEngine(it) {
-    const c = JSON.parse(JSON.stringify(it)), w = pwCalc(c);
+    const c = JSON.parse(JSON.stringify(it)), w = pwCalc(c); delete c.eko_alerts; delete c.eko_case;   // 內部驗收版：警報紀錄不送進引擎
     Object.keys(c.answers || {}).forEach((k) => { if (Number(c.answers[k]) === 0) delete c.answers[k]; });   // 12/02「不知道」不送去計分
     if (!w || w.state === 'missing') return c;
     c.sustain = c.sustain || { challenges: {}, items: {}, inventory: '', profile: {} }; c.sustain.items = c.sustain.items || {}; c.sustain.inventory = 'yes';
@@ -3318,7 +3547,7 @@ window.EKO_I18N = (function () {
       <div class="grid2">${num('pw-pct', '客戶要求的再生電力比例（%）', pct, (p.pct == null || p.pct === '') && pct !== '' && pct != null ? '已從您寫的客戶要求帶入，不對可以直接改' : '例如要求 80%，就填 80')}<div class="field"><label for="pw-date">客戶要求的期限</label><input type="date" id="pw-date" value="${esc(p.date || '')}"></div></div>
       ${num('pw-kwh', '要求範圍一年用多少電（度）', p.kwh, '看去年 12 個月的電費單；客戶只要求某條產線，就填那條產線的用電，不確定就填全廠')}
       <p class="qtitle" style="margin:12px 0 4px">現在一年有多少綠電（度）</p><p class="small muted" style="margin:0 0 6px">沒有就填 0，不知道就留空</p>
-      <div class="grid2">${num('pw-self', PW_SRC[0][1], p.self)}${num('pw-ppa', PW_SRC[1][1], p.ppa)}</div>${num('pw-rec', PW_SRC[2][1] + '（換算成度數）', p.rec, '憑證 1 張＝1,000 度')}
+      <div class="grid2">${num('pw-self', PW_SRC[0][1], p.self)}${num('pw-ppa', PW_SRC[1][1], p.ppa)}</div>${num('pw-rec', PW_SRC[2][1] + '（換算成度數）', p.rec, '憑證 1 張＝1,000 度')}<div class="field"><label for="pw-recfrom">這些憑證是否來自上面的購電合約或自發電？</label><select id="pw-recfrom"><option value="">請選擇</option><option value="same"${p.recFrom === 'same' ? ' selected' : ''}>是，同一批綠電附帶的憑證（不重複計算）</option><option value="separate"${p.recFrom === 'separate' ? ' selected' : ''}>否，另外單獨購買的憑證</option></select><div class="small muted">同一度綠電只能算一次：購電合約或自發電附帶的憑證，不要再加一次。</div></div>
       <div class="field"><label for="pw-hourly">有沒有分時用電紀錄？</label><select id="pw-hourly"><option value="">請選擇</option>${PW_HOURLY.map(([k, l]) => `<option value="${k}"${p.hourly === k ? ' selected' : ''}>${l}</option>`).join('')}</select><div class="small muted">有自發自用時才需要：用來看白天發的電是不是都用得掉</div></div>
       <div class="navrow"><button type="button" class="btn ghost" id="pw-x">取消</button><button type="button" class="btn primary" id="pw-save">送出並重新產生報告</button></div></div>`;
     const close = () => { ov.remove(); document.removeEventListener('keydown', onEsc); };
@@ -3327,7 +3556,7 @@ window.EKO_I18N = (function () {
       if (e.target === ov || e.target.id === 'pw-x') return close();
       if (e.target.id !== 'pw-save') return;
       const v = (id) => { const x = document.getElementById(id); return x ? String(x.value).trim() : ''; };
-      S.intake.power = { pct: v('pw-pct'), date: v('pw-date'), kwh: v('pw-kwh'), self: v('pw-self'), ppa: v('pw-ppa'), rec: v('pw-rec'), hourly: v('pw-hourly') };
+      S.intake.power = { pct: v('pw-pct'), date: v('pw-date'), kwh: v('pw-kwh'), self: v('pw-self'), ppa: v('pw-ppa'), rec: v('pw-rec'), recFrom: v('pw-recfrom'), hourly: v('pw-hourly') };
       save(); close();
       const mi = I.missing(S.intake); if (mi.length) return go(mi[0][0] === 'assessment' ? 'assess' : mi[0][0]);
       generate();
@@ -3463,8 +3692,8 @@ window.EKO_I18N = (function () {
       const t = q.trace || ''; let k;
       if ((k = t.match(/^RQ-(N\d+)$/)) || /^N\d+$/.test(t)) {
         const id = k ? k[1] : t, n = d.NB[id] || {}, h = H.find((x) => x.need_id === id);
-        const dl = (h && h.deadline) || n.horizon;
         const pwHit = pw && pw.state !== 'missing' && pw.rq && n.text && pw.rq.text && pw.rq.text.slice(0, 12) === String(n.text).slice(0, 12);
+        const dl = (pwHit && pw.date) || (h && h.deadline) || n.horizon;   // 內部驗收版：再生電力要求用補充用電資料的客戶期限，跟方案比較同一個日期
         if (pwHit) { pwUsed = true; pwNeed = id; }
         const tail = pwHit ? (pw.state === 'enough' ? '再生電力：已確認現有綠電足夠，先維持現有配置，不需新增碳資產。' : `再生電力：還差約 ${pwF(pw.gap)} 度，比較補足缺口的方案（見「可行性評估」）。`) : resTxt(id);
         out.todo.push(`處理${d.needTxt(id)}（${k ? '客戶或法規的硬性要求' : '重大的營運問題'}；期限${dl ? ' ' + esc(dl) : '：您沒有填寫'}）。${tail}`);
@@ -3706,12 +3935,66 @@ window.EKO_I18N = (function () {
     }).filter(Boolean);
     return rows.length ? `<div class="dc"><h3>您填的補充資訊</h3><p class="dh">這些不計分，不影響上面的結果，只是讓報告更完整</p><table class="dtb"><tbody>${rows.join('')}</tbody></table></div>` : '';
   }
+  // ==== 12/28 內部驗收版（Claude，TEST-ONLY）：付費決策摘要（報告第一頁）====
+  // 只重新編排既有輸出：BMI 方向與比較、Bridge／外部要求、可行性、行動優先順序、用電試算、版本比較。不新增排序或判斷規則。
+  // 「建議接手職能」「要取得什麼」「拿到後做哪個決定」是依行動類型的對照草案，待 Howard 與 Maggie 確認。
+  const R0_OWN = {
+    req: '業務（客戶窗口）＋永續或品保負責人', ops: '營運或廠務主管', bmi: '經營團隊（總經理）＋相關事業主管', opt: '相關單位主管',
+    pw_missing: '廠務或能源管理＋永續負責人', pw_gap: '廠務或能源管理＋財務', pw_enough: '永續負責人', chk: '永續或 ESG 負責人', ask: '這份問卷的填答者',
+  };
+  function r0Hand(t, mt, pw) {   // 一項行動 → 接手職能、要取得什麼、拿到後的決定
+    const k = (mt && mt.kind) || 'opt', isPw = pw && /再生電力|綠電/.test(String(t) + ((mt && mt.head) || ''));
+    if (isPw && pw.state === 'missing') return { own: R0_OWN.pw_missing, get: `查齊：${pw.miss.map((m) => PW_DOCS[m].split('：')[0]).join('、')}`, dec: '判斷現有綠電夠不夠；補進報告後重跑，確認要「維持」還是「比較方案」' };
+    if (isPw && pw.state === 'gap') return { own: R0_OWN.pw_gap, get: `補足約 ${pwF(pw.gap)} 度的方案比較：可補多少、趕不趕得上期限、要向供應商確認的價格`, dec: '選一個補足缺口的方案，或決定分階段' };
+    if (isPw && pw.state === 'enough') return { own: R0_OWN.pw_enough, get: '現有綠電的證明文件（購電合約、憑證或自發電紀錄）', dec: '回覆客戶並維持現有配置；依據是現有綠電已達客戶要求的比例' };
+    if (k === 'req') return { own: R0_OWN.req, get: '客戶或主管機關的書面要求：適用範圍、具體條件、期限', dec: '確認要求是否成立、是否必須投入資源' };
+    if (k === 'ops') return { own: R0_OWN.ops, get: '問題的紀錄與影響（次數、時數、損失）', dec: '決定是否列為優先處理，以及處理的預算' };
+    if (k === 'bmi') return { own: R0_OWN.bmi, get: /試辦|試做/.test(t) ? '小範圍試辦的結果，跟原本的目標比較' : '方向需要的能力與預算是否到位（見「可行性評估」）', dec: /試辦|試做/.test(t) ? '要不要擴大試辦的範圍' : '是否正式往這個方向規劃' };
+    if (k === 'chk') return { own: /再問清楚/.test(t) ? R0_OWN.ask : R0_OWN.chk, get: '能證明這件事的文件或數據', dec: '補進報告後重跑，確認判斷有沒有改變' };
+    return { own: R0_OWN.opt, get: '執行這項做法需要的資料', dec: '決定要不要納入計畫' };
+  }
+  function rptR0(x, d) {
+    const it = (d.v && d.v.intake) || S.intake, act = rptActions(d), pw = pwCalc(it), dc = d.res && d.res.decision, rep = (d.v && d.v.report) || {};
+    const items = act.todo.map((t, i) => ({ t, mt: act.meta[i] || { kind: 'opt' } })).concat(act.check.map((t) => ({ t, mt: { kind: 'chk' } })));
+    const first = items[0];
+    // 狀態：資料不足／確認有缺口／既有資源足夠（只用既有判斷：用電試算、硬性要求狀態、Bridge 結論）
+    const H = (d.m && d.m.hard_requirements) || [], hUnk = H.filter((h) => !/^(COMPLIANT|MET|NON_COMPLIANT|NOT_MET)$/.test(h.status)).length;
+    const bo = d.bOK && d.b.enterprise && d.b.enterprise.outcome;
+    const state = pw ? pw.state : hUnk ? 'missing' : null;
+    const stTxt = { missing: ['資料不足', '先查證，不急著投資'], gap: ['確認有缺口', '比較補足缺口的方案'], enough: ['既有資源足夠', '維持現有配置'] }[state] || null;
+    const oc = rep.opp && (rep.opp.candidates || []).find((c) => c.lead || c.rank === 0);
+    const dirTxt = d.top ? esc(d.dirLabel(d.top)) : '還排不出方向';
+    const basis = !d.top ? esc(rNoDir(d)) : oc ? [['預期適配', oc.ip], ['相容性', oc.compat], ['可行性', oc.feas]].filter(([, r]) => r && r.rating).map(([l, r]) => `${l} ${esc(r.rating)}`).join('・') + (oc.ip && oc.ip.note ? `<span class="small">${esc(rTrim(oc.ip.note, 60))}</span>` : '') : '商模評估的比較結果';
+    const gap = pw ? esc(pwShort(pw)) : hUnk ? `${hUnk} 項客戶或法規要求還不確定是否做得到` : bo ? esc(code(bo).replace(/<[^>]+>/g, '')) : '目前沒有找到資源或證據缺口';
+    const hand = first ? r0Hand(first.t, first.mt, pw) : null;
+    const box = (n, h, b, cls) => `<div class="r0-b${cls ? ' ' + cls : ''}"><div class="kl">${n}</div><div class="r0-h">${h}</div>${b ? `<div class="small">${b}</div>` : ''}</div>`;
+    const flow = `<div class="r0-flow" role="img" aria-label="建議方向、主要依據、資源或證據缺口、第一個行動">${box('建議方向', dirTxt, dc && dc.type === 'test' ? '可以先小範圍試辦' : dc && dc.type === 'conditional' ? '有條件還沒確認' : '', '')}<span class="r0-a" aria-hidden="true">→</span>${box('主要依據', basis, '依據：37 題自評、創新目標與市場變化', '')}<span class="r0-a" aria-hidden="true">→</span>${box('資源或證據缺口', gap, stTxt ? `判斷：${stTxt[0]}` : '', state ? 'st-' + state : '')}<span class="r0-a" aria-hidden="true">→</span>${box('第一個行動', first ? (first.mt.head || rTrim(first.t.replace(/<[^>]+>/g, ''), 40)) : '目前沒有需要馬上做的事', hand ? `接手：${hand.own}` : '', 'r0-go')}</div>`;
+    const top = first ? `<div class="r0-top"><div class="kl">現在最優先的一件事${stTxt ? `<span class="r0-st st-${state}">${stTxt[0]}・${stTxt[1]}</span>` : ''}</div><p class="r0-one">${first.t}</p>
+      <div class="r0-hand"><span><b>建議接手</b>${esc(hand.own)}</span><span><b>要取得</b>${esc(hand.get)}</span><span><b>拿到後決定</b>${esc(hand.dec)}</span></div></div>` : '';
+    const rows = items.slice(0, 5).map((r, i) => { const h = r0Hand(r.t, r.mt, pw); return `<tr><td>${i + 1}</td><td>${r.t}</td><td>${esc(h.own)}</td><td>${esc(h.get)}</td><td>${esc(h.dec)}</td></tr>`; }).join('');
+    const tbl = items.length ? `<div class="dc"><h3>優先行動與交辦</h3><p class="dh">先後照「行動優先順序」；接手職能、要取得的資料與決定點是內部驗收草案</p><div class="table-wrap"><table class="dtb r0-t"><thead><tr><th>#</th><th>行動</th><th>建議接手</th><th>要取得的資料或試辦結果</th><th>拿到後要做的決定</th></tr></thead><tbody>${rows}</tbody></table></div></div>` : '';
+    // 圖跟著結論變：用電試算有結果 → 現況、目標、缺口；資料不足 → 待查證項目；沒有用電要求 → 硬性要求狀態
+    const chart = pw && pw.state === 'missing'
+      ? `<div class="dc"><h3>再生電力：還要查證的資料</h3><p class="dh">資料只有部分確認，下面是判斷「夠不夠」前要先查到的項目</p><div class="r0-miss">${['pct', 'date', 'kwh', 'green'].map((k) => `<span class="${pw.miss.includes(k) ? 'no' : 'ok'}">${pw.miss.includes(k) ? '待查證' : '已填'}｜${esc(PW_DOCS[k].split('：')[0])}</span>`).join('')}</div>${pwBtn('補充用電資料，重跑報告')}</div>`
+      : rptGapChart(it, d);
+    const links = `<p class="r0-links">看細節：<button type="button" class="linkbtn" data-dpage="r2">策略方向</button>・<button type="button" class="linkbtn" data-dpage="r5">可行性評估</button>・<button type="button" class="linkbtn" data-dpage="r4">外部要求分析（Bridge）</button>・<button type="button" class="linkbtn" data-dpage="r6">行動優先順序</button></p>`;
+    // 整合測試版：首屏分開呈現「商模策略的第一步」與「有期限的外部要求」（各自寫出為什麼、證據、請誰、做完決定什麼）
+    const bmIt = items.find((r) => r.mt.kind === 'bmi'), exIt = items.find((r) => r.mt.kind === 'req' || /再生電力|綠電/.test(String(r.t) + ((r.mt && r.mt.head) || '')));
+    const exDl = (pw && pw.date) || ((H.find((h) => h.deadline) || {}).deadline) || '';
+    const card = (cls, title, r, rows) => { const hd = r ? r0Hand(r.t, r.mt, pw) : null; return `<div class="r0-top r0-${cls}"><div class="kl">${title}</div>${r ? `<p class="r0-one">${r.t}</p>
+      <div class="r0-why">${rows.map(([k, v]) => v ? `<p class="small" style="margin:2px 0"><b>${k}</b>：${v}</p>` : '').join('')}</div>
+      <div class="r0-hand"><span><b>請誰先做</b>${esc(hd.own)}</span><span><b>要取得</b>${esc(hd.get)}</span><span><b>做完要決定</b>${esc(hd.dec)}</span></div>` : `<p class="small muted" style="margin:6px 0 0">${cls === 'bm' ? '目前沒有可執行的商模行動（' + esc(rNoDir(d)) + '）' : '目前沒有找到有期限的客戶或法規要求'}</p>`}</div>`; };
+    const bmCard = card('bm', '商模策略的第一步', bmIt, [['為什麼建議這個方向', dirTxt + (dc && dc.text ? '；' + esc(dc.text) : '')], ['支持的證據', basis]]);
+    const exCard = card('ex', '有期限的外部要求' + (exDl ? `<span class="r0-st st-${state || 'missing'}">期限 ${esc(exDl)}</span>` : ''), exIt, [['為什麼急', gap], ['證據', pw ? esc(pwShort(pw)) + (pw.dup ? '（憑證與購電合約／自發電同一批，已去重）' : '') : H.length ? `${H.length} 項硬性要求${hUnk ? `，${hUnk} 項尚未確認是否符合` : ''}` : '']]);
+    const two = `<div class="r0-two">${bmCard}${exCard}</div>`;
+    return [flow + chart + two + links + `<div id="eko-sync">${typeof ekoSyncHtml === 'function' ? ekoSyncHtml() : ''}</div>`, rptDiff() + tbl + '<p class="small muted">這一頁只重新排列報告各頁的既有結果，沒有新的計算。資料不足的地方照實寫出缺什麼。</p>'];
+  }
   function dashRpt(x, page) {
     const d = rptData(x), S = rptLines(x, d);
     const lead = S[page] ? rLead(S[page]) : '';
     // 12/01 Howard：每一頁先出現圖，再一段簡短結論，最後才是文字細節（「有幾項沒有填寫」移到頁面最下面，見 viewDash）
     // 診斷總覽：同業位置到自評落差的圖放最上面，接著結論與「最急的事／要先查清楚的事／方向的第一步」
-    const [vis, rest] = page === 'r1' ? [dashP1(x, 'vis') + dashP2(x, 'vis'), rptCards(x, d) + dashP1(x, 'txt') + rptDiff() + dashP2(x, 'txt') + rptFacts()]
+    const [vis, rest] = page === 'r0' ? rptR0(x, d) : page === 'r1' ? [dashP1(x, 'vis') + dashP2(x, 'vis'), rptCards(x, d) + dashP1(x, 'txt') + rptDiff() + dashP2(x, 'txt') + rptFacts()]
       : page === 'r2' ? rptR2(x, d) : page === 'r3' ? rptR3(x, d) : page === 'r4' ? rptR4(x, d) : page === 'r5' ? rptR5(x, d) : page === 'r6' ? rptR6(x, d) : page === 'r8' ? ['', `<div><p class="dh" style="margin:0 0 12px">把 37 題五段的自評放在一起看：各段平均、比較有把握與最需要加強的項目。這一頁只看您自己的自評，沒有跟同業比。</p></div>${mergedCard(I.SECTIONS.map((_, i) => i))}`] : ['', rptR7(x, d)];
     return RCSS + rHead(page, x) + vis + (page === 'r7' ? '' : lead) + rest;
   }
@@ -3720,7 +4003,7 @@ window.EKO_I18N = (function () {
     if (done < nQ) { const sec = I.SECTIONS.findIndex((s) => I.sectionQuestions(s).some((q) => S.intake.answers[q.id] == null));
       return `<main class="wrap form"><h2 class="page">還差 ${nQ - done} 題</h2><p class="page-sub">完成全部 5 段就能產生商模診斷報告。</p><div class="navrow"><button class="btn primary" data-go="assess" data-sec="${Math.max(0, sec)}">回到問卷</button></div></main>`; }
     if (!latest()) return `<main class="wrap form"><h2 class="page">還沒有報告</h2><p class="page-sub">5 段都已經答完，可以產生商模診斷報告。</p><div class="navrow"><button class="btn primary" id="generate">產生商模診斷報告</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></main>`;
-    const x = dashCtx(), page = /^r[1-8]$/.test(S.page) && !HIDE_PG.includes(S.page) ? S.page : 'r1';   // 11/25 Maggie：拿掉一頁結論，一進來就是「現在在哪裡」（舊的 r0、d1–d4 一律回到這頁）
+    const x = dashCtx(), page = /^r[0-8]$/.test(S.page) && !HIDE_PG.includes(S.page) ? S.page : 'r0';   // 11/25 Maggie：拿掉一頁結論，一進來就是「現在在哪裡」（舊的 r0、d1–d4 一律回到這頁）
     const body = lockBox(page) || dashRpt(x, page);
     return `<main class="wrap dash"><p class="dsub" style="margin:0">EKO Business-Model Diagnosis</p><h2 class="dt">${esc(x.name)}｜商業模式診斷報告</h2>
       <p class="dsub">${x.pub ? `${esc(x.pub.ind)}・股票代號 ${esc(x.code)}・` : ''}${x.pub ? '公開資料＋您的問卷自評' : '您的問卷自評'}</p>
@@ -3835,7 +4118,7 @@ window.EKO_I18N = (function () {
     const set = focusSetOf(S.intake.profile), top = ts[0];
     const vs = !set.length ? '' : set.includes(top) ? `，跟您自己勾選的競爭方式一致。` : `；不過您自己勾選的是${set.map((t) => '「' + name(t) + '」').join('')}，兩者不一樣，等全部拼完再看看是不是還是如此。`;
     const nextSec = I.SECTIONS.find((x) => !secDone(x));
-    return `<div class="puzzle"><div class="qtitle" style="font-size:15px;margin:0 0 4px">🧩 拼圖進度：已拼 ${doneN} / ${I.SECTIONS.length} 塊，目前看清楚 ${clear}%</div>
+    return `<div class="puzzle"><div class="qtitle" style="font-size:15px;margin:0 0 4px">🧩 拼圖進度：問卷完成 ${doneN}／${I.SECTIONS.length} 段，已涵蓋 ${fsData().filter((e) => e.v != null).length}／${FS_ELS.length} 個商模要素${fsData().every((e) => e.v != null) && !secDone(I.SECTIONS[4]) ? '，創新成果待評估' : ''}</div>
       <div class="sumdots" style="margin:4px 0 12px">${I.SECTIONS.map((x) => `<i class="${secDone(x) ? 'on' : ''}"></i>`).join('')}</div>
       <p style="margin:0 0 8px">用您目前的答案拼出來的「三種競爭方式」相對配置：</p>
       ${ts.map((t) => { const [g, n] = cov(t); return `<div class="sumrow"><div class="sumrt"><b>${esc(name(t))}</b><span class="sumsc">${mix[t].toFixed(1)} / 5</span></div><div class="sumbar"><span style="width:${Math.round(mix[t] / 5 * 100)}%;background:${t === top ? '#7fd1c7' : '#5f7f7a'}"></span></div><p class="muted sumdef">已看到 ${g} / ${n} 個相關要素${g < n ? '，還有 ' + (n - g) + ' 個沒拼上' : '，這一塊已經完整'}</p></div>`; }).join('')}${D.TYPE_ORDER.filter((t) => mix[t] == null).map((t) => `<div class="sumrow"><div class="sumrt"><b>${esc(name(t))}</b><span class="sumsc muted">還沒拼上</span></div><div class="sumbar"><span style="width:0"></span></div><p class="muted sumdef">已看到 0 / ${cov(t)[1]} 個相關要素</p></div>`).join('')}
@@ -3860,6 +4143,71 @@ window.EKO_I18N = (function () {
       <div class="f3cols"><div><div class="qtitle" style="font-size:15px">目前比較有把握的</div>${top.length ? `<ul>${top.map(li).join('')}</ul>` : '<p class="muted">各項自評都低於 3 分。</p>'}</div>
       <div><div class="qtitle" style="font-size:15px">最需要加強的</div>${low.length ? `<ul>${low.map(li).join('')}</ul>` : '<p class="muted">各項自評都在 3 分以上。</p>'}</div></div></div>`;
   }
+  // ==== 12/28 內部驗收版（Claude，TEST-ONLY）：免費整合小結首屏——兩個進度指標、一張圖、一句判讀、一個查證動作 ====
+  // 只用已作答的 37 題自評；查證題目與「繼續填答的價值」文字是草案，待 Howard 與 Maggie 確認（不改任何計算）
+  const FS_ELS = ['OFF', 'CAP', 'TEC', 'PRO', 'PAR', 'MAR', 'CHA', 'NCR', 'REV', 'COS'];
+  const FS_CHECK = {   // 依自評最低的要素，給一個回公司查證的問題（草案）
+    OFF: '核對近一年推出的新產品或新服務有幾項，各占營收多少',
+    CAP: '核對產品或研發團隊近一年新增了哪些能力或培訓，是否跟得上客戶的新需求',
+    TEC: '核對主要設備與技術的更新年份，跟主要競爭者相比是否落後',
+    PRO: '核對最近一次內部流程或製程改善是什麼時候，省下多少時間或成本',
+    PAR: '核對目前有哪些合作夥伴參與設計、生產或銷售，近兩年是否新增',
+    MAR: '核對近兩年新增客戶帶來的營收占比，主要來自哪些市場',
+    CHA: '核對各銷售通路的營收占比，近兩年是否新增或調整過通路',
+    NCR: '核對主要客戶近一年的續約或回購情況，有沒有流失',
+    REV: '核對營收中一次性交易與長期合約（服務、租賃、訂閱）各占多少',
+    COS: '核對主要產品近兩年的毛利變化，成本上升時能不能反映到售價',
+  };
+  function fsData() {
+    const ans = S.intake.answers, out = [];
+    FS_ELS.forEach((c) => {
+      const si = I.SECTIONS.findIndex((s) => s.comps.includes(c)), sec = I.SECTIONS[si], el = Object.values(D.ELEMENTS).find((x) => x.comp === c);
+      const qs = I.sectionQuestions(sec).filter((q) => q.comp === c), got = qs.filter((q) => ans[q.id] != null);
+      const done = secDone(sec), v = done && got.length ? got.reduce((a, q) => a + Number(ans[q.id]), 0) / got.length : null;
+      out.push({ c, name: el ? el.name : c, si, sec: sec.title, v });
+    });
+    return out;
+  }
+  function fsProg() {
+    const n = I.SECTIONS.filter(secDone).length, els = fsData(), cov = els.filter((e) => e.v != null).length;
+    const outDone = secDone(I.SECTIONS[4]);
+    return { n, cov, outDone, html: `<div class="fs-prog"><span class="fs-k"><b>問卷完成 ${n}／${I.SECTIONS.length} 段</b></span><span class="fs-k"><b>已涵蓋 ${cov}／${FS_ELS.length} 個商模要素</b></span>${cov === FS_ELS.length && !outDone ? '<span class="fs-k fs-wait">創新成果待評估（第 5 段）</span>' : outDone ? '<span class="fs-k">創新成果已評估</span>' : ''}</div>` };
+  }
+  function fsChart(els) {
+    const row = (e) => e.v == null
+      ? `<div class="fs-row fs-none"><span class="fs-n">${esc(e.name)}</span><span class="fs-bar"><span class="fs-empty">尚未涵蓋・第 ${e.si + 1} 段「${esc(e.sec)}」</span></span><span class="fs-v">—</span></div>`
+      : `<div class="fs-row"><span class="fs-n">${esc(e.name)}</span><span class="fs-bar"><span style="width:${Math.round(e.v / 5 * 100)}%;background:${e.v >= 4 ? '#7fd1c7' : e.v >= 3 ? '#9fd7a0' : e.v > 2 ? '#e8c46a' : '#e8907a'}"></span></span><span class="fs-v">${e.v.toFixed(1)}</span></div>`;
+    return `<div class="fs-chart" role="img" aria-label="十個商模要素的企業自評分數">${els.map(row).join('')}</div>
+      <div class="fs-leg"><span><i style="background:#7fd1c7"></i>企業自評（1–5 分）</span><span><i class="fs-li-none"></i>尚未涵蓋</span><span>沒有跟同業比較</span></div>`;
+  }
+  function fsTop() {
+    const els = fsData(), got = els.filter((e) => e.v != null).sort((a, b) => b.v - a.v), P = fsProg();
+    if (got.length < 2) return '';
+    const hi = got[0], lo = got[got.length - 1], same = hi.v - lo.v < 0.15, tie = got.slice(0, -1).filter((e) => Math.abs(e.v - lo.v) < 0.05);
+    const secAvg = (si) => { const r = got.filter((e) => e.si === si); return r.length ? r.reduce((a, e) => a + e.v, 0) / r.length : null; };
+    const secs = [...new Set(got.map((e) => e.si))].map((si) => ({ si, t: I.SECTIONS[si].title, a: secAvg(si) })).sort((a, b) => b.a - a.a);
+    const take = same ? `已涵蓋的 ${got.length} 個要素自評差不多（都在 ${hi.v.toFixed(1)} 分左右），還看不出明顯的強項或弱項。`
+      : `「${esc(hi.name)}」自評最高（${hi.v.toFixed(1)} 分，屬「${esc(hi.sec)}」），「${esc(lo.name)}」最低（${lo.v.toFixed(1)} 分，屬「${esc(lo.sec)}」${tie.length ? `；「${tie.map((e) => esc(e.name)).join('」「')}」同分` : ''}）${secs.length > 1 && secs[0].si !== secs[secs.length - 1].si ? `；以段落看，「${esc(secs[0].t)}」較強、「${esc(secs[secs.length - 1].t)}」較弱` : ''}。`;
+    const pair = !same && hi.si === 0 && lo.c === 'MAR';   // Howard 12/28 的示例：產品創新較強、市場拓展較弱
+    const act = same ? `先挑您最有把握的「${esc(hi.name)}」，找一項近一年的具體成果（數字或文件）來佐證這個自評。`
+      : pair ? '核對近期新產品營收主要來自既有客戶，還是新客群。' : `${esc(FS_CHECK[lo.c] || '核對這一項的實際做法與成果')}。`;
+    const why = same ? '' : `<p class="small muted" style="margin:4px 0 0">為什麼查這個：${pair ? `產品端自評較強，但「${esc(lo.name)}」較弱，新產品可能還沒有帶進新客群。` : `「${esc(lo.name)}」是目前自評最低的要素，查證後才知道是實際做得少，還是自評偏保守。`}</p>`;
+    // 免費三段完成後，說明第 4、5 段能幫助判斷什麼（依這家企業目前待釐清的問題）
+    let more = '';
+    if (!isPaid() && I.SECTIONS.slice(0, FREE_SECS).every(secDone)) {
+      const s4 = I.SECTIONS[3], s5 = I.SECTIONS[4];
+      more = `<div class="fs-more"><div class="qtitle" style="font-size:15px">繼續填答，可以幫您判斷什麼</div><ul>
+        <li><b>第 4 段「${esc(s4.title)}」</b>（收入模式、成本結構）：${same ? '目前各項差不多，這一段會看收入與成本是否撐得住現有做法。' : `「${esc(hi.name)}」的優勢能不能轉成收入、${lo.si < 3 ? `「${esc(lo.name)}」較弱是否已經壓到毛利或定價` : '成本結構是否撐得住'}。`}</li>
+        <li><b>第 5 段「${esc(s5.title)}」</b>（新產品品質、市場創新程度、銷售）：看「${esc(hi.name)}」等自評，有沒有真正變成新產品的成果與營收。</li>
+        <li>五段完成後，才會產生商模診斷報告：策略方向、可行性、外部要求與行動優先順序。</li></ul></div>`;
+    }
+    return `<div class="fs-top"><div class="eyebrow">整合小結・本次重點</div>${P.html}
+      ${fsChart(els)}
+      <p class="fs-take">${take}</p>
+      <div class="fs-act"><div class="kl">回公司先查證這一件事</div><p style="margin:2px 0 0"><b>${act}</b></p>${why}</div>
+      ${more}
+      <p class="small muted" style="margin:10px 0 0">依據：您填的 37 題自評（已作答的段落）。查證題目為內部驗收草案。</p></div>`;
+  }
   function viewFree3() {
     const idx = doneIdx(), paid = isPaid(); if (idx.length < 2) return viewHub();
     const left = I.SECTIONS.map((s, i) => i).filter((i) => !idx.includes(i));
@@ -3869,6 +4217,7 @@ window.EKO_I18N = (function () {
     return `<main class="wrap form"><div class="sumcard"><div class="eyebrow">${paid && !left.length ? '商模五力 5 段全部完成 · 整合小結' : (paid ? '' : '免費版 · ') + `已完成 ${idx.length} 段整合小結`}</div>
       <h2 class="page" style="margin:4px 0 2px">${esc(S.intake.profile.name || '貴公司')}<br><span style="color:var(--accent)">商模健檢整合小結</span></h2>
       <p class="muted" style="margin:0 0 6px">${idx.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}${idx.length} 段的自評結果${paid ? (left.length ? `；再完成${left.map((i) => '「' + esc(I.SECTIONS[i].title) + '」').join('')}，就能取得商模診斷報告` : '') : idx.length < FREE_SECS ? `；再完成「${esc(I.SECTIONS[[0, 1, 2].find((i) => !idx.includes(i))].title)}」，三段免費內容就全部完成` : ''}。</p></div>
+      ${fsTop()}
       ${mergedCard(idx)}
       <details class="f3more"><summary>看各段的小結</summary>${parts.map((x) => `<div class="sumcard f3part">${x}</div>`).join('')}</details>
       ${paid && !left.length ? `<div style="text-align:center;margin:18px 0 8px"><button class="btn primary payup" style="max-width:360px;margin:4px auto 10px" ${latest() ? 'data-go="dash"' : 'id="generate"'}>看完整報告</button><p style="margin:0"><button class="linkbtn" data-go="hub">回到問卷總頁</button></p></div>`
@@ -3876,7 +4225,7 @@ window.EKO_I18N = (function () {
       : `<div class="sumcard"><p class="sumlock">🔒 完成第 4、5 段（付費），即可取得完整商模診斷報告：公司偏向哪一種商業模式、策略方向，以及完整的同業資料。</p>
       <div class="navrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-lock="第 4 段：${esc(I.SECTIONS[3].title)}">升級付費，看完整報告</button><button class="btn ghost" data-go="hub">回到問卷總頁</button></div></div>`}</main>`;
   }
-  const HIDE_PG = ['r3', 'r5', 'r6'];
+  const HIDE_PG = ['r3'];   // 內部驗收版：可行性評估、行動優先順序接回報告的主要閱讀路徑
   const LOCK_NEED = { r4: ['sustain'] };
   const extIsDone = (k) => !!(S.intake.extDone || {})[k];
   const lockNeed = (pg) => (LOCK_NEED[pg] || []).filter((k) => !extIsDone(k));
@@ -3887,7 +4236,7 @@ window.EKO_I18N = (function () {
     S.intake.extDone = Object.assign({}, S.intake.extDone, { [k]: true }); S.showMissing = false; save();
     if (!coreDone()) return go('hub');
     const e = EXT.find((x) => x.k === k);
-    S.unlockPage = e ? e.page : 'r1';
+    S.unlockPage = e ? e.page : 'r0';
     return generate();
   }
   function lockBox(pg) {
@@ -5145,16 +5494,19 @@ window.EKO_I18N = (function () {
       const m = $('#gen-msg') || $('main');
       if (m) m.insertAdjacentHTML('afterbegin', `<div class="notice warn" role="alert">無法產生報告：${esc(msg)}。您的答案都已保存；請稍後再按一次，若仍然失敗，請把這段訊息提供給 EKO。</div>`);
     };
+    try { if (EKO_CASE_API) ekoAuth().catch(() => {}); } catch (_) {}   // 整合測試版：報告計算時先換好後端工作階段，報告一出現就能立刻保存
     fetch(EKO_API + '/v1/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ intake: EI, profile: S.intake.profile, at, prev: prev ? { report: prev.report, ledger: prev.ledger, assessment: prev.assessment } : null }) })
       .then((r) => r.json().catch(() => ({ error: `伺服器回應格式不對（${r.status}）` })).then((j) => { if (!r.ok || !j || j.error) throw new Error((j && j.error) || `伺服器錯誤（${r.status}）`); return j; }))
       .then((j) => {
         S.versions.forEach((x) => { delete x.bridgeFull; });   // 完整 Bridge 輸出只留最新一版（給「顯示 Bridge 完整輸出」用），避免存太多
-        S.versions.push({ at, assessment: j.assessment, report: j.report, ledger: j.ledger, bridgeNow: j.bridgeNow, bridgeFull: j.bridgeFull, diff: j.diff || null, intake: JSON.parse(JSON.stringify(S.intake)) }); // 11/23：記下產生報告時的答案，報告上方「沒填的欄位」用
+        S.versions.push({ at, assessment: j.assessment, report: j.report, ledger: j.ledger, bridgeNow: j.bridgeNow, bridgeFull: j.bridgeFull, diff: j.diff || null, intake: JSON.parse(JSON.stringify(S.intake)), ei: JSON.parse(JSON.stringify(EI)) }); // 11/23：記下產生報告時的答案，報告上方「沒填的欄位」用
         if (S.versions.length > 8) S.versions.shift();
         S.showMissing = false;
-        S.page = S.unlockPage || 'r1'; S.unlockPage = null;   // 12/24 分段評估：解鎖哪頁就開哪頁（正式 v3 沒有 unlockPage＝照舊從「診斷總覽」開始）
-        if (typeof acctDone === 'function') acctDone();   // 12/24 測試完成：這個帳號第一次產生報告（只有測試版有）
+        S.page = S.unlockPage || 'r0'; S.unlockPage = null;   // 12/24 分段評估：解鎖哪頁就開哪頁（正式 v3 沒有 unlockPage＝照舊從「診斷總覽」開始）
+        if (typeof acctDone === 'function') acctDone();
+        try { ekoAutoSync(); } catch (_) {}   // 整合測試版：報告產生成功即保存這一版答案與基準（不必打開警報）
+        setTimeout(() => { try { ekoBell(); } catch (_) {} }, 300);   // 整合測試版：報告產生後顯示「市場事件與警報」入口（事件由後端處理，不在頁面計算）   // 12/24 測試完成：這個帳號第一次產生報告（只有測試版有）
         go('report', { page: 'p1' });
       })
       .catch((err) => {
